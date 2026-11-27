@@ -190,6 +190,8 @@ variable  balance  pdays  poutcome  contact  housing   job  score
 3001        102.9   93.6      95.8    106.5     96.9  88.5  584.2
 3002         82.4   93.6      95.8     86.9     96.9  98.1  553.7
 
+For production, :class:`~kivi.scorecard.ScorecardSpec` keeps the binning and these points together, adds the points column by column and saves the whole scorecard as versioned JSON; see :ref:`scorecard-saving`.
+
 Evaluate the model
 ------------------
 

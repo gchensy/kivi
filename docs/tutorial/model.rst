@@ -84,12 +84,15 @@ incumbent_pd    0.805  0.059  13.643    0.000
 
 Every characteristic is kept, and every coefficient is positive and significant. The vendor's PD and ``housing``, which the vendor's scorecard ignores, have the largest z statistics.
 
-The PD of an applicant is the logistic function of the intercept plus the WOE values times the coefficients. The later chapters compute it with this function:
+The PD of an applicant is the logistic function of the intercept plus the WOE values times the coefficients. :class:`~kivi.scorecard.ScorecardSpec` computes it from the binning and the model: :meth:`~kivi.scorecard.ScorecardSpec.from_model` turns the coefficients into the points of a scorecard, and :meth:`~kivi.scorecard.ScorecardSpec.probability` adds them up column by column, so that applicants in the same groups get exactly the same PD. The PD does not depend on the scale of the points, here the one that :doc:`scorecard` chooses. The later chapters compute it with this function:
 
+>>> from kivi.scorecard import ScorecardSpec
 >>> def predict(model, frame):
 ...     slopes = model["coef"].drop("intercept")
-...     log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-...     return 1 / (1 + np.exp(-log_odds))
+...     card = ScorecardSpec.from_model(
+...         spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+...     )
+...     return card.probability(frame)
 >>> print(f"{predict(accepts_model, development).mean():.4f}, {y.mean():.4f}")
 0.1008, 0.1008
 

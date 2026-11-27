@@ -15,35 +15,27 @@ Scorecard points run the other way: a policy that approves 600 points or more ap
 PDs of two scorecards
 ---------------------
 
-The examples on this page use the bundled bank data. The data record a marketing response rather than a default, so read target 1 as a default, as in :doc:`scorecard`. The first 3,000 rows are the development sample and the remaining 1,521 rows stand for the applicants of a later period. Two logistic regressions on WOE values give the PDs of a current scorecard with four variables and of a new one that adds ``loan`` and ``marital``:
+The examples on this page use the bundled bank data. The data record a marketing response rather than a default, so read target 1 as a default, as in :doc:`scorecard`. The first 3,000 rows are the development sample and the remaining 1,521 rows stand for the applicants of a later period. Two logistic regressions on WOE values give the PDs of a current scorecard with four variables and of a new one that adds ``loan`` and ``marital``. :func:`~kivi.spec.fit_spec` bins and encodes the six variables, and :meth:`ScorecardSpec.from_model <kivi.scorecard.ScorecardSpec.from_model>` turns each regression into a scorecard whose :meth:`~kivi.scorecard.ScorecardSpec.probability` gives the PDs of any sample; see :ref:`scorecard-saving`:
 
 >>> import numpy as np
 >>> import pandas as pd
 >>> from kivi.datasets import load_bank
+>>> from kivi.scorecard import ScorecardSpec
 >>> from kivi.selection import logistic_regression
->>> from kivi.woe import woe_table, woe_transform
+>>> from kivi.spec import fit_spec
 >>> data = load_bank()
 >>> development, applicants = data.iloc[:3000], data.iloc[3000:]
->>> def to_groups(frame):
-...     groups = frame[["poutcome", "contact", "housing", "loan", "marital"]].copy()
-...     groups["age"] = pd.cut(frame["age"], [-np.inf, 25, 35, 45, 55, 65, np.inf])
-...     return groups
->>> dev_groups = to_groups(development)
->>> tables = {
-...     column: woe_table(dev_groups[column], development["target"]) for column in dev_groups
-... }
->>> def to_woe(frame, columns):
-...     groups = to_groups(frame)
-...     return pd.DataFrame(
-...         {column: woe_transform(groups[column], tables[column]) for column in columns}
-...     )
+>>> variables = ["poutcome", "contact", "housing", "loan", "marital", "age"]
+>>> age_edges = [-np.inf, 25, 35, 45, 55, 65, np.inf]
+>>> binning = fit_spec(development[variables], development["target"], bins={"age": age_edges})
+>>> woe = binning.woe_transform(development)
 >>> def fit_pd(columns):
-...     fit = logistic_regression(to_woe(development, columns), development["target"])
-...     coefficients = fit["coef"]
-...     def predict(frame):
-...         log_odds = coefficients["intercept"] + to_woe(frame, columns) @ coefficients[columns]
-...         return 1 / (1 + np.exp(-log_odds))
-...     return predict
+...     fit = logistic_regression(woe[columns], development["target"])
+...     coefficients, intercept = fit["coef"].drop("intercept"), fit.loc["intercept", "coef"]
+...     card = ScorecardSpec.from_model(
+...         binning, coefficients, intercept, pdo=20, base_score=600, base_odds=50
+...     )
+...     return card.probability
 >>> four = ["poutcome", "contact", "housing", "age"]
 >>> current = fit_pd(four)(applicants)
 >>> new = fit_pd([*four, "loan", "marital"])(applicants)

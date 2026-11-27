@@ -29,32 +29,25 @@ The correction keeps the order of the probabilities. For a logistic regression i
 Grades of a master scale
 ------------------------
 
-A master scale divides the PD range into a fixed set of grades, so that ratings from different models share one meaning. Each grade has a PD, and the bounds between the grades decide which grade a predicted PD falls into. The examples below use the PDs of the scorecard from :doc:`scorecard` on the development and monitoring samples:
+A master scale divides the PD range into a fixed set of grades, so that ratings from different models share one meaning. Each grade has a PD, and the bounds between the grades decide which grade a predicted PD falls into. The examples below use the PDs of the scorecard from :doc:`scorecard` on the development and monitoring samples. :func:`~kivi.spec.fit_spec` bins its four variables, and :class:`~kivi.scorecard.ScorecardSpec` scores them with the coefficients and the intercept of the model; see :ref:`scorecard-saving`:
 
 >>> import numpy as np
 >>> import pandas as pd
 >>> from kivi.datasets import load_bank
->>> from kivi.woe import woe_table, woe_transform
+>>> from kivi.scorecard import ScorecardSpec
+>>> from kivi.spec import fit_spec
 >>> data = load_bank()
 >>> development, monitoring = data.iloc[:3000], data.iloc[3000:]
->>> age_edges = np.array([-np.inf, 25, 35, 45, 55, 65, np.inf])
->>> def to_groups(frame):
-...     groups = frame[["poutcome", "contact", "housing"]].copy()
-...     groups["age"] = pd.cut(frame["age"], age_edges)
-...     return groups
->>> dev_groups = to_groups(development)
 >>> target = development["target"]
->>> tables = {column: woe_table(dev_groups[column], target) for column in dev_groups}
->>> coefficients = pd.Series(
-...     {"poutcome": 0.899, "contact": 0.658, "housing": 0.691, "age": 0.714}
+>>> age_edges = [-np.inf, 25, 35, 45, 55, 65, np.inf]
+>>> binning = fit_spec(
+...     development[["poutcome", "contact", "housing", "age"]], target, bins={"age": age_edges}
 ... )
->>> def predict(frame):
-...     groups = to_groups(frame)
-...     woe = pd.DataFrame(
-...         {column: woe_transform(groups[column], tables[column]) for column in groups}
-...     )
-...     return 1 / (1 + np.exp(2.028 - woe @ coefficients))
->>> dev_prob, probability = predict(development), predict(monitoring)
+>>> coefficients = {"poutcome": 0.899, "contact": 0.658, "housing": 0.691, "age": 0.714}
+>>> card = ScorecardSpec.from_model(
+...     binning, coefficients, -2.028, pdo=20, base_score=600, base_odds=50
+... )
+>>> dev_prob, probability = card.probability(development), card.probability(monitoring)
 
 Building a scale
 ^^^^^^^^^^^^^^^^

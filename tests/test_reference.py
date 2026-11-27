@@ -35,7 +35,7 @@ from kivi.calibration import (
 from kivi.capital import asset_correlation, capital_requirement, most_prudent_pd, vasicek_fit
 from kivi.datasets import load_bank
 from kivi.lgd import fractional_regression
-from kivi.lifetime import survival_table
+from kivi.lifetime import conditional_matrix, matrix_correlation, matrix_factor, survival_table
 from kivi.metrics import (
     brier_score,
     delong_test,
@@ -949,6 +949,152 @@ def test_quasi_moment_fit_matches_scipy_and_scikit_learn():
     solution = optimize.root(equations, [1.0, -2.5], tol=1e-14)
     assert solution.success
     np.testing.assert_allclose([slope, intercept], solution.x, rtol=1e-8, atol=0)
+
+
+# The one-factor model of transition matrices of kivi.lifetime: the conditional matrix against
+# SciPy's normal distribution, the maximum-likelihood factor against SciPy's root finder on a
+# score built from it, and the unit-variance correlation against a nested root search.
+
+# Witzany, "Stressing of migration matrices for IFRS 9 and ICAAP calculations", FFA Working
+# Paper 1/2020, table 2: Moody's one-year TTC matrix (1920-2011) in percent, states Aaa, Aa, A,
+# Baa, Ba, B, Caa, Ca-C, D.
+WITZANY_TTC = [
+    [90.397, 8.532, 0.868, 0.167, 0.033, 0.001, 0.001, 0.000, 0.000],
+    [1.265, 89.829, 7.808, 0.791, 0.182, 0.041, 0.006, 0.005, 0.072],
+    [0.082, 3.056, 89.932, 5.915, 0.744, 0.128, 0.030, 0.009, 0.102],
+    [0.044, 0.305, 4.748, 88.255, 5.342, 0.846, 0.141, 0.016, 0.303],
+    [0.008, 0.093, 0.527, 6.684, 82.843, 7.681, 0.657, 0.076, 1.433],
+    [0.007, 0.054, 0.170, 0.660, 6.558, 81.429, 6.337, 0.599, 4.187],
+    [0.000, 0.023, 0.031, 0.201, 0.871, 9.529, 71.462, 4.291, 13.592],
+    [0.000, 0.029, 0.126, 0.068, 0.577, 3.678, 9.212, 58.606, 27.704],
+    [0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 100.000],
+]
+
+
+def witzany_matrix():
+    table = np.array(WITZANY_TTC)
+    return table / table.sum(axis=1, keepdims=True)
+
+
+def test_matrix_functions_match_scipy():
+    stats = pytest.importorskip("scipy.stats")
+    optimize = pytest.importorskip("scipy.optimize")
+    matrix = witzany_matrix()
+
+    def thresholds(row):
+        worse = np.cumsum(row[::-1])[::-1][1:]
+        better = np.cumsum(row)[:-1]
+        inner = np.where(worse <= 0.5, stats.norm.ppf(worse), -stats.norm.ppf(better))
+        return np.concatenate([[np.inf], inner, [-np.inf]])
+
+    bounds = np.array([thresholds(row) for row in matrix[:-1]])
+
+    def shifted(correlation, z):
+        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
+        upper, lower = b[:, :-1], b[:, 1:]
+        # The smaller tails: the upper ones for an interval above 0.
+        return np.where(
+            lower >= 0,
+            stats.norm.sf(lower) - stats.norm.sf(upper),
+            np.where(
+                upper <= 0,
+                stats.norm.cdf(upper) - stats.norm.cdf(lower),
+                1 - stats.norm.sf(upper) - stats.norm.cdf(lower),
+            ),
+        )
+
+    for correlation, z in ((0.08, -2.3), (0.3, 1.1)):
+        np.testing.assert_allclose(
+            conditional_matrix(matrix, correlation=correlation, factor=z).to_numpy()[:-1],
+            shifted(correlation, z),
+            rtol=1e-12,
+            atol=0,
+        )
+
+    def score(z, counts, correlation):
+        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
+        cells = stats.norm.cdf(b[:, :-1]) - stats.norm.cdf(b[:, 1:])
+        slope = stats.norm.pdf(b[:, :-1]) - stats.norm.pdf(b[:, 1:])
+        observed = counts[:-1] > 0
+        return float(np.sum(counts[:-1][observed] * -slope[observed] / cells[observed]))
+
+    rng = np.random.default_rng(5)
+    periods = []
+    for z in rng.standard_normal(5):
+        probabilities = conditional_matrix(matrix, correlation=0.1, factor=z).to_numpy()
+        periods.append(
+            np.array([rng.multinomial(400, p) for p in probabilities[:-1]] + [np.zeros(9)])
+        )
+
+    def factor(counts, correlation):
+        low, high = -1.0, 1.0
+        while score(low, counts, correlation) < 0:
+            low *= 2
+        while score(high, counts, correlation) > 0:
+            high *= 2
+        return optimize.brentq(score, low, high, args=(counts, correlation), xtol=1e-14)
+
+    for counts in periods:
+        assert matrix_factor(counts, matrix, correlation=0.1) == pytest.approx(
+            factor(counts, 0.1), rel=1e-10, abs=0
+        )
+    expected = optimize.brentq(
+        lambda r: np.var([factor(c, r) for c in periods], ddof=1) - 1, 0.01, 0.5, xtol=1e-14
+    )
+    assert matrix_correlation(periods, matrix) == pytest.approx(expected, rel=1e-10, abs=0)
+
+
+def test_matrix_factor_near_a_correlation_of_1_matches_scipy_in_logs():
+    special = pytest.importorskip("scipy.special")
+    stats = pytest.importorskip("scipy.stats")
+    matrix = np.array([[0.72, 0.12, 0.16], [0.0003, 0.97, 0.0297], [0.0, 0.0, 1.0]])
+    bounds = []
+    for row in matrix[:-1]:
+        worse = np.cumsum(row[::-1])[::-1][1:]
+        bounds.append(np.concatenate([[np.inf], stats.norm.ppf(worse), [-np.inf]]))
+    bounds = np.array(bounds)
+
+    def score_sign(z, counts, correlation):
+        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
+        upper, lower = b[:, :-1], b[:, 1:]
+        observed = np.asarray(counts, dtype=float)[:-1] > 0
+        upper, lower, n = upper[observed], lower[observed], np.asarray(counts, float)[:-1][observed]
+        # log P from the smaller tail, and log |phi(upper) - phi(lower)| with its sign.
+        mirror = upper + lower > 0
+        high = np.where(mirror, -lower, upper)
+        low = np.where(mirror, -upper, lower)
+        log_high = special.log_ndtr(high)
+        log_p = log_high + np.log1p(-np.exp(special.log_ndtr(low) - log_high))
+        pdf_upper, pdf_lower = stats.norm.logpdf(upper), stats.norm.logpdf(lower)
+        # d log P / dz has the sign of phi(lower) - phi(upper).
+        sign = np.sign(pdf_lower - pdf_upper)
+        log_difference = np.maximum(pdf_upper, pdf_lower) + np.log1p(
+            -np.exp(-np.abs(pdf_upper - pdf_lower))
+        )
+        _, total = special.logsumexp(np.log(n) + log_difference - log_p, b=sign, return_sign=True)
+        return total
+
+    rng = np.random.default_rng(8)
+    cases = [[[10, 0, 0], [0, 10, 0], [0, 0, 0]]]
+    for _ in range(4):
+        probabilities = conditional_matrix(
+            matrix, correlation=0.999, factor=rng.normal()
+        ).to_numpy()
+        cases.append(np.array([rng.multinomial(12, p) for p in probabilities[:-1]] + [np.zeros(3)]))
+    for counts in cases:
+        try:
+            estimate = matrix_factor(counts, matrix, correlation=0.999)
+        except ValueError:
+            continue
+        low, high = estimate - 0.5, estimate + 0.5
+        assert score_sign(low, counts, 0.999) > 0 > score_sign(high, counts, 0.999)
+        for _ in range(60):
+            middle = (low + high) / 2
+            if score_sign(middle, counts, 0.999) > 0:
+                low = middle
+            else:
+                high = middle
+        assert estimate == pytest.approx(low, rel=1e-10, abs=0)
 
 
 # ----------------------------------------------------------------------------- statsmodels

@@ -55,6 +55,7 @@ from kivi.metrics import delong_test, gains_table, gini, roc_table
 from kivi.monitoring import monitoring_table, stability_table
 from kivi.reject_inference import fuzzy_augmentation
 from kivi.rules import rule_set_table
+from kivi.scorecard import ScorecardSpec
 from kivi.selection import correlation_filter, logistic_regression, selection_path
 from kivi.spec import fit_spec
 from kivi.stability import psi_table
@@ -1659,23 +1660,16 @@ def figure_selection_path():
 def _calibration_samples():
     """The samples and PDs of the calibration guide."""
     _, development, monitoring = _samples()
-    age_edges = np.array([-np.inf, 25, 35, 45, 55, 65, np.inf])
-
-    def to_groups(frame):
-        groups = frame[["poutcome", "contact", "housing"]].copy()
-        groups["age"] = pd.cut(frame["age"], age_edges)
-        return groups
-
-    dev_groups = to_groups(development)
-    tables = {c: woe_table(dev_groups[c], development["target"]) for c in dev_groups}
-    coefficients = pd.Series({"poutcome": 0.899, "contact": 0.658, "housing": 0.691, "age": 0.714})
-
-    def predict(frame):
-        groups = to_groups(frame)
-        woe = pd.DataFrame({c: woe_transform(groups[c], tables[c]) for c in groups})
-        return 1 / (1 + np.exp(2.028 - woe @ coefficients))
-
-    return development, monitoring, predict(development), predict(monitoring)
+    binning = fit_spec(
+        development[["poutcome", "contact", "housing", "age"]],
+        development["target"],
+        bins={"age": [-np.inf, 25, 35, 45, 55, 65, np.inf]},
+    )
+    coefficients = {"poutcome": 0.899, "contact": 0.658, "housing": 0.691, "age": 0.714}
+    card = ScorecardSpec.from_model(
+        binning, coefficients, -2.028, pdo=20, base_score=600, base_odds=50
+    )
+    return development, monitoring, card.probability(development), card.probability(monitoring)
 
 
 def figure_grade_fit():
@@ -1741,23 +1735,20 @@ def figure_concentration():
 def _strategy_scores():
     """The PDs of the current and the new scorecard of the strategy guide, with the target."""
     development, applicants = load_bank().iloc[:3000], load_bank().iloc[3000:]
-
-    def to_groups(frame):
-        groups = frame[["poutcome", "contact", "housing", "loan", "marital"]].copy()
-        groups["age"] = pd.cut(frame["age"], [-np.inf, 25, 35, 45, 55, 65, np.inf])
-        return groups
-
-    dev_groups = to_groups(development)
-    tables = {c: woe_table(dev_groups[c], development["target"]) for c in dev_groups}
-
-    def to_woe(frame, columns):
-        groups = to_groups(frame)
-        return pd.DataFrame({c: woe_transform(groups[c], tables[c]) for c in columns})
+    variables = ["poutcome", "contact", "housing", "loan", "marital", "age"]
+    binning = fit_spec(
+        development[variables],
+        development["target"],
+        bins={"age": [-np.inf, 25, 35, 45, 55, 65, np.inf]},
+    )
+    woe = binning.woe_transform(development)
 
     def fit_pd(columns):
-        coef = logistic_regression(to_woe(development, columns), development["target"])["coef"]
-        log_odds = coef["intercept"] + to_woe(applicants, columns) @ coef[columns]
-        return 1 / (1 + np.exp(-log_odds))
+        coef = logistic_regression(woe[columns], development["target"])["coef"]
+        card = ScorecardSpec.from_model(
+            binning, coef.drop("intercept"), coef["intercept"], pdo=20, base_score=600, base_odds=50
+        )
+        return card.probability(applicants)
 
     four = ["poutcome", "contact", "housing", "age"]
     return fit_pd(four), fit_pd([*four, "loan", "marital"]), applicants["target"]
@@ -1820,8 +1811,10 @@ def figure_reject_factor():
 
     def predict(model, frame):
         coef = model["coef"]
-        log_odds = coef["intercept"] + spec.woe_transform(frame) @ coef.drop("intercept")
-        return 1 / (1 + np.exp(-log_odds))
+        card = ScorecardSpec.from_model(
+            spec, coef.drop("intercept"), coef["intercept"], pdo=20, base_score=600, base_odds=50
+        )
+        return card.probability(frame)
 
     model = logistic_regression(spec.woe_transform(accepts), accepts["target"])
     reject_pd = predict(model, rejects)

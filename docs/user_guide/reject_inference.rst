@@ -57,12 +57,15 @@ inquiries       1.427  0.195   7.323      0.0
 housing         1.057  0.204   5.174      0.0
 employment      1.388  0.221   6.268      0.0
 
-The PD of the model is the logistic function of the intercept plus the WOE values times the coefficients:
+The PD of the model is the logistic function of the intercept plus the WOE values times the coefficients. :class:`~kivi.scorecard.ScorecardSpec` computes it from the binning and the model, and the PD does not depend on the scale of the points; see :ref:`scorecard-saving`:
 
+>>> from kivi.scorecard import ScorecardSpec
 >>> def predict(model, frame, spec=spec):
 ...     coef = model["coef"]
-...     log_odds = coef["intercept"] + spec.woe_transform(frame) @ coef.drop("intercept")
-...     return 1 / (1 + np.exp(-log_odds))
+...     card = ScorecardSpec.from_model(
+...         spec, coef.drop("intercept"), coef["intercept"], pdo=20, base_score=600, base_odds=50
+...     )
+...     return card.probability(frame)
 >>> accept_pd, reject_pd = predict(model, accepts), predict(model, rejects)
 >>> print(f"{reject_pd.mean():.3f}")
 0.191
