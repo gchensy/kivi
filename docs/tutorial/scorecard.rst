@@ -9,6 +9,7 @@ A scorecard gives every group of every characteristic a number of points, so tha
    >>> import pandas as pd
    >>> from kivi.datasets import make_applications
    >>> from kivi.reject_inference import fuzzy_augmentation
+   >>> from kivi.scorecard import ScorecardSpec
    >>> from kivi.selection import logistic_regression, stepwise
    >>> from kivi.spec import fit_spec
    >>> applications = make_applications(n_applicants=40000, rng=0)
@@ -28,8 +29,10 @@ A scorecard gives every group of every characteristic a number of points, so tha
    >>> accepts_model = logistic_regression(spec.woe_transform(development)[selected], development["target"])
    >>> def predict(model, frame):
    ...     slopes = model["coef"].drop("intercept")
-   ...     log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-   ...     return 1 / (1 + np.exp(-log_odds))
+   ...     card = ScorecardSpec.from_model(
+   ...         spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+   ...     )
+   ...     return card.probability(frame)
    >>> inferred = fuzzy_augmentation(predict(accepts_model, rejects), factor=1.5)
    >>> frame = pd.concat([development[features], rejects.loc[inferred.index, features]])
    >>> target = pd.concat([development["target"], inferred["target"]])
@@ -128,3 +131,5 @@ incumbent_pd     59.2   59.2   59.2
 36020  incumbent_pd  housing     income
 
 All three have a vendor PD in its worst bin and rent their home, so ``incumbent_pd`` and ``housing`` come first; the third reason differs. The reasons follow from the points table alone, so they are the same in every system that applies the scorecard.
+
+The ``predict`` function of :doc:`model` builds this scorecard as a :class:`~kivi.scorecard.ScorecardSpec`, which keeps the binning, the points table and the scale in one object and scores, explains and saves the whole scorecard; :doc:`monitoring` saves it for the scoring system.

@@ -177,6 +177,8 @@ kivi 已有其中三块：`transition_matrix`（计数）、`transition_pd`（�
 
 ## 5. 1.10
 
+**进度：** 第 5.1–5.4 节都已完成。#117（`vif_filter` 提速）于 2026-11-26 合并，#119（`ScorecardSpec`）、#118（转移矩阵的设计稿）和 #120（转移矩阵的实现）于 2026-11-27 合并，之后是集成 PR（第 5.3 节）。用户于 2026-11-26 决定两个会话并行（第 9 节决定 3）。
+
 | 会话 | 内容 |
 | --- | --- |
 | `scorecard-spec` | 可保存的整张评分卡：分箱、分数表、可选的校准和主标尺 |
@@ -185,6 +187,8 @@ kivi 已有其中三块：`transition_matrix`（计数）、`transition_pd`（�
 | 集成 PR | 教程和指南改用新对象，参考页和入口页 |
 
 ### 5.1 会话 `scorecard-spec`
+
+**已完成：** #119 于 2026-11-27 合并（d20ccabd）。用户在审阅时接受了名称（`ScorecardSpec`、`table`、`unseen_points`、`from_model`）和 PR 描述中的设计选择 1–11，它们都不改变本节的设计。下文是当初的计划。
 
 本节吸收了另一份草稿 `kivi-1.10-scorecard-spec.md` 中可执行的部分（来源见开头第 5 项）。暂定 API：
 
@@ -248,7 +252,14 @@ card.to_json() / ScorecardSpec.from_json(text)
 
 ### 5.2 会话 `matrix-scenarios`
 
-如果用户决定推迟，本节原样留到以后的版本。
+**已完成：** 用户决定与 `scorecard-spec` 并行（第 9 节决定 3）。原文核对、API 和审定结果见 `docs/design/kivi-1.10-matrix-scenarios.md`（#118，2026-11-27 合并），实现是 #120（2026-11-27 合并，6ffb8174）。与下文计划不同的地方：
+
+- **名称：** 用 `conditional_matrix` 代替暂名 `shift_matrix`，与 `capital.conditional_pd` 对应；另增 `matrix_correlation`，估计相关系数（设计稿决定 1）。
+- **因子的估计：** 每期的因子用多项分布的极大似然估计，不用 BSF 的二项方差加权最小二乘，因为罕见格子的权重没有上界（设计稿决定 3，按审阅修改）。
+- **相关系数：** `matrix_correlation` 返回 0.99 以内使各期因子样本方差为 1 的最小相关系数。实现时发现方差并不随 ρ 单调下降，约 0.5 以上单位方差条件不能识别 ρ，真值可能是更大的根；docstring 写明了这一点（#120）。
+- **数据：** `make_loan_panel` 增加可选的经济周期 `correlation` 和 `factors`。默认 `correlation=0` 时输出逐位不变，新的随机数在所有已有的随机数之后抽取；指南在带周期的面板上估计已知的 ρ（设计稿决定 10）。
+
+下文是当初的计划。如果用户决定推迟，本节原样留到以后的版本。
 
 先在 `docs/design/kivi-1.10-matrix-scenarios.md` 核对原文：
 
@@ -280,6 +291,15 @@ matrix_factor(counts, matrix, *, correlation, default_state=None)
 
 ### 5.3 集成 PR
 
+**已完成：** 分支 `claude/integration-1.10`，在 #117–#120 合并之后：
+
+- 教程 8 处和指南 3 处（`strategy.rst`、`calibration.rst`，以及同样用矩阵乘积评分的 `reject_inference.rst`）改用 `ScorecardSpec`，`docs/_tutorial.py`、`_plotting.py` 和 `_diagrams.py` 中重算这些结果的图随之修改；两篇只用 `pd.cut` 和手写 WOE 表的指南改用 `fit_spec`，WOE 表与原来逐位相同。打印的输出都没有变化。
+- monitoring 一章保存一个带主标尺的 `ScorecardSpec`，按它的等级执行截断点。
+- portfolio 一章目前没有经济情景，不新增情景一节；`lifetime.rst` 的 “Economic scenarios” 已改用 `conditional_matrix`。
+- 两个 SciPy 交叉核对从 `tests/test_lifetime.py` 移到 `tests/test_reference.py`。
+
+下文是当初的计划。
+
 - **教程和指南改用 `ScorecardSpec`：**
   - 删去手写的 `score_pd`：教程 8 处，指南 2 处；
   - monitoring 一章保存 `ScorecardSpec`，不再分开存分箱和系数；
@@ -292,6 +312,8 @@ matrix_factor(counts, matrix, *, correlation, default_state=None)
 - **CLAUDE.md：** 按第 4 节精简后的结构写入新模块的条目。
 
 ### 5.4 `vif_filter` 提速
+
+**已完成：** #117 于 2026-11-26 合并（986dd5da）。下文是当初的计划。
 
 协调会话的一个小 PR，来自草稿 `kivi-1.11-workflow-and-perf.md`。
 
@@ -385,21 +407,23 @@ matrix_factor(counts, matrix, *, correlation, default_state=None)
 
 ## 9. 决定
 
+2026-11-26，用户采用决定 2、3、6–9 和 11–13 的建议（“Yes, both sessions”）；决定 3 选择与 `scorecard-spec` 并行，即同时开 `scorecard-spec` 和 `matrix-scenarios` 两个会话。已定的决定，“建议”一栏就是采用的内容。
+
 | # | 问题 | 状态 | 建议 |
 | --- | --- | --- | --- |
 | 1 | 顺序 | 2026-11-26 已定（“按这个顺序改写，先开第 1 步的 PR”） | 第 3 节：先做第 1 步的基础设施 PR，再做 1.10；之后只按时间表提高最低 Python 版本 |
-| 2 | `ScorecardSpec` 的范围 | 待定 | 第 5.1 节：存分箱、分数表和未见组的分值；校准三种（`shift`、`platt`、`isotonic`）和主标尺可选；不嵌入 `FeatureSpec`；逐列求和；`from_model` 一步生成 |
-| 3 | 转移矩阵单因子模型 | 待定 | 采用 Belkin–Suchower–Forest 模型，先核对原文，再审定 API；与 `scorecard-spec` 并行，或推迟到以后 |
+| 2 | `ScorecardSpec` 的范围 | 2026-11-26 已定（“Yes, both sessions”），#119 已合并 | 第 5.1 节：存分箱、分数表和未见组的分值；校准三种（`shift`、`platt`、`isotonic`）和主标尺可选；不嵌入 `FeatureSpec`；逐列求和；`from_model` 一步生成 |
+| 3 | 转移矩阵单因子模型 | 2026-11-26 已定（“Yes, both sessions”）：与 `scorecard-spec` 并行，#118、#120 已合并 | 采用 Belkin–Suchower–Forest 模型，先核对原文，再审定 API；与 `scorecard-spec` 并行，或推迟到以后 |
 | 4 | 最新 Python 的 CI 任务 | 2026-11-26 已定，#114 已合并 | 增加 `newest-python` 任务，不设为必需检查 |
 | 5 | 精简 CLAUDE.md | 2026-11-26 已定，#114 已合并 | 精简到 40.0 KB（目标约 30 KB），算法细节留在 docstring、设计稿和测试里 |
-| 6 | 大模块 | 待定 | 不主动拆 |
-| 7 | 最低版本 | 待定 | Python 3.11 停止支持（2027 年 10 月）后提高到 3.12，由前一个版本预告；NumPy 和 pandas 不动 |
-| 8 | 公平性检查 | 待定 | 不排期，2027 年年中再评估 |
-| 9 | 暂定名称 | 待定 | `ScorecardSpec`（字段 `table`、`unseen_points`，构造器 `from_model`）、`shift_matrix`、`matrix_factor`，由用户在 PR 审阅时确认 |
+| 6 | 大模块 | 2026-11-26 已定（“Yes, both sessions”） | 不主动拆 |
+| 7 | 最低版本 | 2026-11-26 已定（“Yes, both sessions”） | Python 3.11 停止支持（2027 年 10 月）后提高到 3.12，由前一个版本预告；NumPy 和 pandas 不动 |
+| 8 | 公平性检查 | 2026-11-26 已定（“Yes, both sessions”） | 不排期，2027 年年中再评估 |
+| 9 | 暂定名称 | 2026-11-26 已定（“Yes, both sessions”），名称在 PR 审阅时确认：`ScorecardSpec`、`table`、`unseen_points`、`from_model` 原样采用（#119）；`shift_matrix` 改为 `conditional_matrix`，另增 `matrix_correlation`（`kivi-1.10-matrix-scenarios.md` 决定 1） | `ScorecardSpec`（字段 `table`、`unseen_points`，构造器 `from_model`）、`shift_matrix`、`matrix_factor`，由用户在 PR 审阅时确认 |
 | 10 | 草稿中可执行的部分 | 2026-11-26 已纳入（“只吸取可以执行的部分即可，纳入你后续开发的范围”） | 第 5.1 节的 `ScorecardSpec` 细节和第 5.4 节的 `vif_filter` 提速归入 1.10；第 6.1 节的五项列为 1.11 候选，API 开工前审定 |
-| 11 | `stepwise` 的 AIC/BIC 准则 | 待定 | 不做，除非有具体需求；按指标选变量已由 `selection_path` 承担 |
-| 12 | 评分卡的 SQL 导出 | 待定 | 维持用户此前“不做 SQL 集成”的决定；如果要做，只生成分组、WOE 和分数的 `CASE` 表达式 |
-| 13 | 拆分 `kivi.po` | 待定 | 维持单文件和 `--merge-po`，等长期有三个以上并行会话时再评估 |
+| 11 | `stepwise` 的 AIC/BIC 准则 | 2026-11-26 已定（“Yes, both sessions”） | 不做，除非有具体需求；按指标选变量已由 `selection_path` 承担 |
+| 12 | 评分卡的 SQL 导出 | 2026-11-26 已定（“Yes, both sessions”） | 维持用户此前“不做 SQL 集成”的决定；如果要做，只生成分组、WOE 和分数的 `CASE` 表达式 |
+| 13 | 拆分 `kivi.po` | 2026-11-26 已定（“Yes, both sessions”） | 维持单文件和 `--merge-po`，等长期有三个以上并行会话时再评估 |
 
 ## 10. 协调
 

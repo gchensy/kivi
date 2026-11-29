@@ -104,7 +104,7 @@ Built for risk teams
       :link: user_guide/scorecard
       :link-type: doc
 
-      Turn the model into points with PDO scaling, score new applications and explain each score with reason codes.
+      Turn the model into points with PDO scaling, score new applications, explain each score with reason codes and save the whole scorecard for production.
 
    .. grid-item-card:: Expert scorecards
       :link: user_guide/expert
@@ -182,7 +182,7 @@ Built for risk teams
       :link: user_guide/lifetime
       :link-type: doc
 
-      PD term structures from vintage curves, transition matrices and survival tables, 12-month and lifetime ECL over economic scenarios, and the three IFRS 9 stages.
+      PD term structures from vintage curves, transition matrices and survival tables, transition matrices shifted to economic scenarios, 12-month and lifetime ECL over the scenarios, and the three IFRS 9 stages.
 
    .. grid-item-card:: Charts
       :link: user_guide/plotting
@@ -215,11 +215,11 @@ How it works
 
    .. grid-item-card:: Deploy, monitor and validate
 
-      ``FeatureSpec`` and ``BinningSpec`` save the features and the binning as JSON for production. ``monitoring_table`` and ``stability_table`` compare every period with the development sample, and ``csi_table`` measures each variable's effect on the score. Once a year, ``default_rate_table`` counts the one-year default rates of the grades, and ``backtest_table``, ``generalized_auc``, ``migration_test`` and ``concentration_test`` give the tests of the ECB's validation report.
+      ``FeatureSpec`` and ``ScorecardSpec`` save the features and the whole scorecard, with its binning, as JSON for production. ``monitoring_table`` and ``stability_table`` compare every period with the development sample, and ``csi_table`` measures each variable's effect on the score. Once a year, ``default_rate_table`` counts the one-year default rates of the grades, and ``backtest_table``, ``generalized_auc``, ``migration_test`` and ``concentration_test`` give the tests of the ECB's validation report.
 
    .. grid-item-card:: Follow the loans
 
-      ``delinquency_panel`` builds the monthly delinquency of the approved loans from their repayment schedules and payments, and ``vintage_table`` and ``transition_matrix`` follow it. ``convert_pd``, ``transition_pd`` and ``survival_table`` turn the vintage curves, the transition matrices and the durations of the loans into PD term structures, ``conditional_pd`` shifts them to economic scenarios, and ``expected_credit_loss`` and ``assign_stages`` give the IFRS 9 loss allowance.
+      ``delinquency_panel`` builds the monthly delinquency of the approved loans from their repayment schedules and payments, and ``vintage_table`` and ``transition_matrix`` follow it. ``convert_pd``, ``transition_pd`` and ``survival_table`` turn the vintage curves, the transition matrices and the durations of the loans into PD term structures, ``conditional_pd`` and ``conditional_matrix`` shift them to economic scenarios, and ``expected_credit_loss`` and ``assign_stages`` give the IFRS 9 loss allowance.
 
 Documentation
 -------------

@@ -53,6 +53,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Brier decomposition
       The split of the Brier score of probabilities, by groups such as grades, into the reliability, how far the mean probability of each group lies from its event rate, the resolution, how far the event rates of the groups lie from the overall event rate, and the uncertainty, the variance of the outcomes. The Brier score is the reliability minus the resolution plus the uncertainty, plus two terms for probabilities that vary within a group; see :doc:`/user_guide/calibration`.
 
+   Calibration kind
+      The way a scorecard specification turns a score into a PD. ``"shift"`` adds a constant to the log odds of the score, as the calibration to a central tendency does, ``"platt"`` takes a linear function of the log odds, as Platt scaling and quasi moment matching fit it, and ``"isotonic"`` gives each band of the score the PD of an isotonic regression. Without a calibration, the PD is the one that the scaling of the score gives; see :doc:`/user_guide/scorecard`.
+
    Calibration sample
       The sample on which the PDs of a model are brought to their central tendency, such as the current portfolio. The EBA guidelines ask that it be comparable to the portfolio that the model rates; see :doc:`/user_guide/calibration`.
 
@@ -110,6 +113,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Credit conversion factor (CCF)
       The share of the undrawn amount of a credit line that a borrower draws by the time of default, so that the exposure at default is the drawn amount plus the CCF times the undrawn amount. The realized CCF of a defaulted line compares the amount drawn at default with the limit and the drawn amount at the reference date; see :doc:`/user_guide/lgd`.
 
+   Credit cycle index
+      The name that Belkin, Suchower and Forest give the systematic factor of the one-factor model of transition matrices, estimated for each period from its movements between states: positive in a period with fewer defaults and downgrades than the long-run transition matrix gives, and negative in a worse one; see :doc:`/user_guide/lifetime`.
+
    Credit-impaired
       IFRS 9 calls a loan credit-impaired once events with a detrimental effect on its expected cash flows have occurred, such as significant financial difficulty of the borrower or a breach of contract like a default or a past-due event. Lenders usually align it with their definition of default, and such loans are in stage 3; see :doc:`/user_guide/lifetime`.
 
@@ -150,7 +156,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The loss of a workout as the regulations define it: the exposure at default plus the material direct and indirect costs, minus the recoveries, all discounted to the date of default, rather than the accounting loss; see :doc:`/user_guide/lgd`.
 
    Economic scenario
-      A forecast of the economy, such as an upside, a base case or a downturn, with its probability. IFRS 9 weights the ECL of each scenario with its probability, and the one-factor model moves the PDs to a scenario through the systematic factor; see :doc:`/user_guide/lifetime`.
+      A forecast of the economy, such as an upside, a base case or a downturn, with its probability. IFRS 9 weights the ECL of each scenario with its probability, and the one-factor model moves the PDs and the transition matrices to a scenario through the systematic factor; see :doc:`/user_guide/lifetime`.
 
    Effective interest rate
       The rate that discounts the estimated future cash flows of a loan over its expected life to its gross carrying amount at initial recognition. IFRS 9 discounts expected credit losses at this rate; see :doc:`/user_guide/lifetime`.
@@ -192,7 +198,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The definitions of the window and repayment features of a model: the columns of the entities and of the observation times, groups of features with their tables, windows and aggregations, and ratios. Saved as versioned JSON, it lets production compute the same features as development. Unlike a binning specification, it is not fitted to data; see :doc:`/user_guide/features`.
 
    Format version
-      The version of the JSON format of a binning or feature specification, stored in each file. A release reads every format version up to its own and rejects a newer one; see :doc:`compatibility`.
+      The version of the JSON format of a binning, feature or scorecard specification, stored in each file. A release reads every format version up to its own and rejects a newer one; see :doc:`compatibility`.
 
    Fractional logit
       A logistic model of the mean of a response between 0 and 1, such as an LGD, fitted by the quasi-likelihood of Papke and Wooldridge, with robust standard errors; see :doc:`/user_guide/lgd`.
@@ -251,6 +257,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Long-run average LGD
       The default-weighted average LGD of all the defaults of a long period, each default counted once and negative LGDs counted as 0, with the open workouts included through an adjustment for their future recoveries. An LGD estimate may not fall below it; see :doc:`/user_guide/lgd`.
 
+   Long-run transition matrix
+      A transition matrix that averages the movements over many periods, good and bad, such as the matrix of all the months of a portfolio. In the one-factor model it is the average of the conditional matrices over the systematic factor, not the matrix of the median economy at a factor of 0; see :doc:`/user_guide/lifetime`.
+
    Loss allowance
       The provision that IFRS 9 requires for the expected credit losses of a loan: the 12-month ECL in stage 1 and the lifetime ECL in stages 2 and 3; see :doc:`/user_guide/lifetime`.
 
@@ -272,6 +281,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Maturity adjustment
       The factor :math:`(1 + (M - 2.5)\,b) / (1 - 1.5\,b)` of the corporate risk-weight function, with the effective maturity :math:`M` in years and :math:`b` a function of the PD, which raises the capital of longer exposures. Retail exposures have none; see :doc:`/user_guide/capital`.
 
+   Median economy
+      The state of the economy at a systematic factor of 0 in the one-factor model, the median of its distribution rather than its average. The PDs rise faster in bad periods than they fall in good ones, so the median economy has fewer defaults and downgrades than the long-run transition matrix, which averages over the factor; see :doc:`/user_guide/lifetime`.
+
    Migration matrix
       The transition matrix of the grades of a rating system over a period, usually a year: the share of the customers of each grade at the beginning that are in each grade at the end. Customers who defaulted or left count among the customers of their grade at the beginning, so the shares of a row may add up to less than 1; see :doc:`/user_guide/vintage`.
 
@@ -290,6 +302,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Most prudent estimate
       Pluto and Tasche's upper bound for the PD of a grade: the largest PD that the defaults of the grade and of all riskier grades do not reject at a confidence level, assuming that the PD does not fall from one grade to the next riskier one; see :doc:`/user_guide/capital`.
 
+   Multinomial maximum likelihood
+      The estimate of the systematic factor of a period that :func:`~kivi.lifetime.matrix_factor` gives: the factor under which the conditional transition matrix makes the observed movements most likely, with the counts of each state a multinomial sample. Belkin, Suchower and Forest fit the factor by least squares instead, weighting each cell by the number of borrowers of its state over its binomial variance. That weight grows without bound for a rare movement, so a single unusual move can shift their factor; see :doc:`/user_guide/lifetime`.
+
    New hits
       The applicants that a rule of a decision waterfall hits and no earlier rule did, the declines that the waterfall credits to it. They range from its unique hits, when the rule comes last, to all its hits, when it comes first; see :doc:`/user_guide/rules`.
 
@@ -307,6 +322,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
 
    One-factor model
       Vasicek's model of portfolio credit risk, behind the IRB risk-weight functions: a borrower defaults when its assets, a mix of a systematic factor that all borrowers share and a factor of its own, fall below a threshold that its PD sets. Given the factor, defaults are independent; see :doc:`/user_guide/capital`.
+
+   One-factor model of transition matrices
+      The one-parameter representation of Belkin, Suchower and Forest (1998). The move of a borrower from its state over a period follows a standard normal credit index, cut at the thresholds that reproduce the row of the long-run transition matrix, and the index shares a systematic factor with all other borrowers, with the asset correlation of the one-factor model. Given the factor, the whole matrix shifts, and its default column is the conditional PD; see :doc:`/user_guide/lifetime`.
 
    One-year default rate
       The share of the obligors not in default at a start month that default at least once in the twelve months after it, counted by their grade at the start month; see :doc:`/user_guide/vintage`.
@@ -428,6 +446,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Scaled likelihood ratio
       Tasche's name for the calibration that multiplies the odds of every PD by one constant, the same shift of every log odds, chosen so that the mean PD of the calibration sample equals the central tendency. It keeps the order of the PDs and never leaves [0, 1]; see :doc:`/user_guide/calibration`.
 
+   Scorecard specification
+      A whole scorecard kept for production: the binning specification of its characteristics, the points of every group, the scaling of the score, the unseen points and optionally a calibration and a master scale. Saved as versioned JSON, it lets production score, calibrate, grade and explain new applications exactly as development did; see :doc:`/user_guide/scorecard`.
+
    Selection path
       The models fitted on the first 1, 2, 3 and more variables of a fixed order, such as the variables sorted by IV, with the measures of each model on the development sample and on a validation sample, which show where adding variables stops paying off; see :doc:`/user_guide/selection`.
 
@@ -465,7 +486,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The four groups of applicants that two scores, each with its cut-off, approve or decline. The swap-outs are approved only by the current score and the swap-ins only by the new one; see :doc:`/user_guide/strategy`.
 
    Systematic factor
-      The state of the economy in the one-factor model, a standard normal variable that all borrowers share, positive in years better than the median and negative in worse ones. A default rate implies its value given the PD and the asset correlation; see :doc:`/user_guide/capital`.
+      The state of the economy in the one-factor model, a standard normal variable that all borrowers share, positive in years better than the median and negative in worse ones. A default rate implies its value given the PD and the asset correlation, and so do the movements of a transition matrix given the long-run matrix, where it is called the credit cycle index; see :doc:`/user_guide/capital` and :doc:`/user_guide/lifetime`.
 
    Test group
       A random share of the applicants that is approved despite a policy rule or the cut-off, so that the outcomes of the applicants the policy declines become known; see :doc:`/user_guide/rules`.
@@ -482,11 +503,20 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Transition matrix
       A table that counts the loans or obligors that moved from each state to each other state between two dates, such as delinquency buckets or rating grades; see :doc:`/user_guide/vintage`.
 
+   Transition thresholds
+      The values of the credit index of the one-factor model of transition matrices below which a borrower moves from its state to a given state or a worse one: the standard normal quantiles of the cumulative probabilities of the row of its state in the long-run matrix, counted from the default state upwards, as CreditMetrics defines them. A movement with a probability of 0 lies between two equal thresholds, so it stays impossible at every factor; see :doc:`/user_guide/lifetime`.
+
    Unique hits
       The applicants that a policy rule hits and no other rule of the set does: the declines that rest on this rule alone, which removing it from the set would approve; see :doc:`/user_guide/rules`.
 
+   Unit-variance condition
+      Belkin, Suchower and Forest's rule for the asset correlation of the one-factor model of transition matrices: the correlation under which the factors estimated for the periods have a sample variance of 1, as the standard normal factor of the model has. :func:`~kivi.lifetime.matrix_correlation` returns the smallest such correlation up to 0.99. Above about 0.5 the condition no longer identifies the correlation; see :doc:`/user_guide/lifetime`.
+
    Unseen category
       A category of a later sample that did not occur in the reference sample, so that its grouping or WOE table has no row for it. kivi raises an error for such a category unless an ``unseen`` policy says how to treat it; see :doc:`/user_guide/woe_iv`.
+
+   Unseen points
+      The points that a scorecard gives a value whose group is not in its column's points table, such as a new category of a column whose unseen policy is a WOE. Rounded points cannot be turned back into a coefficient, so a scorecard specification keeps them with its table, and its reason codes count them as costing nothing; see :doc:`/user_guide/scorecard`.
 
    Validation sample
       A sample left out of the development of a model, such as later applicants, on which the fitted model is measured, so that its measures do not reward a fit to the chance features of the development sample; see :doc:`/user_guide/metrics`.

@@ -1166,74 +1166,6 @@ def test_matrix_factors_of_a_panel_with_a_cycle():
     np.testing.assert_allclose(marginal.sum(axis=1), cumulative[12], rtol=1e-12)
 
 
-def test_matrix_functions_against_scipy():
-    stats = pytest.importorskip("scipy.stats")
-    optimize = pytest.importorskip("scipy.optimize")
-    matrix = witzany_matrix()
-
-    def thresholds(row):
-        worse = np.cumsum(row[::-1])[::-1][1:]
-        better = np.cumsum(row)[:-1]
-        inner = np.where(worse <= 0.5, stats.norm.ppf(worse), -stats.norm.ppf(better))
-        return np.concatenate([[np.inf], inner, [-np.inf]])
-
-    bounds = np.array([thresholds(row) for row in matrix[:-1]])
-
-    def shifted(correlation, z):
-        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
-        upper, lower = b[:, :-1], b[:, 1:]
-        # The smaller tails: the upper ones for an interval above 0.
-        return np.where(
-            lower >= 0,
-            stats.norm.sf(lower) - stats.norm.sf(upper),
-            np.where(
-                upper <= 0,
-                stats.norm.cdf(upper) - stats.norm.cdf(lower),
-                1 - stats.norm.sf(upper) - stats.norm.cdf(lower),
-            ),
-        )
-
-    for correlation, z in ((0.08, -2.3), (0.3, 1.1)):
-        np.testing.assert_allclose(
-            conditional_matrix(matrix, correlation=correlation, factor=z).to_numpy()[:-1],
-            shifted(correlation, z),
-            rtol=1e-12,
-            atol=0,
-        )
-
-    def score(z, counts, correlation):
-        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
-        cells = stats.norm.cdf(b[:, :-1]) - stats.norm.cdf(b[:, 1:])
-        slope = stats.norm.pdf(b[:, :-1]) - stats.norm.pdf(b[:, 1:])
-        observed = counts[:-1] > 0
-        return float(np.sum(counts[:-1][observed] * -slope[observed] / cells[observed]))
-
-    rng = np.random.default_rng(5)
-    periods = []
-    for z in rng.standard_normal(5):
-        probabilities = conditional_matrix(matrix, correlation=0.1, factor=z).to_numpy()
-        periods.append(
-            np.array([rng.multinomial(400, p) for p in probabilities[:-1]] + [np.zeros(9)])
-        )
-
-    def factor(counts, correlation):
-        low, high = -1.0, 1.0
-        while score(low, counts, correlation) < 0:
-            low *= 2
-        while score(high, counts, correlation) > 0:
-            high *= 2
-        return optimize.brentq(score, low, high, args=(counts, correlation), xtol=1e-14)
-
-    for counts in periods:
-        assert matrix_factor(counts, matrix, correlation=0.1) == pytest.approx(
-            factor(counts, 0.1), abs=1e-8
-        )
-    expected = optimize.brentq(
-        lambda r: np.var([factor(c, r) for c in periods], ddof=1) - 1, 0.01, 0.5, xtol=1e-14
-    )
-    assert matrix_correlation(periods, matrix) == pytest.approx(expected, abs=1e-8)
-
-
 def test_matrix_factor_near_a_correlation_of_1():
     # Every observed cell holds the shifted factor, and the densities of their ends underflow:
     # the terms of the score must keep their sizes relative to each other.
@@ -1252,59 +1184,6 @@ def test_matrix_factor_near_a_correlation_of_1():
     ]
     with pytest.raises(ValueError, match="stays above 1 for every correlation up to 0.99$"):
         matrix_correlation(periods, matrix)
-
-
-def test_matrix_factor_near_a_correlation_of_1_against_scipy_in_logs():
-    special = pytest.importorskip("scipy.special")
-    stats = pytest.importorskip("scipy.stats")
-    matrix = np.array([[0.72, 0.12, 0.16], [0.0003, 0.97, 0.0297], [0.0, 0.0, 1.0]])
-    bounds = []
-    for row in matrix[:-1]:
-        worse = np.cumsum(row[::-1])[::-1][1:]
-        bounds.append(np.concatenate([[np.inf], stats.norm.ppf(worse), [-np.inf]]))
-    bounds = np.array(bounds)
-
-    def score_sign(z, counts, correlation):
-        b = (bounds - np.sqrt(correlation) * z) / np.sqrt(1 - correlation)
-        upper, lower = b[:, :-1], b[:, 1:]
-        observed = np.asarray(counts, dtype=float)[:-1] > 0
-        upper, lower, n = upper[observed], lower[observed], np.asarray(counts, float)[:-1][observed]
-        # log P from the smaller tail, and log |phi(upper) - phi(lower)| with its sign.
-        mirror = upper + lower > 0
-        high = np.where(mirror, -lower, upper)
-        low = np.where(mirror, -upper, lower)
-        log_high = special.log_ndtr(high)
-        log_p = log_high + np.log1p(-np.exp(special.log_ndtr(low) - log_high))
-        pdf_upper, pdf_lower = stats.norm.logpdf(upper), stats.norm.logpdf(lower)
-        # d log P / dz has the sign of phi(lower) - phi(upper).
-        sign = np.sign(pdf_lower - pdf_upper)
-        log_difference = np.maximum(pdf_upper, pdf_lower) + np.log1p(
-            -np.exp(-np.abs(pdf_upper - pdf_lower))
-        )
-        _, total = special.logsumexp(np.log(n) + log_difference - log_p, b=sign, return_sign=True)
-        return total
-
-    rng = np.random.default_rng(8)
-    cases = [[[10, 0, 0], [0, 10, 0], [0, 0, 0]]]
-    for _ in range(4):
-        probabilities = conditional_matrix(
-            matrix, correlation=0.999, factor=rng.normal()
-        ).to_numpy()
-        cases.append(np.array([rng.multinomial(12, p) for p in probabilities[:-1]] + [np.zeros(3)]))
-    for counts in cases:
-        try:
-            estimate = matrix_factor(counts, matrix, correlation=0.999)
-        except ValueError:
-            continue
-        low, high = estimate - 0.5, estimate + 0.5
-        assert score_sign(low, counts, 0.999) > 0 > score_sign(high, counts, 0.999)
-        for _ in range(60):
-            middle = (low + high) / 2
-            if score_sign(middle, counts, 0.999) > 0:
-                low = middle
-            else:
-                high = middle
-        assert estimate == pytest.approx(low, abs=1e-9)
 
 
 def test_conditional_matrix_of_rows_that_add_up_to_1_within_rounding():

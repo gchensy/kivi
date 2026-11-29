@@ -38,7 +38,7 @@ from kivi.metrics import generalized_auc, roc_auc, roc_table
 from kivi.monitoring import monitoring_table
 from kivi.reject_inference import fuzzy_augmentation, parceling, reweighting
 from kivi.rules import rule_set_table
-from kivi.scorecard import score_scaling, woe_to_points
+from kivi.scorecard import ScorecardSpec, score_scaling, woe_to_points
 from kivi.selection import correlation_filter, logistic_regression, stepwise
 from kivi.spec import BinningSpec, fit_spec
 from kivi.stability import psi_table
@@ -1485,12 +1485,10 @@ def _reject_example():
     edges["inquiries"] = [-np.inf, 0, 1, 2, np.inf]
     spec = fit_spec(accepts[features], accepts["target"], bins=edges)
     coef = logistic_regression(spec.woe_transform(accepts), accepts["target"])["coef"]
-
-    def predict(frame):
-        log_odds = coef["intercept"] + spec.woe_transform(frame) @ coef.drop("intercept")
-        return 1 / (1 + np.exp(-log_odds))
-
-    return accepts, predict(accepts), predict(rejects)
+    card = ScorecardSpec.from_model(
+        spec, coef.drop("intercept"), coef["intercept"], pdo=20, base_score=600, base_odds=50
+    )
+    return accepts, card.probability(accepts), card.probability(rejects)
 
 
 def figure_fuzzy_augmentation():

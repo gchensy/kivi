@@ -1,7 +1,7 @@
 Compatibility
 =============
 
-This page states what a release of kivi may change and what it keeps: the versions it supports, the public names, the layout of the tables it returns, its exception types and the files of :class:`~kivi.spec.BinningSpec` and :class:`~kivi.features.FeatureSpec`. The rules that every function follows, such as the order of the arguments, are on :doc:`conventions`, and they are part of the API too.
+This page states what a release of kivi may change and what it keeps: the versions it supports, the public names, the layout of the tables it returns, its exception types and the files of :class:`~kivi.spec.BinningSpec`, :class:`~kivi.features.FeatureSpec` and :class:`~kivi.scorecard.ScorecardSpec`. The rules that every function follows, such as the order of the arguments, are on :doc:`conventions`, and they are part of the API too.
 
 Releases and deprecations
 -------------------------
@@ -25,7 +25,7 @@ What is public
 --------------
 
 * The names that a public module lists in its ``__all__``: :mod:`kivi.features`, :mod:`kivi.binning`, :mod:`kivi.woe`, :mod:`kivi.stability`, :mod:`kivi.univariate`, :mod:`kivi.selection`, :mod:`kivi.scorecard`, :mod:`kivi.expert`, :mod:`kivi.metrics`, :mod:`kivi.calibration`, :mod:`kivi.lgd`, :mod:`kivi.strategy`, :mod:`kivi.rules`, :mod:`kivi.reject_inference`, :mod:`kivi.spec`, :mod:`kivi.monitoring`, :mod:`kivi.capital`, :mod:`kivi.vintage`, :mod:`kivi.lifetime`, :mod:`kivi.plotting` and :mod:`kivi.datasets`. Each has a page in this reference that documents every such name. ``kivi.__version__`` is public too.
-* The documented members of :class:`~kivi.spec.BinningSpec`: its fields, ``FORMAT_VERSION``, ``format_version`` and ``columns``, its methods, and its equality, hashing, pickling and ``dataclasses.replace``. The same holds for :class:`~kivi.features.FeatureSpec`, which has ``FORMAT_VERSION`` and ``columns`` but no ``format_version``, because its format has one version so far. :exc:`~kivi.selection.SeparationError`, which :func:`~kivi.calibration.platt_fit` raises as well, stays in :mod:`kivi.selection`.
+* The documented members of :class:`~kivi.spec.BinningSpec`: its fields, ``FORMAT_VERSION``, ``format_version`` and ``columns``, its methods, and its equality, hashing, pickling and ``dataclasses.replace``. The same holds for :class:`~kivi.features.FeatureSpec`, which has ``FORMAT_VERSION`` and ``columns`` but no ``format_version``, because its format has one version so far, and for :class:`~kivi.scorecard.ScorecardSpec`, which has ``FORMAT_VERSION`` but neither ``format_version`` nor ``columns``: the columns of a scorecard are those of its ``binning``. :exc:`~kivi.selection.SeparationError`, which :func:`~kivi.calibration.platt_fit` raises as well, stays in :mod:`kivi.selection`.
 * The names of the arguments, such as the ``response`` of :func:`~kivi.binning.variance_edges` and :func:`~kivi.lgd.fractional_regression`, and the values of an option that selects a method or a shape, such as the ``method`` of :func:`~kivi.spec.fit_spec`, with ``"optimal"`` from 1.8, and the ``trend`` of :func:`~kivi.binning.optimal_edges` and :func:`~kivi.binning.variance_edges`. A keyword is part of a call, so renaming an argument needs a deprecation, even one that is usually passed by position. A minor release may add a keyword whose default keeps the earlier results, as the ``min_bin_share`` of :func:`~kivi.binning.chimerge_edges` and :func:`~kivi.binning.monotonic_edges` does from 1.8.
 * Everything else is private: the modules and names that start with an underscore, and the modules that a public module imports, such as ``kivi.binning.np``. They can change in any release.
 
@@ -112,14 +112,20 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.selection.selection_path`
      - ``step``: 1 to the number of variables in ``order``
      - ``variable``, ``auc``, ``gini``, ``ks``, ``max_p_value``, ``min_coefficient``, and with ``validation`` ``validation_auc``, ``validation_gini``, ``validation_ks``
-   * - :func:`~kivi.scorecard.points_table`
+   * - :func:`~kivi.scorecard.points_table`, ``ScorecardSpec.table``
      - ``variable``
      - ``bin``, ``woe``, ``points``
    * - :func:`~kivi.scorecard.woe_to_points`
      - The index of ``woe``
      - One column per variable of ``coefficients``, with the name of its index
-   * - :func:`~kivi.scorecard.reason_codes`
-     - The index of ``points``
+   * - :meth:`ScorecardSpec.points <kivi.scorecard.ScorecardSpec.points>`
+     - The index of ``frame``
+     - One column per column of ``binning``, in its order
+   * - :meth:`ScorecardSpec.score <kivi.scorecard.ScorecardSpec.score>`, :meth:`~kivi.scorecard.ScorecardSpec.probability`, :meth:`~kivi.scorecard.ScorecardSpec.grade`
+     - A Series named ``score``, ``probability`` or ``grade`` with the index of ``frame``; the grades are an ordered categorical of the labels of ``scale``
+     -
+   * - :func:`~kivi.scorecard.reason_codes`, :meth:`ScorecardSpec.reason_codes <kivi.scorecard.ScorecardSpec.reason_codes>`
+     - The index of ``points`` or ``frame``
      - ``reason_1`` to ``reason_<top>``
    * - :func:`~kivi.expert.ahp_weights`
      - A Series named ``weight`` with the index ``factor``
@@ -130,7 +136,7 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.expert.combine_weights`
      - A Series named ``weight`` with the index ``factor``, ``sub_factor``
      -
-   * - :func:`~kivi.calibration.master_scale`
+   * - :func:`~kivi.calibration.master_scale`, ``ScorecardSpec.scale``
      - ``grade``
      - ``lower``, ``probability``, ``upper``
    * - :func:`~kivi.strategy.cutoff_table`
@@ -199,6 +205,9 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.lifetime.transition_pd`
      - ``state``
      - One per horizon, in columns named ``horizon``
+   * - :func:`~kivi.lifetime.conditional_matrix`
+     - The index of ``matrix``, or the positions 0, 1, and so on for an array
+     - The columns of ``matrix``, or the same positions
    * - :func:`~kivi.lifetime.survival_table`
      - ``period``: 1 to the largest ``duration``
      - ``at_risk``, ``event``, ``competing`` (only with ``competing``), ``censored``, ``hazard``, ``survival``, ``cumulative_pd``
@@ -226,7 +235,7 @@ The index name, the column names and the order of the columns of every table are
 
 The feature names follow from the arguments. Column names and prefixes are kept as given, and kivi's own parts of the names, the aggregations, the windows and the names of the panel features, are in lower case, with windows written as ``3m``, ``90d`` or ``6m_3m``. The dtypes are public too: the ``events``, ``count`` and ``nunique`` features and the counts of :func:`~kivi.features.panel_features` are int64, ``worst_status`` has the dtype of the status column, and the other features are float64. A window without values gives 0 for these counts and for ``sum``, a missing status for ``worst_status``, and NaN for the other features.
 
-:func:`~kivi.datasets.load_bank` always returns the same data. :func:`~kivi.datasets.make_loan_panel`, :func:`~kivi.datasets.make_applications`, :func:`~kivi.datasets.make_transactions`, :func:`~kivi.datasets.make_defaults` and :func:`~kivi.datasets.make_recoveries` keep their columns and dtypes, including the categories of ``kind``, ``merchant_category`` and ``segment``, but the values that they simulate for a given ``rng`` stay the same only within a minor version, so that a minor release can improve the simulation.
+:func:`~kivi.datasets.load_bank` always returns the same data. :func:`~kivi.datasets.make_loan_panel`, :func:`~kivi.datasets.make_applications`, :func:`~kivi.datasets.make_transactions`, :func:`~kivi.datasets.make_defaults` and :func:`~kivi.datasets.make_recoveries` keep their columns and dtypes, including the categories of ``kind``, ``merchant_category`` and ``segment``, but the values that they simulate for a given ``rng`` stay the same only within a minor version, so that a minor release can improve the simulation. An argument that a release adds leaves these values unchanged at its default, as ``prepayment=0`` and ``correlation=0`` of :func:`~kivi.datasets.make_loan_panel` do.
 
 :func:`~kivi.woe.woe_trend` returns one of six labels, ``"increasing"``, ``"decreasing"``, ``"u_shaped"``, ``"inverted_u"``, ``"irregular"`` and ``"flat"``, which are public like column names, and so is its rule that neighbouring bins whose WOE differ by at most a relative :math:`10^{-10}` neither rise nor fall.
 
@@ -257,13 +266,14 @@ Errors and warnings
 Saved specifications
 --------------------
 
-:meth:`BinningSpec.to_json <kivi.spec.BinningSpec.to_json>` and :meth:`FeatureSpec.to_json <kivi.features.FeatureSpec.to_json>` write files that later releases read; :doc:`/user_guide/spec` and :doc:`/user_guide/features` describe their formats.
+:meth:`BinningSpec.to_json <kivi.spec.BinningSpec.to_json>`, :meth:`FeatureSpec.to_json <kivi.features.FeatureSpec.to_json>` and :meth:`ScorecardSpec.to_json <kivi.scorecard.ScorecardSpec.to_json>` write files that later releases read; :doc:`/user_guide/spec`, :doc:`/user_guide/features` and :ref:`scorecard-saving` describe their formats.
 
-* ``format`` is always ``"kivi.BinningSpec"`` or ``"kivi.FeatureSpec"``, and ``format_version`` is an integer. A binning specification has version 1 without category groupings and 2 when it groups a column. A feature specification has version 1, the format of kivi 1.3.0, whose keys after ``kivi_version`` are the arguments of :class:`~kivi.features.FeatureSpec` as it takes them: ``id``, ``observation_time``, ``events``, ``ratios`` and ``panel``, with every key of each group.
-* Every 1.x release reads every format version of a binning specification written by kivi 0.6.0 or later, and of a feature specification written by kivi 1.3.0 or later.
+* ``format`` is always ``"kivi.BinningSpec"``, ``"kivi.FeatureSpec"`` or ``"kivi.ScorecardSpec"``, and ``format_version`` is an integer. A binning specification has version 1 without category groupings and 2 when it groups a column. A feature specification has version 1, the format of kivi 1.3.0, whose keys after ``kivi_version`` are the arguments of :class:`~kivi.features.FeatureSpec` as it takes them: ``id``, ``observation_time``, ``events``, ``ratios`` and ``panel``, with every key of each group.
+* A scorecard specification has version 1, the format of kivi 1.10.0. Its keys are always ``format``, ``format_version``, ``kivi_version``, ``scaling``, ``binning``, ``points``, ``unseen_points``, ``calibration`` and ``scale``, in this order, with ``null`` for a field that is not set. ``binning`` holds the binning specification as :meth:`BinningSpec.to_dict <kivi.spec.BinningSpec.to_dict>` writes it, with its own format version, and ``points`` lists the points of each column in the order of the rows of that column's table in ``binning``. The order of the rows of a binning specification's tables is therefore part of both formats, and no release changes it.
+* Every 1.x release reads every format version of a binning specification written by kivi 0.6.0 or later, of a feature specification written by kivi 1.3.0 or later, and of a scorecard specification written by kivi 1.10.0 or later.
 * A specification is written in the lowest format version that can hold it, so a file that uses no newer feature stays readable by older releases. A new format version only adds content, and within a major version the meaning of an existing key never changes.
-* A file with a newer format version raises ``ValueError`` and names the version, instead of being read in part. Unknown keys raise as well, so a new key always comes with a new format version. A feature specification also raises for a missing key and for a key repeated within one JSON object.
+* A file with a newer format version raises ``ValueError`` and names the version, instead of being read in part. Unknown keys raise as well, so a new key always comes with a new format version. A feature or scorecard specification also raises for a missing key and for a key repeated within one JSON object, and a scorecard specification for ``NaN`` and ``Infinity`` in the text.
 * ``kivi_version`` records the release that wrote the specification and never changes how a file is read. Equality and hashing include it, as they include every field, so a specification saved by an earlier release differs from the same fit today; :ref:`spec-saving` shows how to compare their content.
 * Encoding with a binning specification reads only the ``bin`` and ``woe`` of each table row. The other columns describe the fit and are loaded as written.
 
-The tests of kivi keep binning specifications written by 0.6.0, in format version 1, and by 0.8.0, in format version 2, and check that each loads and encodes a fixed sample exactly as the release that wrote it did, and that it matches a fresh fit apart from ``kivi_version`` and the rounding of the last digits. They keep a feature specification of 1.3.0 in the same way, with window and panel groups and ratios, and check that it loads, writes the same JSON again and computes the same features of a fixed sample.
+The tests of kivi keep binning specifications written by 0.6.0, in format version 1, and by 0.8.0, in format version 2, and check that each loads and encodes a fixed sample exactly as the release that wrote it did, and that it matches a fresh fit apart from ``kivi_version`` and the rounding of the last digits. They keep a feature specification of 1.3.0 in the same way, with window and panel groups and ratios, and check that it loads, writes the same JSON again and computes the same features of a fixed sample. They keep scorecard specifications of 1.10.0 with special codes, grouped categories, missing and unseen values, each of the three calibrations and master scales, and check that they load, write the same JSON again and give a fixed sample the same points, scores, PDs, grades and reasons.

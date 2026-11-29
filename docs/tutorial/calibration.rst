@@ -9,6 +9,7 @@ The scorecard will price loans, set limits and feed the loss allowance, so its P
    >>> import pandas as pd
    >>> from kivi.datasets import make_applications
    >>> from kivi.reject_inference import fuzzy_augmentation
+   >>> from kivi.scorecard import ScorecardSpec
    >>> from kivi.selection import logistic_regression, stepwise
    >>> from kivi.spec import fit_spec
    >>> applications = make_applications(n_applicants=40000, rng=0)
@@ -28,8 +29,10 @@ The scorecard will price loans, set limits and feed the loss allowance, so its P
    >>> accepts_model = logistic_regression(spec.woe_transform(development)[selected], development["target"])
    >>> def predict(model, frame):
    ...     slopes = model["coef"].drop("intercept")
-   ...     log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-   ...     return 1 / (1 + np.exp(-log_odds))
+   ...     card = ScorecardSpec.from_model(
+   ...         spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+   ...     )
+   ...     return card.probability(frame)
    >>> inferred = fuzzy_augmentation(predict(accepts_model, rejects), factor=1.5)
    >>> frame = pd.concat([development[features], rejects.loc[inferred.index, features]])
    >>> target = pd.concat([development["target"], inferred["target"]])

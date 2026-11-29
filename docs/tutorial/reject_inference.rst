@@ -8,6 +8,7 @@ The model of :doc:`model` learned from the approved applicants only, but it will
    >>> import numpy as np
    >>> import pandas as pd
    >>> from kivi.datasets import make_applications
+   >>> from kivi.scorecard import ScorecardSpec
    >>> from kivi.selection import logistic_regression, stepwise
    >>> from kivi.spec import fit_spec
    >>> applications = make_applications(n_applicants=40000, rng=0)
@@ -27,8 +28,10 @@ The model of :doc:`model` learned from the approved applicants only, but it will
    >>> accepts_model = logistic_regression(spec.woe_transform(development)[selected], development["target"])
    >>> def predict(model, frame):
    ...     slopes = model["coef"].drop("intercept")
-   ...     log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-   ...     return 1 / (1 + np.exp(-log_odds))
+   ...     card = ScorecardSpec.from_model(
+   ...         spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+   ...     )
+   ...     return card.probability(frame)
 
 Score the rejects
 -----------------

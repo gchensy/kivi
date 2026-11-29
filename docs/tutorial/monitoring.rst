@@ -1,7 +1,7 @@
 Production and monitoring
 =========================
 
-From January 2025 the new scorecard decides the applications. This chapter saves the binning for the scoring system, scores a year of new applications, and follows the model month by month until a shift in the applicants shows up; :doc:`/user_guide/monitoring` and :doc:`/user_guide/psi` describe the measures.
+From January 2025 the new scorecard decides the applications. This chapter saves the scorecard for the scoring system, scores a year of new applications, and follows the model month by month until a shift in the applicants shows up; :doc:`/user_guide/monitoring` and :doc:`/user_guide/psi` describe the measures.
 
 .. dropdown:: Code from the previous chapters
 
@@ -9,6 +9,7 @@ From January 2025 the new scorecard decides the applications. This chapter saves
    >>> import pandas as pd
    >>> from kivi.datasets import make_applications
    >>> from kivi.reject_inference import fuzzy_augmentation
+   >>> from kivi.scorecard import ScorecardSpec
    >>> from kivi.selection import logistic_regression, stepwise
    >>> from kivi.spec import fit_spec
    >>> applications = make_applications(n_applicants=40000, rng=0)
@@ -28,8 +29,10 @@ From January 2025 the new scorecard decides the applications. This chapter saves
    >>> accepts_model = logistic_regression(spec.woe_transform(development)[selected], development["target"])
    >>> def predict(model, frame):
    ...     slopes = model["coef"].drop("intercept")
-   ...     log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-   ...     return 1 / (1 + np.exp(-log_odds))
+   ...     card = ScorecardSpec.from_model(
+   ...         spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+   ...     )
+   ...     return card.probability(frame)
    >>> inferred = fuzzy_augmentation(predict(accepts_model, rejects), factor=1.5)
    >>> frame = pd.concat([development[features], rejects.loc[inferred.index, features]])
    >>> target = pd.concat([development["target"], inferred["target"]])
@@ -37,41 +40,36 @@ From January 2025 the new scorecard decides the applications. This chapter saves
    >>> model = logistic_regression(spec.woe_transform(frame)[selected], target, weights=weights)
    >>> from kivi.calibration import master_scale
    >>> master = master_scale(np.geomspace(0.02, 0.32, 5), labels=list("ABCDE"))
-   >>> cutoff = master.loc["D", "upper"]
 
-Save the binning
-----------------
+Save the scorecard
+------------------
 
-The scoring system must group and encode each application exactly as the development sample was. :meth:`~kivi.spec.BinningSpec.select` keeps the characteristics of the model, and :meth:`~kivi.spec.BinningSpec.to_json` writes their edges, groups and WOE tables as versioned JSON; see :doc:`/user_guide/spec`. :meth:`~kivi.spec.BinningSpec.from_json` reads it back into an equal specification:
+The scoring system must group, encode and score each application exactly as the development sample was. :meth:`~kivi.scorecard.ScorecardSpec.from_model` builds the whole scorecard as one :class:`~kivi.scorecard.ScorecardSpec`: the binning of the characteristics of the model, the points of their groups on the scale of :doc:`scorecard`, and the master scale of :doc:`calibration`, whose grades the cut-off of :doc:`strategy` approves. :meth:`~kivi.scorecard.ScorecardSpec.to_json` writes it as versioned JSON, with the edges, groups and WOE tables of the binning inside; see :ref:`scorecard-saving`. :meth:`~kivi.scorecard.ScorecardSpec.from_json` reads it back into an equal specification:
 
->>> from kivi.spec import BinningSpec
->>> production = spec.select(selected)
+>>> coefficients, intercept = model["coef"].drop("intercept"), model.loc["intercept", "coef"]
+>>> scaling = dict(pdo=20, base_score=600, base_odds=50)
+>>> production = ScorecardSpec.from_model(spec, coefficients, intercept, **scaling, scale=master)
 >>> text = production.to_json(indent=2)
->>> restored = BinningSpec.from_json(text)
+>>> restored = ScorecardSpec.from_json(text)
 >>> restored == production
 True
->>> restored.groups["employment"]
+>>> restored.binning.groups["employment"]
 {'permanent': 'permanent', 'self_employed': 'self_employed, temporary', 'temporary': 'self_employed, temporary'}
 
-The JSON is stored with the coefficients and the scale of :doc:`scorecard`, and next to it the feature specification of :doc:`features`, which computes the transaction features of every new application for the next scorecard. The examples below score with ``restored``, as the scoring system would:
-
->>> def score_pd(frame):
-...     slopes = model["coef"].drop("intercept")
-...     log_odds = model.loc["intercept", "coef"] + restored.woe_transform(frame)[slopes.index] @ slopes
-...     return 1 / (1 + np.exp(-log_odds))
+The feature specification of :doc:`features`, which computes the transaction features of every new application for the next scorecard, is stored next to it. The examples below score with ``restored``, as the scoring system would.
 
 Score a year of applications
 ----------------------------
 
-The applications of 2025 come from a new sample of the same generator, 2,000 a month. In October a competitor launches a cheaper loan, and most applicants with a low risk go there instead: from then on, 70% of the applicants with a vendor PD below 7% no longer apply. The policy rules still decline some applications, and the new cut-off decides the others:
+The applications of 2025 come from a new sample of the same generator, 2,000 a month. In October a competitor launches a cheaper loan, and most applicants with a low risk go there instead: from then on, 70% of the applicants with a vendor PD below 7% no longer apply. The policy rules still decline some applications, and the new cut-off approves the grades A to D:
 
 >>> new = make_applications(n_applicants=24000, rng=1)
 >>> new["month"] = pd.period_range("2025-01", periods=12, freq="M")[np.arange(24000) * 12 // 24000]
 >>> rng = np.random.default_rng(2)
 >>> lost = (new["month"] >= "2025-10") & (new["incumbent_pd"] < 0.07) & (rng.random(24000) < 0.7)
 >>> stream = new[~lost & ~new["policy_decline"]]
->>> stream_pd = score_pd(stream)
->>> approved = stream_pd <= cutoff
+>>> stream_pd = restored.probability(stream)
+>>> approved = restored.grade(stream) <= "D"
 
 At the end of 2025, the outcomes of the loans granted up to September are known, and the later ones are not. Unknown outcomes are passed as missing values.
 
@@ -83,7 +81,9 @@ Follow the model month by month
 >>> from kivi.monitoring import monitoring_table, stability_table
 >>> outcome = stream["target"].where(approved & (stream["month"] <= "2025-09"))
 >>> reference = eligible[eligible["month"] <= "2024-09"]
->>> report = monitoring_table(stream_pd, stream["month"], outcome, reference_score=score_pd(reference))
+>>> report = monitoring_table(
+...     stream_pd, stream["month"], outcome, reference_score=restored.probability(reference)
+... )
 >>> report.round(3)
          total  known  event  event_rate    auc   gini     ks    psi
 period
@@ -109,7 +109,7 @@ period
 Until September the PSI stays below 0.02, and the Gini of the known outcomes scatters around its value on the development sample:
 
 >>> from kivi.metrics import gini
->>> print(f"{gini(score_pd(development), development['target']):.3f}")
+>>> print(f"{gini(restored.probability(development), development['target']):.3f}")
 0.353
 
 The approved applicants of 2025 were chosen by the new cut-off rather than the vendor's, so their Gini is not expected to match exactly; a lasting fall would be the warning sign. From October, fewer applications arrive and the PSI rises to between 0.13 and 0.15: above 0.1, the usual threshold for a closer look, though below 0.25.
@@ -120,7 +120,9 @@ Find the cause
 :func:`~kivi.monitoring.stability_table` gives the PSI of every characteristic in every month, on the groups of the specification:
 
 >>> stability = stability_table(
-...     restored.cut(stream), stream["month"], reference_groups=restored.cut(reference)
+...     restored.binning.cut(stream),
+...     stream["month"],
+...     reference_groups=restored.binning.cut(reference),
 ... )
 >>> stability.round(3).tail(4).T
 period          2025-09  2025-10  2025-11  2025-12
@@ -139,13 +141,12 @@ incumbent_pd      0.006    0.182    0.189    0.192
 
    kt.figure_stability()
 
-Only the vendor's PD has shifted. :func:`~kivi.stability.psi_table` shows which of its bins changed in December, and :func:`~kivi.stability.csi_table` how much each change moves the average score, with the points of :doc:`scorecard`:
+Only the vendor's PD has shifted. :func:`~kivi.stability.psi_table` shows which of its bins changed in December, and :func:`~kivi.stability.csi_table` how much each change moves the average score, with the points of the saved scorecard:
 
->>> from kivi.scorecard import points_table
 >>> from kivi.stability import csi_table, psi_table
 >>> december = stream[stream["month"] == "2025-12"]
->>> before = restored.cut(reference)["incumbent_pd"]
->>> after = restored.cut(december)["incumbent_pd"]
+>>> before = restored.binning.cut(reference)["incumbent_pd"]
+>>> after = restored.binning.cut(december)["incumbent_pd"]
 >>> psi_table(before, after).round(3)
                   reference  current  reference_share  current_share    psi
 bin
@@ -157,11 +158,7 @@ bin
 (0.0961, 0.109]        2029      150            0.073          0.101  0.009
 (0.109, 0.123]         2025      130            0.073          0.087  0.003
 (0.123, inf]          10571      701            0.381          0.471  0.019
->>> coefficients = model["coef"].drop("intercept")
->>> card = points_table(
-...     restored.tables, coefficients, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
-... )
->>> shift = csi_table(before, after, card.loc[["incumbent_pd"]])
+>>> shift = csi_table(before, after, restored.table.loc[["incumbent_pd"]])
 >>> print(f"{shift['csi'].sum():.2f}")
 -5.89
 

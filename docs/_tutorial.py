@@ -21,6 +21,7 @@ from kivi.features import FeatureSpec
 from kivi.metrics import gains_table, gini, roc_auc, roc_table
 from kivi.monitoring import monitoring_table, stability_table
 from kivi.reject_inference import fuzzy_augmentation
+from kivi.scorecard import ScorecardSpec
 from kivi.selection import logistic_regression, stepwise
 from kivi.spec import fit_spec
 from kivi.univariate import profile_table
@@ -53,8 +54,10 @@ def _project() -> SimpleNamespace:
 
     def predict(model, frame):
         slopes = model["coef"].drop("intercept")
-        log_odds = model.loc["intercept", "coef"] + spec.woe_transform(frame)[slopes.index] @ slopes
-        return 1 / (1 + np.exp(-log_odds))
+        card = ScorecardSpec.from_model(
+            spec, slopes, model.loc["intercept", "coef"], pdo=20, base_score=600, base_odds=50
+        )
+        return card.probability(frame)
 
     inferred = fuzzy_augmentation(predict(accepts_model, rejects), factor=1.5)
     frame = pd.concat([development[FEATURES], rejects.loc[inferred.index, FEATURES]])
@@ -193,21 +196,26 @@ def figure_calibration():
 def _production() -> SimpleNamespace:
     """The applications of 2025 as the monitoring chapter scores them."""
     p = _project()
+    coefficients, intercept = p.model["coef"].drop("intercept"), p.model.loc["intercept", "coef"]
+    scaling = dict(pdo=20, base_score=600, base_odds=50)
+    card = ScorecardSpec.from_model(p.spec, coefficients, intercept, **scaling, scale=p.master)
     new = make_applications(n_applicants=24000, rng=1)
     new["month"] = pd.period_range("2025-01", periods=12, freq="M")[np.arange(24000) * 12 // 24000]
     rng = np.random.default_rng(2)
     lost = (new["month"] >= "2025-10") & (new["incumbent_pd"] < 0.07) & (rng.random(24000) < 0.7)
     stream = new[~lost & ~new["policy_decline"]]
-    stream_pd = p.predict(p.model, stream)
-    approved = stream_pd <= p.master.loc["D", "upper"]
+    stream_pd = card.probability(stream)
+    approved = card.grade(stream) <= "D"
     outcome = stream["target"].where(approved & (stream["month"] <= "2025-09"))
     reference = p.eligible[p.eligible["month"] <= "2024-09"]
     return SimpleNamespace(
         report=monitoring_table(
-            stream_pd, stream["month"], outcome, reference_score=p.predict(p.model, reference)
+            stream_pd, stream["month"], outcome, reference_score=card.probability(reference)
         ),
         stability=stability_table(
-            p.spec.cut(stream), stream["month"], reference_groups=p.spec.cut(reference)
+            card.binning.cut(stream),
+            stream["month"],
+            reference_groups=card.binning.cut(reference),
         ),
     )
 
