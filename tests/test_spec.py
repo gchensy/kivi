@@ -1275,3 +1275,226 @@ def test_from_json_needs_text(text):
     ):
         BinningSpec.from_json(text)
     assert BinningSpec.from_json(bytearray(_fit().to_json(), "utf-8")) == _fit()
+
+
+SUMMARY_COLUMNS = [
+    "kind",
+    "bins",
+    "iv",
+    "trend",
+    "min_bin_share",
+    "min_bin_events",
+    "missing_share",
+    "special_share",
+]
+
+
+def test_summary_matches_hand_calculation():
+    # x: (-inf, 3.5] holds 1, 2, 3 with (non-event, event) (2, 1), (3.5, inf] holds 4, 5, 6
+    # with (1, 2), the code -1 has (1, 1) and the missing values (1, 1); every share is 0.1
+    # per row. c: a (2, 2), b (3, 1), c (0, 1) and missing (0, 1).
+    summary = _fit().summary()
+    assert summary.columns.tolist() == SUMMARY_COLUMNS
+    assert summary.index.tolist() == ["x", "c"] and summary.index.name == "variable"
+    assert summary["kind"].tolist() == ["numeric", "categorical"]
+    assert summary["bins"].tolist() == [4, 4] and summary["bins"].dtype == np.int64
+    assert summary["trend"].tolist() == ["increasing", None]
+    # The WOE of x is -ln 2 and ln 2 in the intervals and 0 in the other two groups.
+    assert summary.loc["x", "iv"] == pytest.approx(0.4 * np.log(2), rel=1e-12)
+    np.testing.assert_allclose(
+        summary[["min_bin_share", "min_bin_events", "missing_share", "special_share"]],
+        [[0.3, 1, 0.2, 0.2], [0.1, 0, 0.1, 0]],
+        rtol=1e-12,
+    )
+    for column in SUMMARY_COLUMNS[4:]:
+        assert summary[column].dtype == np.float64
+
+
+def test_summary_iv_and_trend_are_those_of_the_tables(bank_spec):
+    summary = bank_spec.summary()
+    assert summary.index.tolist() == bank_spec.columns.tolist()
+    iv = pd.Series({column: table["iv"].sum() for column, table in bank_spec.tables.items()})
+    np.testing.assert_array_equal(summary["iv"], iv)
+    assert summary["bins"].tolist() == [len(table) for table in bank_spec.tables.values()]
+    for column, kind in bank_spec.kinds.items():
+        table = bank_spec.tables[column]
+        expected = woe_trend(table) if kind == "numeric" else None
+        assert summary.loc[column, "trend"] == expected
+    assert summary.loc["pdays", "special_share"] == bank_spec.tables["pdays"].loc[-1, "total_share"]
+    assert (summary["missing_share"] == 0).all()
+
+
+def test_summary_without_bins_apart_from_missing_and_special_values():
+    frame = pd.DataFrame({"x": [-1.0, -1.0, np.nan, -1.0], "c": [None] * 4})
+    with pytest.warns(UserWarning, match="column 'x' has no values to fit"):
+        spec = fit_spec(frame, [0, 1, 1, 0], special={"x": [-1]})
+    summary = spec.summary()
+    assert summary["bins"].tolist() == [2, 1]
+    assert summary["trend"].tolist() == [None, None]
+    assert summary[["min_bin_share", "min_bin_events"]].isna().all().all()
+    np.testing.assert_allclose(summary["missing_share"], [0.25, 1])
+    np.testing.assert_allclose(summary["special_share"], [0.75, 0])
+
+
+def test_summary_reads_the_intervals_in_the_order_of_the_edges():
+    spec = _fit()
+    reordered = spec.tables["x"].iloc[[3, 2, 0, 1]]
+    edited = dataclasses.replace(spec, tables={**spec.tables, "x": reordered})
+    assert woe_trend(edited.tables["x"]) == "decreasing"
+    assert_frame_equal(edited.summary(), spec.summary())
+
+
+def test_summary_counts_weights():
+    weights = pd.Series([1, 2, 0, 3, 1, 1, 2, 1, 1, 2])
+    rows = FRAME.index.repeat(weights)
+    weighted = _fit(weights=weights).summary()
+    repeated = fit_spec(
+        FRAME.loc[rows].reset_index(drop=True),
+        TARGET.loc[rows].reset_index(drop=True),
+        bins=2,
+        special={"x": [-1]},
+    ).summary()
+    assert_frame_equal(weighted, repeated, check_exact=False, rtol=1e-12)
+    # The weights sum to 14. x has the edge 4: (4, inf] holds 5 and 6, two events of weight 1;
+    # the code -1 has the weights 2 and 1 and the missing values 1 and 2.
+    np.testing.assert_allclose(
+        weighted.loc["x", SUMMARY_COLUMNS[4:]].astype(float), [2 / 14, 0, 3 / 14, 3 / 14]
+    )
+
+
+def test_summary_needs_the_columns_of_woe_table():
+    tables = {"x": _fit().tables["x"], "c": _fit().tables["c"][["woe", "total_share"]]}
+    spec = BinningSpec(**_fields(tables=tables))
+    with pytest.raises(
+        ValueError,
+        match=r"table of column 'c' lacks the woe_table columns \['non_event', 'event', 'iv'\], "
+        "which summary reads",
+    ):
+        spec.summary()
+
+
+def test_summary_leaves_the_specification_unchanged():
+    spec = _fit()
+    text = spec.to_json()
+    summary = spec.summary()
+    summary.loc["x", "iv"] = 0.0
+    assert spec.to_json() == text and spec.summary().loc["x", "iv"] > 0
+
+
+# The first fit of the refit tests, and the new settings of the column fitted again.
+REFIT_BASE = {
+    "columns": ["age", "balance", "pdays", "job", "housing"],
+    "method": {"balance": "monotonic", "pdays": "tree", "job": "chimerge"},
+    "bins": {"balance": 4},
+    "special": {"pdays": [-1], "job": ["unknown"]},
+    "options": {"job": {"alpha": None}},
+}
+
+
+def _refit_settings(column, development, weights):
+    """Arguments of a single fit with the new settings of `column`, and of its refit."""
+    full = {key: copy.deepcopy(value) for key, value in REFIT_BASE.items()}
+    if column == "age":
+        full["bins"]["age"] = [-INF, 30, 45, 60, INF]
+    elif column == "balance":
+        full["method"]["balance"], full["bins"]["balance"] = "optimal", 3
+    else:
+        first = fit_spec(development, development["target"], weights=weights, **REFIT_BASE)
+        grouping = first.groups["job"]
+        # The housemaids join the group of blue-collar workers.
+        full["groups"] = {"job": {**grouping, "housemaid": "blue-collar"}}
+        del full["method"]["job"], full["options"]["job"]
+    refit = {"columns": [column]}
+    for key, value in full.items():
+        if key != "columns" and column in value:
+            refit[key] = {column: value[column]}
+    return full, refit
+
+
+@pytest.mark.parametrize("column", ["age", "balance", "job"])
+@pytest.mark.parametrize("weighted", [False, True])
+def test_a_refitted_column_equals_a_single_fit(bank, column, weighted):
+    development, _ = bank
+    target = development["target"]
+    weights = np.random.default_rng(7).integers(0, 4, len(development)) if weighted else None
+    full, refit = _refit_settings(column, development, weights)
+    spec = fit_spec(development, target, weights=weights, **REFIT_BASE)
+    replaced = spec.replace_columns(fit_spec(development, target, weights=weights, **refit))
+    expected = fit_spec(development, target, weights=weights, **full)
+    assert replaced.columns.tolist() == REFIT_BASE["columns"]
+    position = REFIT_BASE["columns"].index(column)
+    assert replaced.to_dict()["variables"][position] != spec.to_dict()["variables"][position]
+    data, expected_data = replaced.to_dict(), expected.to_dict()
+    del data["kivi_version"], expected_data["kivi_version"]
+    assert data == expected_data
+
+
+def test_replace_columns_keeps_the_other_columns_in_place():
+    spec = _fit(unseen={"c": 0.0})
+    other = fit_spec(
+        FRAME, TARGET, columns=["x"], bins={"x": [-INF, 2.5, INF]}, special={"x": [-1]}
+    )
+    replaced = spec.replace_columns(other)
+    assert replaced.columns.tolist() == ["x", "c"]
+    np.testing.assert_array_equal(replaced.edges["x"], [-INF, 2.5, INF])
+    assert_frame_equal(replaced.tables["x"], other.tables["x"])
+    assert_frame_equal(replaced.tables["c"], spec.tables["c"])
+    assert dict(replaced.unseen) == {"x": "raise", "c": 0.0}
+    assert BinningSpec.from_json(replaced.to_json()) == replaced
+    # Replacing a column with itself gives the same specification.
+    assert spec.replace_columns(spec.select(["c"])) == spec
+    assert spec.replace_columns(spec) == spec
+
+
+def test_replace_columns_may_change_the_kind_of_a_column():
+    spec = _fit()
+    codes = FRAME.assign(x=FRAME["x"].astype("category"))
+    other = fit_spec(codes, TARGET, columns=["x"], unseen=0.0)
+    replaced = spec.replace_columns(other)
+    assert dict(replaced.kinds) == {"x": "categorical", "c": "categorical"}
+    assert dict(replaced.edges) == {} and dict(replaced.special) == {}
+    assert_frame_equal(
+        replaced.woe_transform(codes),
+        other.woe_transform(codes).join(spec.woe_transform(FRAME)[["c"]]),
+    )
+
+
+def test_replace_columns_takes_the_version_of_the_other_specification(monkeypatch):
+    spec = _fit()
+    monkeypatch.setattr(kivi, "__version__", "9.9.9")
+    other = fit_spec(FRAME, TARGET, columns=["c"])
+    assert spec.kivi_version != "9.9.9"
+    assert spec.replace_columns(other).kivi_version == "9.9.9"
+
+
+def test_replace_columns_follows_the_format_version_of_the_groupings():
+    plain = _fit()
+    grouped = fit_spec(
+        FRAME, TARGET, columns=["c"], method={"c": "rare"}, options={"c": {"min_share": 0.2}}
+    )
+    assert plain.format_version == 1
+    with_groups = plain.replace_columns(grouped)
+    assert with_groups.format_version == 2
+    assert with_groups.groups["c"] == {"a": "a", "b": "b", "c": "other"}
+    assert with_groups.replace_columns(plain.select(["c"])) == plain
+
+
+@pytest.mark.parametrize(
+    "other,message",
+    [
+        (lambda: _fit().to_dict(), "other must be a BinningSpec, got dict"),
+        (
+            lambda: fit_spec(FRAME.assign(z=FRAME["x"]), TARGET, columns=["z", "c"]),
+            r"other must have only columns of the specification, got \['z'\]",
+        ),
+        (
+            lambda: fit_spec(FRAME, TARGET, columns=["c"], smoothing=1),
+            r"other must have the smoothing of the specification, 0\.5, got 1\.0; fit it with "
+            "the same smoothing",
+        ),
+    ],
+)
+def test_replace_columns_rejects_other_specifications(other, message):
+    spec = _fit()
+    with pytest.raises(ValueError, match=message):
+        spec.replace_columns(other())

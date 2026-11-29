@@ -371,11 +371,14 @@ def test_a_grouped_column_without_values_to_group_warns():
             r"category_groups other than .* \(min_count, min_share, rare_label\)",
         ),
         ({"method": {"c": "rare"}, "options": {"c": 1}}, "options of column 'c' must be a dict"),
-        ({"options": {"c": {}}}, r"options names categorical columns, which keep their labels"),
+        (
+            {"options": {"c": {}}},
+            r"options names categorical columns without a grouping, which keep their labels",
+        ),
         (
             {"special": {"c": ["a"]}},
-            r"special names categorical columns, which keep their labels unless method groups "
-            r"them: \['c'\]",
+            r"special names categorical columns without a grouping, which keep their labels: "
+            r"\['c'\]",
         ),
         (
             {"method": {"c": "rare"}, "special": {"c": [True]}},
@@ -521,3 +524,188 @@ def test_an_unseen_group_needs_a_grouped_column_in_the_file():
     data["variables"][1]["unseen"] = {"group": {"bad": 1}}
     with pytest.raises(ValueError, match="unseen of column 'c' has an invalid value"):
         BinningSpec.from_dict(data)
+
+
+GIVEN = {"a": "a, b", "b": "a, b", "c": "c"}
+
+
+def test_a_given_grouping_is_kept_and_applied():
+    spec = _fit(groups={"c": GIVEN})
+    assert spec.groups["c"] == GIVEN and spec.format_version == 2
+    expected = woe_table(group_categories(FRAME["c"], GIVEN), TARGET)
+    np.testing.assert_allclose(spec.tables["c"].to_numpy(), expected.to_numpy())
+    assert _labels(spec.tables["c"].index) == ["a, b", "c", "<NA>"]
+    np.testing.assert_array_equal(spec.tables["c"]["non_event"], [5, 0, 0])
+    np.testing.assert_array_equal(spec.tables["c"]["event"], [3, 1, 1])
+    assert spec.cut(FRAME)["c"].tolist()[:3] == ["a, b", "a, b", "a, b"]
+    assert BinningSpec.from_json(spec.to_json()) == spec
+    # The numeric column is fitted as without groups.
+    assert_frame_equal(spec.tables["x"], _fit().tables["x"])
+
+
+def test_a_given_grouping_reproduces_a_fitted_one():
+    fitted = _chimerge()
+    given = _fit(groups={"c": fitted.groups["c"]})
+    assert given.to_dict() == fitted.to_dict()
+    rare = _rare(special={"x": [-1], "c": ["c"]})
+    assert _fit(groups={"c": rare.groups["c"]}, special={"x": [-1], "c": ["c"]}) == rare
+
+
+def test_a_given_grouping_may_map_categories_that_the_sample_lacks():
+    spec = _fit(groups={"c": {**GIVEN, "d": "d"}})
+    assert spec.groups["c"]["d"] == "d"
+    assert _labels(spec.tables["c"].index) == ["a, b", "c", "<NA>"]
+    assert spec.cut(FRAME.assign(c="d"))["c"].tolist() == ["d"] * 10
+
+
+def test_a_given_grouping_must_map_the_categories_of_the_sample():
+    with pytest.raises(
+        ValueError,
+        match=r"column 'c': groups does not map 1 category of frame, such as 'c'; add them to "
+        "the grouping$",
+    ):
+        _fit(groups={"c": {"a": "a", "b": "b"}})
+    with pytest.raises(ValueError, match="does not map 2 categories of frame, such as 'b', 'c'"):
+        _fit(groups={"c": {"a": "a"}})
+
+
+def test_categories_with_zero_weight_need_no_given_group():
+    weights = np.where(FRAME["c"] == "c", 0, 1)
+    spec = _fit(groups={"c": {"a": "a", "b": "b"}}, weights=weights)
+    assert _labels(spec.tables["c"].index) == ["a", "b", "<NA>"]
+    assert spec.to_dict() == _rare(weights=weights).to_dict()
+
+
+def test_special_codes_join_a_given_grouping_as_groups_of_their_own():
+    special = {"x": [-1], "c": ["c", "z"]}
+    spec = _fit(groups={"c": {"a": "a", "b": "b"}}, special=special)
+    assert list(spec.groups["c"].items()) == [("c", "c"), ("z", "z"), ("a", "a"), ("b", "b")]
+    assert spec.groups["c"] == category_groups(FRAME["c"], min_share=0, special=["c", "z"])
+    assert _labels(spec.tables["c"].index) == ["c", "a", "b", "<NA>"]
+    # A code that the grouping maps keeps its place.
+    kept = _fit(groups={"c": {"a": "a", "c": "c", "b": "b"}}, special={"x": [-1], "c": ["c"]})
+    assert list(kept.groups["c"]) == ["a", "c", "b"]
+
+
+@pytest.mark.parametrize(
+    "grouping,group,other",
+    [({"a": "a, c", "c": "a, c", "b": "b"}, "a, c", "a"), ({"a": "c", "b": "b"}, "c", "a")],
+)
+def test_a_special_code_must_be_alone_in_its_given_group(grouping, group, other):
+    with pytest.raises(
+        ValueError,
+        match=f"column 'c': special code 'c' must be the only category of its group, but groups "
+        f"also puts '{other}' in the group '{group}'",
+    ):
+        _fit(groups={"c": grouping}, special={"x": [-1], "c": ["c"]})
+
+
+def test_special_codes_of_a_given_grouping_must_not_match_booleans():
+    frame = FRAME.assign(c=[True, False] * 5)
+    with pytest.raises(
+        ValueError, match="column 'c': special must not match booleans, got 1, which equals"
+    ):
+        fit_spec(
+            frame, TARGET, columns=["c"], groups={"c": {True: "t", False: "f"}}, special={"c": [1]}
+        )
+    spec = fit_spec(frame, TARGET, columns=["c"], groups={"c": {True: "yes", False: "no"}})
+    assert _labels(spec.tables["c"].index) == ["yes", "no"]
+
+
+def test_given_groups_take_an_unseen_group():
+    spec = _fit(groups={"c": GIVEN}, unseen={"c": {"group": "a, b"}})
+    new = FRAME.assign(c=["d", "c"] * 5)
+    assert spec.cut(new)["c"].tolist()[:2] == ["a, b", "c"]
+    woe = spec.tables["c"]["woe"]
+    assert spec.woe_transform(new)["c"].tolist()[:2] == [woe.iloc[0], woe.iloc[1]]
+    assert BinningSpec.from_json(spec.to_json()) == spec
+    with pytest.raises(ValueError, match="names the group 'd', which its table lacks"):
+        _fit(groups={"c": {**GIVEN, "d": "d"}}, unseen={"c": {"group": "d"}})
+
+
+def test_given_groups_with_integer_weights_repeat_rows():
+    weights = pd.Series([1, 2, 0, 3, 1, 1, 2, 1, 1, 2])
+    rows = FRAME.index.repeat(weights)
+    weighted = _fit(groups={"c": GIVEN}, weights=weights)
+    plain = fit_spec(
+        FRAME.loc[rows].reset_index(drop=True),
+        TARGET.loc[rows].reset_index(drop=True),
+        bins=2,
+        special={"x": [-1]},
+        groups={"c": GIVEN},
+    )
+    np.testing.assert_allclose(weighted.tables["c"].to_numpy(), plain.tables["c"].to_numpy())
+
+
+def test_fit_does_not_mutate_the_given_groups():
+    groups = {"c": {"a": "a, b", "c": "c", "b": "a, b"}}
+    special = {"x": [-1], "c": ["z"]}
+    spec = _fit(groups=groups, special=special)
+    assert groups == {"c": {"a": "a, b", "c": "c", "b": "a, b"}}
+    assert list(groups["c"]) == ["a", "c", "b"] and special == {"x": [-1], "c": ["z"]}
+    # The specification keeps a copy, with the categories of each group together.
+    groups["c"]["a"] = "c"
+    assert list(spec.groups["c"].items()) == [
+        ("z", "z"),
+        ("a", "a, b"),
+        ("b", "a, b"),
+        ("c", "c"),
+    ]
+
+
+def test_the_summary_counts_special_codes_of_grouped_columns_as_groups():
+    spec = _fit(groups={"c": {"a": "a", "b": "b"}}, special={"x": [-1], "c": ["c"]})
+    summary = spec.summary()
+    # c: the code c (0, 1) with share 0.1, a (2, 2), b (3, 1) and missing (0, 1).
+    assert summary.loc["c", "bins"] == 4 and summary.loc["c", "trend"] is None
+    np.testing.assert_allclose(
+        summary.loc[
+            "c", ["min_bin_share", "min_bin_events", "missing_share", "special_share"]
+        ].astype(float),
+        [0.1, 0, 0.1, 0],
+    )
+
+
+@pytest.mark.parametrize(
+    "kwargs,message",
+    [
+        ({"groups": [GIVEN]}, "groups must be a dict by column, got list"),
+        ({"groups": {"z": GIVEN}}, r"groups names columns that are not fitted: \['z'\]"),
+        (
+            {"groups": {"x": {1.0: "low"}}},
+            r"groups names numeric columns, which are binned; convert a column to the category "
+            r"dtype to group its values: \['x'\]",
+        ),
+        (
+            {"groups": {"c": ["a"]}},
+            "grouping of column 'c' must be a mapping from category to group, got list",
+        ),
+        (
+            {"groups": {"c": {**GIVEN, "d": None}}},
+            "grouping of column 'c' must not have missing categories or groups",
+        ),
+        (
+            {"groups": {"c": {**GIVEN, "d": pd.Timestamp("2024-01-01")}}},
+            "groups of the grouping of column 'c' must be strings, integers, floats",
+        ),
+        (
+            {"groups": {"c": GIVEN}, "method": {"c": "rare"}},
+            r"method must not name columns whose grouping groups gives: \['c'\]",
+        ),
+        (
+            {"groups": {"c": GIVEN}, "bins": {"c": 2}},
+            r"bins must not name columns whose grouping groups gives: \['c'\]",
+        ),
+        (
+            {"groups": {"c": GIVEN}, "options": {"c": {"min_share": 0.1}}},
+            r"options must not name columns whose grouping groups gives: \['c'\]",
+        ),
+        (
+            {"groups": {"c": GIVEN}, "special": {"c": [True]}},
+            "special of column 'c' must be non-missing labels other than booleans, got True",
+        ),
+    ],
+)
+def test_invalid_given_groups(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        fit_spec(FRAME, TARGET, **{"bins": 2, **kwargs})

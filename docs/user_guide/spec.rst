@@ -8,7 +8,7 @@ Each column is fitted with the functions of :doc:`binning` and :doc:`woe_iv`, so
 Screening the candidates
 ------------------------
 
-With the defaults, every numeric column gets five quantile bins and every other column keeps its labels. The information value of each column gives a first ranking. A warning names each column whose tied quantiles leave fewer bins than requested:
+With the defaults, every numeric column gets five quantile bins and every other column keeps its labels. The information value of each column, which :meth:`~kivi.spec.BinningSpec.summary` reads from the tables, gives a first ranking. A warning names each column whose tied quantiles leave fewer bins than requested:
 
 >>> import dataclasses
 >>> import warnings
@@ -23,16 +23,17 @@ With the defaults, every numeric column gets five quantile bins and every other 
 ...     quick = fit_spec(development.drop(columns="target"), development["target"])
 >>> [str(warning.message).split(":")[0] for warning in caught]
 ["column 'campaign'", "column 'pdays'", "column 'previous'"]
->>> iv = pd.Series({column: table["iv"].sum() for column, table in quick.tables.items()})
->>> iv.sort_values(ascending=False).round(3).head(5)
-duration    1.594
-poutcome    0.423
-month       0.334
-contact     0.215
-job         0.137
-dtype: float64
+>>> summary = quick.summary()
+>>> summary.sort_values("iv", ascending=False)[["kind", "bins", "iv", "trend"]].round(3).head(5)
+                 kind  bins     iv       trend
+variable
+duration      numeric     5  1.594  increasing
+poutcome  categorical     4  0.423        None
+month     categorical    12  0.334        None
+contact   categorical     3  0.215        None
+job       categorical    12  0.137        None
 
-``quick.tables`` maps each column to its :func:`~kivi.woe.woe_table` result. The columns of ``frame`` are fitted unless ``columns`` names some of them. Leave the target out: :func:`~kivi.spec.fit_spec` raises an error if a column has the name of the ``target`` series.
+``quick.tables`` maps each column to its :func:`~kivi.woe.woe_table` result, and the ``iv`` of the summary is the sum of its ``iv`` column; :ref:`spec-adjusting` describes the other columns. The columns of ``frame`` are fitted unless ``columns`` names some of them. Leave the target out: :func:`~kivi.spec.fit_spec` raises an error if a column has the name of the ``target`` series.
 
 Which columns are binned depends on their dtype. Numeric columns, apart from booleans, are binned; columns of any other dtype, such as strings, categories or booleans, keep their labels as groups. To keep integer codes as labels, convert the column to the ``category`` dtype before fitting. A column of dtype ``object`` that holds only numbers raises a warning, because each distinct number would become a group; convert it with ``pandas.to_numeric`` to bin it.
 
@@ -105,23 +106,7 @@ Traceback (most recent call last):
 ...
 ValueError: column 'job': 2 value(s) have categories that its grouping does not map, ...
 
-To change a grouping, edit the dict, measure the WOE of the new groups and replace both with ``dataclasses.replace``, which checks that every group of the table is a group of the grouping. Here the customers with an unknown education join those with a primary education:
-
->>> from kivi.binning import group_categories
->>> from kivi.woe import woe_table
->>> moved = {**grouped.groups["education"], "unknown": "primary"}
->>> table = woe_table(group_categories(development["education"], moved), development["target"])
->>> edited = dataclasses.replace(
-...     grouped,
-...     groups={**grouped.groups, "education": moved},
-...     tables={**grouped.tables, "education": table},
-... )
->>> edited.tables["education"]["total"]
-bin
-primary       573
-secondary    1512
-tertiary      915
-Name: total, dtype: int64
+To change a grouping by hand, edit the dict and fit the column again with ``groups``, as :ref:`spec-adjusting` shows.
 
 To give new categories the WOE of one of the groups, for example the group of rare categories, name it in ``unseen`` as ``{"group": label}``. :meth:`~kivi.spec.BinningSpec.cut` then assigns them to that group, and :meth:`~kivi.spec.BinningSpec.woe_transform` gives them its WOE, which follows the group when the column is fitted again. Missing values get it as well when the development sample had none:
 
@@ -138,6 +123,79 @@ To give new categories the WOE of one of the groups, for example the group of ra
 ['other', 'primary']
 >>> to_other.woe_transform(new_education)["education"].round(3).tolist()
 [-0.411, -0.348]
+
+.. _spec-adjusting:
+
+Reviewing and adjusting the bins
+--------------------------------
+
+Review the bins of every column before the specification goes into a model. :meth:`~kivi.spec.BinningSpec.summary` gives one row per column, computed from its table: the number of bins, including the groups of special codes and missing values, the information value and, for a numeric column, the :func:`~kivi.woe.woe_trend` of its intervals:
+
+>>> summary = spec.summary()
+>>> summary[["kind", "bins", "iv", "trend"]].round(3)
+                 kind  bins     iv       trend
+variable
+balance       numeric     4  0.124  increasing
+pdays         numeric     6  0.447   irregular
+age           numeric     6  0.061    u_shaped
+poutcome  categorical     4  0.423        None
+contact   categorical     3  0.215        None
+housing   categorical     2  0.108        None
+job       categorical    12  0.137        None
+
+The other columns describe the size of the bins. ``min_bin_share`` is the smallest share of the sample in an interval or a category, and ``min_bin_events`` the smallest number of events or non-events in one, as in the ``min_bin_events`` of :func:`~kivi.binning.optimal_edges`; a 0 means that the WOE of a bin rests on the smoothing. Both leave out the groups of missing values and special codes, whose shares are ``missing_share`` and ``special_share``:
+
+>>> summary[["min_bin_share", "min_bin_events", "missing_share", "special_share"]].round(3)
+          min_bin_share  min_bin_events  missing_share  special_share
+variable
+balance           0.050            14.0            0.0          0.000
+pdays             0.018            13.0            0.0          0.825
+age               0.016            14.0            0.0          0.000
+poutcome          0.028            23.0            0.0          0.000
+contact           0.060            25.0            0.0          0.000
+housing           0.433           147.0            0.0          0.000
+job               0.008             4.0            0.0          0.000
+
+The special code -1 holds 82.5% of ``pdays``, and the oldest of the six ``age`` bands only 1.6% of the sample. The specification records the special codes of numeric columns only, so those of a grouped categorical column count as groups in the ``min_*`` columns.
+
+To change the bins of a column, fit it again on the development sample with new settings and put it in place of the old one with :meth:`~kivi.spec.BinningSpec.replace_columns`. Any method and option of :func:`~kivi.spec.fit_spec` can refit a column. Here ``age`` gets three bands, which keep its U shape with larger bins:
+
+>>> bands = fit_spec(
+...     development,
+...     development["target"],
+...     columns=["age"],
+...     bins={"age": [-np.inf, 25, 60, np.inf]},
+... )
+>>> adjusted = spec.replace_columns(bands)
+>>> adjusted.tables["age"][["total", "event_rate", "woe"]].round(3)
+              total  event_rate    woe
+bin
+(-inf, 25.0]     80       0.225  0.794
+(25.0, 60.0]   2843       0.108 -0.084
+(60.0, inf]      77       0.312  1.239
+
+The other columns keep their bins and their place. Because :func:`~kivi.spec.fit_spec` fits each column on its own, ``adjusted`` is the specification that a single call with these bins for ``age`` would have given. The specification does not record the sample weights, so a refit must pass the same ``weights`` and ``special`` codes as the first fit.
+
+The ``groups`` argument of :func:`~kivi.spec.fit_spec` gives a categorical column a grouping by hand: a dict from category to group, like the result of :func:`~kivi.binning.category_groups`. The specification keeps it, and :meth:`~kivi.spec.BinningSpec.cut` applies it to every sample. To change an automatic grouping, edit its dict and fit the column again with it. Here the customers with an unknown education join those with a primary education:
+
+>>> moved = {**grouped.groups["education"], "unknown": "primary"}
+>>> education = fit_spec(
+...     development,
+...     development["target"],
+...     columns=["education"],
+...     groups={"education": moved},
+... )
+>>> edited = grouped.replace_columns(education)
+>>> edited.groups["education"]
+{'primary': 'primary', 'unknown': 'primary', 'secondary': 'secondary', 'tertiary': 'tertiary'}
+>>> edited.tables["education"]["total"]
+bin
+primary       573
+secondary    1512
+tertiary      915
+Name: total, dtype: int64
+
+The grouping must map every category of the development sample apart from missing values and special codes, or :func:`~kivi.spec.fit_spec` raises an error. A special code that the grouping lacks becomes a group of its own, as in the automatic groupings. ``method``, ``bins`` and ``options`` must not name a column of ``groups``, and the ``unseen`` policy works as for the automatic groupings.
 
 Grouping and encoding a sample
 ------------------------------
