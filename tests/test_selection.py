@@ -960,6 +960,168 @@ def test_stepwise_rejects_non_boolean_positive(positive):
     assert stepwise(pd.DataFrame({"x": BINARY_X}), BINARY_Y, positive=np.True_).tolist() == []
 
 
+# --- stepwise: include and max_variables -------------------------------------------------
+
+
+@pytest.mark.parametrize("direction", ["both", "forward", "backward"])
+def test_stepwise_include_and_max_variables_on_bank_data(bank_woe, direction):
+    X, target = bank_woe
+    selected = stepwise(X, target, direction=direction, include=["default"], max_variables=3)
+    assert selected.tolist() == ["poutcome", "contact", "default"]
+    model = logistic_regression(X[selected], target).drop("intercept")
+    assert (model["coef"] > 0).all()
+    # default stays although it fails p_remove, as it does in the model of every column.
+    assert model.loc["default", "p_value"] > 0.10
+
+
+@pytest.mark.parametrize("direction", ["both", "forward", "backward"])
+def test_stepwise_defaults_of_include_and_max_variables(bank_woe, direction):
+    X, target = bank_woe
+    expected = stepwise(X, target, direction=direction)
+    assert stepwise(X, target, direction=direction, include=[]).equals(expected)
+    for limit in [len(expected), X.shape[1]]:
+        assert stepwise(X, target, direction=direction, max_variables=limit).equals(expected)
+
+
+def test_forward_max_variables_cuts_the_path(bank_woe):
+    X, target = bank_woe
+    full = stepwise(X, target, direction="forward")
+    previous: set = set()
+    for limit in range(1, len(full) + 1):
+        selected = set(stepwise(X, target, direction="forward", max_variables=limit))
+        assert len(selected) == limit and previous < selected
+        previous = selected
+
+
+def test_backward_max_variables_removes_the_largest_p_values(bank_woe):
+    X, target = bank_woe
+    kept = list(stepwise(X, target, direction="backward"))
+    for limit in range(len(kept) - 1, 0, -1):
+        kept.remove(logistic_regression(X[kept], target)["p_value"].drop("intercept").idxmax())
+        selected = stepwise(X, target, direction="backward", max_variables=limit)
+        assert selected.tolist() == [column for column in X.columns if column in kept]
+
+
+def test_stepwise_include_with_arrays_takes_positions(bank_woe):
+    X, target = bank_woe
+    selected = stepwise(X.to_numpy(), target.to_numpy(), include=[5], max_variables=3)
+    assert selected.tolist() == [0, 1, 5]
+
+
+def test_include_is_never_removed_and_stays_positive(previous_campaign):
+    X, target = previous_campaign
+    # previous fails p_remove in every model. pdays would enter next to poutcome, but would
+    # turn the coefficient of previous negative.
+    for direction in ["both", "forward"]:
+        selected = stepwise(X, target, direction=direction, include=["previous"])
+        assert selected.tolist() == ["poutcome", "previous"]
+        model = logistic_regression(X[selected], target).drop("intercept")
+        assert (model["coef"] > 0).all() and model.loc["previous", "p_value"] > 0.10
+    for direction in ["both", "forward", "backward"]:
+        selected = stepwise(X, target, direction=direction, include=["previous"], positive=False)
+        assert selected.tolist() == ["poutcome", "pdays", "previous"]
+
+
+@pytest.mark.parametrize(
+    "direction,include,model",
+    [
+        ("both", ["poutcome", "pdays", "previous"], "starts from"),
+        ("forward", ["poutcome", "pdays", "previous"], "starts from"),
+        ("backward", ["poutcome", "pdays", "previous"], "ends with"),
+        # poutcome and pdays pass their tests, so backward elimination keeps them, and with
+        # them the negative coefficient of previous.
+        ("backward", ["previous"], "ends with"),
+    ],
+)
+def test_include_with_a_coefficient_that_is_not_positive_raises(
+    previous_campaign, direction, include, model
+):
+    X, target = previous_campaign
+    message = f"the model the selection {model} gives ['previous'] a coefficient of at most 0"
+    with pytest.raises(ValueError, match=re.escape(message)):
+        stepwise(X, target, direction=direction, include=include)
+
+
+@pytest.mark.parametrize("direction", ["both", "forward"])
+def test_include_that_separates_the_classes_raises(direction):
+    X = pd.DataFrame({"x1": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1], "x2": [1, 2, 3, 4, 5, 6, 1, 3, 2, 5]})
+    target = [0, 1, 0, 0, 1, 0, 1, 1, 1, 1]
+    with pytest.raises(SeparationError):
+        stepwise(X, target, direction=direction, include=["x1"], positive=False)
+    assert stepwise(X, target, direction=direction, include=["x2"], positive=False).tolist() == [
+        "x2"
+    ]
+
+
+@pytest.mark.parametrize(
+    "options,message",
+    [
+        ({"include": "x"}, "include must be a sequence of X column labels, got str"),
+        ({"include": {"x": 1}}, "include must be a sequence of X column labels, got dict"),
+        ({"include": ["z"]}, "include must name columns of X, got 'z'"),
+        ({"include": ["x", "x"]}, "include must not repeat a column, got 'x'"),
+        ({"max_variables": 0}, "max_variables must be a positive integer, got 0"),
+        ({"max_variables": True}, "max_variables must be a positive integer, got True"),
+        ({"max_variables": 1.5}, "max_variables must be a positive integer, got 1.5"),
+        (
+            {"include": ["x", "w"], "max_variables": 1},
+            "max_variables must not be smaller than the 2 variables of include, got 1",
+        ),
+    ],
+)
+def test_stepwise_rejects_include_and_max_variables(options, message):
+    X = pd.DataFrame({"x": BINARY_X, "w": [1, 0, 1, 0, 0, 1, 0, 1]})
+    with pytest.raises(ValueError, match=re.escape(message)):
+        stepwise(X, BINARY_Y, **options)
+
+
+def test_include_model_that_does_not_converge_warns_at_the_callers_line(monkeypatch):
+    monkeypatch.setattr(_logit, "fit", functools.partial(_logit.fit, max_iter=2))
+    X = pd.DataFrame({"x": BINARY_X})
+    with pytest.warns(RuntimeWarning, match="did not converge") as record:
+        stepwise(X, BINARY_Y, direction="forward", include=["x"])
+    assert record[0].filename == __file__
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_stepwise_options_hold_on_random_designs(seed):
+    """Every result keeps include, the limit and the sign rule, and passes its tests."""
+    rng = np.random.default_rng(seed)
+    columns = [f"v{i}" for i in range(5)]
+    values = rng.normal(size=(400, 5)) @ rng.normal(size=(5, 5))
+    X = pd.DataFrame(values / values.std(axis=0), columns=columns)
+    score = np.zeros(len(X))
+    for column, slope in zip(columns, rng.normal(scale=0.6, size=5), strict=True):
+        score += slope * X[column].to_numpy()
+    target = (rng.random(len(X)) < 1 / (1 + np.exp(-score))).astype(int)
+    for direction in ["both", "forward", "backward"]:
+        for positive in [True, False]:
+            include = list(rng.choice(columns, size=rng.integers(0, 3), replace=False))
+            limit = int(rng.integers(max(len(include), 1), 6))
+            options = {"direction": direction, "positive": positive, "include": include}
+            options.update(max_variables=limit, p_enter=0.2, p_remove=0.3)
+            try:
+                selected = stepwise(X, target, **options)
+            except ValueError as error:
+                assert positive and str(error).startswith("include must name variables")
+                if "starts from" in str(error):
+                    assert (logistic_regression(X[include], target)["coef"][1:] <= 0).any()
+                continue
+            assert set(include) <= set(selected) and len(selected) <= limit
+            if not len(selected):
+                continue
+            model = logistic_regression(X[selected], target).drop("intercept")
+            if positive:
+                assert (model["coef"] > 0).all()
+            if direction != "forward":
+                assert (model["p_value"].drop(include) <= 0.3).all()
+            if direction == "forward" and len(selected) < limit:
+                for candidate in X.columns.difference(selected):
+                    extended = logistic_regression(X[[*selected, candidate]], target)
+                    rejected = extended.loc[candidate, "p_value"] >= 0.2
+                    assert rejected or (positive and (extended["coef"][1:] <= 0).any())
+
+
 # --- selection_path -----------------------------------------------------------------------
 
 PATH_COLUMNS = ["variable", "auc", "gini", "ks", "max_p_value", "min_coefficient"]
@@ -1285,6 +1447,11 @@ def test_stepwise_integer_weights_equal_repeated_rows(bank_woe, repeated, direct
     selected = stepwise(X, target, weights=weights, **options)
     assert selected.equals(stepwise(X_repeated, target_repeated, **options))
     assert len(selected) >= 4
+    # The WOE of default, fitted without weights, gets a negative coefficient with them.
+    options.update(include=["marital"], max_variables=3)
+    selected = stepwise(X, target, weights=weights, **options)
+    assert selected.equals(stepwise(X_repeated, target_repeated, **options))
+    assert selected.tolist() == ["poutcome", "contact", "marital"]
 
 
 def test_fractional_weights_match_statsmodels(bank_woe):

@@ -207,6 +207,24 @@ True
 >>> "previous" in stepwise(X, target, **lenient)
 False
 
+A policy or a regulator may require a variable, and a scorecard is easier to explain and to monitor with fewer of them. ``include`` names variables that every model of the selection keeps, whatever their p-values, and ``max_variables`` caps the number of selected variables, those of ``include`` counted. Forward selection and selection in both directions start from the variables of ``include`` and add none once the cap is reached; backward elimination never removes them and goes on removing the variable with the largest p-value until the cap is met. Here ``education``, which failed ``p_enter``, is kept, and the model stops at six variables:
+
+>>> capped = stepwise(X[kept], target, include=["education"], max_variables=6)
+>>> capped.tolist()
+['poutcome', 'contact', 'job', 'balance', 'education', 'marital']
+>>> logistic_regression(X[capped], target)["p_value"].round(3)
+variable
+intercept    0.000
+poutcome     0.000
+contact      0.000
+job          0.000
+balance      0.000
+education    0.186
+marital      0.000
+Name: p_value, dtype: float64
+
+With ``positive=True`` the variables of ``include`` must keep positive coefficients too: a candidate that would turn one of them negative does not enter, and :func:`~kivi.selection.stepwise` raises a ``ValueError`` rather than keep a variable of ``include`` against the sign rule.
+
 .. note::
 
    Stepwise selection tests many models on the same data, so the p-values of the selected model are optimistic. Treat the result as a proposal: review each variable with the business, and check the model on a validation sample before using it.
