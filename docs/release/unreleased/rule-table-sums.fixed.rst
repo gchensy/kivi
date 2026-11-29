@@ -1,0 +1,1 @@
+* ``kivi.rules.rule_table`` sums the weights of each rule on its own, as ``rule_candidates`` does. Its weighted counts no longer depend on the other rules of the table in the last digits, a rule that hits every row has a ``hit_rate`` of exactly 1, and the counts of a candidate rule match those of ``rule_candidates`` exactly instead of up to rounding.

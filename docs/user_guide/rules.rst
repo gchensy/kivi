@@ -1,7 +1,7 @@
 Policy rules
 ============
 
-Besides a score, a credit policy has rules that decline or refer an applicant whatever the score: a debt-to-income ratio above a cap, an applicant below a minimum age, too many recent credit inquiries. Each rule raises the same questions: how many applicants it hits, how risky they are, which declines rest on it alone, and what it adds to the rules before it. :mod:`kivi.rules` answers them: :func:`~kivi.rules.rule_table` counts the hits and the events of each rule, and :func:`~kivi.rules.rule_set_table` applies the rules in order, as a decision waterfall, and reports the book they leave approved with the columns of :func:`~kivi.strategy.cutoff_table`. :func:`~kivi.rules.rule_candidates` proposes new rules: it searches each numeric variable for thresholds whose hits are riskier than the sample.
+Besides a score, a credit policy has rules that decline or refer an applicant whatever the score: a debt-to-income ratio above a cap, an applicant below a minimum age, too many recent credit inquiries. Each rule raises the same questions: how many applicants it hits, how risky they are, which declines rest on it alone, and what it adds to the rules before it. :mod:`kivi.rules` answers them: :func:`~kivi.rules.rule_table` counts the hits and the events of each rule, and :func:`~kivi.rules.rule_set_table` applies the rules in order, as a decision waterfall, and reports the book they leave approved with the columns of :func:`~kivi.strategy.cutoff_table`. :func:`~kivi.rules.rule_candidates` proposes new rules: it searches each numeric variable for thresholds whose hits are riskier than the sample, and :func:`~kivi.rules.apply_rules` turns the chosen thresholds into rule columns on any sample.
 
 Rules belong to the credit strategy of :doc:`strategy`, the previous guide, which chooses the cut-off of the score, and come before the :doc:`binning specifications <spec>`, the next guide, which take the model to production.
 
@@ -361,7 +361,7 @@ Searching for rules
 
 The rules above came from a policy. :func:`~kivi.rules.rule_candidates` proposes thresholds from the data, one variable at a time. For each numeric column it fits cut points with :func:`~kivi.binning.tree_edges` (or with :func:`~kivi.binning.ks_edges`, ``method="ks"``), takes each interior edge :math:`t` and keeps the side, ``> t`` or ``<= t``, whose hits default more often. It keeps the rules that hit at least ``min_hit_rate`` of the applicants and have at least ``min_lift``, and lists them from the highest lift down. The first 6,000 applications are the development sample here, and the last 4,000 the validation sample:
 
->>> from kivi.rules import rule_candidates
+>>> from kivi.rules import apply_rules, rule_candidates
 >>> development, validation = applications.iloc[:6000], applications.iloc[6000:]
 >>> columns = ["age", "income", "debt_to_income", "inquiries"]
 >>> candidates = rule_candidates(
@@ -379,19 +379,10 @@ inquiries > 1.0              >       1.00  1475     0.246       0.256  1.574
 debt_to_income > 0.42        >       0.42  1162     0.194       0.248  1.522
 income <= 1790.0            <=    1790.00   621     0.104       0.246  1.513
 
-Without ``columns`` every numeric column is searched, and categorical and boolean columns are skipped (naming one in ``columns`` raises an error). The count columns of the table, ``hits``, ``hit_rate``, ``known``, ``event``, ``event_rate`` and ``lift``, are those of :func:`~kivi.rules.rule_table`, in its order, and they are exactly what :func:`~kivi.rules.rule_table` reports for the rule written as a column of booleans (below), also with ``weights``: the lift is the event rate of the hits divided by the event rate of all known outcomes. Several thresholds of one variable, such as ``inquiries > 2`` and ``inquiries > 1``, overlap and are alternatives, so choose one for each variable. A candidate becomes a rule when you write it as a column of booleans, which :func:`~kivi.rules.rule_table` and :func:`~kivi.rules.rule_set_table` take as they are:
+Without ``columns`` every numeric column is searched, and categorical and boolean columns are skipped (naming one in ``columns`` raises an error). The count columns of the table, ``hits``, ``hit_rate``, ``known``, ``event``, ``event_rate`` and ``lift``, are those of :func:`~kivi.rules.rule_table`, in its order, and they are exactly what :func:`~kivi.rules.rule_table` reports for the rule columns that :func:`~kivi.rules.apply_rules` makes of the candidates (below), also with ``weights``: the lift is the event rate of the hits divided by the event rate of all known outcomes. Several thresholds of one variable, such as ``inquiries > 2`` and ``inquiries > 1``, overlap and are alternatives, so choose one for each variable. ``apply_rules`` turns the chosen rows into columns of booleans, one per rule and named after it, which :func:`~kivi.rules.rule_table` and :func:`~kivi.rules.rule_set_table` take as they are:
 
 >>> chosen = candidates.loc[["inquiries > 2.0", "debt_to_income > 0.58", "income <= 1850.0"]]
->>> def as_rules(frame, table, special=None):
-...     special = special or {}
-...     rules = {}
-...     for name, row in table.iterrows():
-...         values = frame[row["variable"]]
-...         hit = values.gt(row["threshold"]) if row["operator"] == ">" else values.le(row["threshold"])
-...         # Special codes and missing values hit no threshold rule.
-...         rules[name] = (hit & ~values.isin(special.get(row["variable"], []))).fillna(False)
-...     return pd.DataFrame(rules)
->>> rule_set_table(as_rules(development, chosen), development["target"])[
+>>> rule_set_table(apply_rules(development, chosen), development["target"])[
 ...     ["new_hits", "new_event", "approved", "approved_event_rate"]
 ... ].round(3)
                        new_hits  new_event  approved  approved_event_rate
@@ -404,8 +395,8 @@ The thresholds and their event rates come from the same applicants, so they are 
 
 >>> pd.concat(
 ...     {
-...         "development": rule_table(as_rules(development, chosen), development["target"]),
-...         "validation": rule_table(as_rules(validation, chosen), validation["target"]),
+...         "development": rule_table(apply_rules(development, chosen), development["target"]),
+...         "validation": rule_table(apply_rules(validation, chosen), validation["target"]),
 ...     },
 ...     axis=1,
 ... )[[("development", "event_rate"), ("validation", "event_rate")]].round(3)
@@ -438,13 +429,14 @@ income <= 2420.0        <=     2420.0  1569  1.366
 rule
 income_unknown   300       0.133  0.819
 
-None of the thresholds hits the 300 coded applicants, who default at 13.3%, less often than the sample (a lift of 0.82), so they need no rule. Written with the exclusion of the codes, as ``as_rules`` does, the candidates have the counts of the table:
+None of the thresholds hits the 300 coded applicants, who default at 13.3%, less often than the sample (a lift of 0.82), so they need no rule. ``apply_rules`` leaves the codes of ``special`` out as well, so with the same ``special`` the rule columns have exactly the counts of the table:
 
->>> measured = rule_table(as_rules(coded, found, {"income": [-1]}), coded["target"])
->>> measured["hits"].equals(found["hits"]) and np.allclose(measured["lift"], found["lift"])
+>>> measured = rule_table(apply_rules(coded, found, special={"income": [-1]}), coded["target"])
+>>> counts = ["hits", "hit_rate", "known", "event", "event_rate", "lift"]
+>>> measured[counts].equals(found[counts])
 True
 
-Without the exclusion, ``income <= 1640`` would also hit the coded applicants, because ``-1`` is below the threshold.
+Without ``special``, ``income <= 1640`` would also hit the coded applicants, because ``-1`` is below the threshold. The ``special`` of ``rule_candidates`` can be passed to ``apply_rules`` unchanged: the codes of a column that no chosen rule uses are ignored.
 
 The cut points are fit with a smallest bin of ``min_hit_rate`` of the applicants, so the search can find a small risky tail, such as the 136 applicants (2.3%) with more than three inquiries in the table above, as well as a broad one.
 
@@ -459,8 +451,9 @@ Limits
 Errors and warnings
 -------------------
 
-The functions raise ``ValueError`` and do not warn. The errors that readers are likely to meet:
+The functions raise ``ValueError``. Only :func:`~kivi.rules.rule_candidates` warns, when it skips a column without both classes among its fitted rows. The errors that readers are likely to meet:
 
-* A rule column that is not boolean or 0 and 1, such as a raw column of the data passed by mistake: ``rules column 'inquiries' must contain only booleans or 0 and 1``. Build the rule with a comparison, such as ``applications["inquiries"] >= 3``.
+* A rule column that is not boolean or 0 and 1, such as a raw column of the data passed by mistake: ``rules column 'inquiries' must contain only booleans or 0 and 1``. Build the rule with a comparison, such as ``applications["inquiries"] >= 3``, or with :func:`~kivi.rules.apply_rules`.
+* A sample without a variable that a rule of ``apply_rules`` names: ``rules must name a column of frame as variable, got 'income' for rule 'income <= 1850.0'``. Apply the rules to a sample with the columns of the development sample.
 * A missing value in a rule, shown in :ref:`rules-missing-values` above.
 * A target or weights that do not describe the rows of ``rules``: ``rules and target must have identical indices`` when a Series has another index, for example a target of all applications next to rules built on a subset, or ``target must have one label per row of rules`` when an array has another length. Select the same rows of both, as in ``rule_table(rules[kept], target[kept])``.
