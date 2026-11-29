@@ -8,6 +8,32 @@ Changes merged since the last release.
 
 .. release-fragments::
 
+1.10.0 (2026-11-28)
+-------------------
+
+New
+^^^
+
+* ``kivi.lifetime.conditional_matrix`` shifts a transition matrix to the state of the economy in the one-factor model of Belkin, Suchower and Forest (1998): defaults, downgrades and upgrades all move with one systematic factor, and the default column is the conditional PD of ``kivi.capital.conditional_pd``. The default state stays absorbing, so the shifted matrices of a scenario multiply into its cumulative PDs.
+* ``kivi.lifetime.matrix_factor`` estimates the factor of a period from its count matrix by maximum likelihood, and ``kivi.lifetime.matrix_correlation`` the correlation under which the factors of several periods have a sample variance of 1.
+* ``kivi.datasets.make_loan_panel`` takes ``correlation`` and ``factors``, which move the payments of all loans with a monthly systematic factor. The default, a correlation of 0, gives the same panel as earlier releases.
+
+* ``kivi.scorecard.ScorecardSpec`` keeps a whole scorecard for production: the ``BinningSpec`` of its characteristics, the points of every group, possibly rounded or adjusted by hand, the scaling, the points of groups that development did not have, and optionally a calibration of the PD and a master scale. The calibration is a shift or a Platt scaling of the log odds, or an isotonic calibration of the score. ``points``, ``score``, ``probability``, ``grade`` and ``reason_codes`` apply the scorecard to any sample, and ``score`` adds the points column by column, so applicants in the same groups get exactly the same score on every computer.
+* ``ScorecardSpec.from_model`` builds the specification from the coefficients of a logistic regression on the WOE values, and ``to_json`` and ``from_json`` save and load it as versioned JSON, format version 1. Reading rejects repeated keys and ``NaN`` or ``Infinity`` in the text.
+
+Changed
+^^^^^^^
+
+* The tutorial and the guides to calibration, credit strategy and reject inference compute their PDs with ``ScorecardSpec`` instead of a matrix product of the WOE values and the coefficients, which can give applicants in the same groups PDs that differ in the last digits. The guides to calibration and credit strategy bin their variables with ``fit_spec``, which gives the same WOE tables as before, and every printed result is unchanged. The monitoring chapter of the tutorial saves and loads one ``ScorecardSpec`` with its master scale instead of a ``BinningSpec`` kept next to the coefficients, approves the grades of its cut-off with ``ScorecardSpec.grade`` and measures the CSI with the points of the saved scorecard.
+* The home page, the index of the user guide and both READMEs describe ``ScorecardSpec``, ``conditional_matrix``, ``matrix_factor`` and ``matrix_correlation``, and the risk modeling workflow points to ``ScorecardSpec`` for production. The conventions page adds a section on fitting and applying, with the three specifications saved as JSON and the rule that scores are summed column by column, the sign of the systematic factor, the order of the states of a transition matrix and the counts of ``matrix_factor`` and ``matrix_correlation``. The compatibility page promises the JSON format of ``ScorecardSpec`` and lists its tables and Series, the result of ``conditional_matrix`` and the unchanged default output of ``make_loan_panel``. The glossary defines the scorecard specification, unseen points, the calibration kinds, the one-factor model of transition matrices, the credit cycle index, the transition thresholds, the median economy and the long-run transition matrix, multinomial maximum likelihood and the unit-variance condition.
+
+* ``kivi.selection.vif_filter`` is much faster when there are many more rows than columns: it decomposes the standardized columns once and computes the VIFs of each round from a small square matrix, about 20 times faster for 50,000 rows and 40 columns. It keeps the same variables, because the VIFs it compares are those of ``kivi.selection.vif`` up to rounding.
+
+Fixed
+^^^^^
+
+* ``kivi.scorecard.score_scaling``, ``pd_to_score``, ``score_to_pd``, ``points_table``, ``woe_to_points`` and ``reason_codes`` raise a ``ValueError`` rather than an ``OverflowError`` for an integer argument too large for a float, such as ``pdo=10**400``.
+
 1.9.0 (2026-11-26)
 ------------------
 
