@@ -1002,6 +1002,26 @@ def test_backward_max_variables_removes_the_largest_p_values(bank_woe):
         assert selected.tolist() == [column for column in X.columns if column in kept]
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_backward_max_variables_ignores_the_sign_without_positive(seed):
+    rng = np.random.default_rng(seed)
+    X = pd.DataFrame(rng.normal(size=(500, 5)), columns=[f"v{i}" for i in range(5)])
+    score = np.zeros(len(X))
+    for column, slope in zip(X.columns, [-1.2, 0.8, -0.3, 0.1, 0.05], strict=True):
+        score += slope * X[column].to_numpy()
+    target = (rng.random(len(X)) < 1 / (1 + np.exp(-score))).astype(int)
+    # With p_remove = 1 no variable fails, so the cap alone removes, by the largest p-value
+    # and not by the signed z, which would remove the strong negative v0 first.
+    kept = list(X.columns)
+    for limit in range(4, 0, -1):
+        kept.remove(logistic_regression(X[kept], target)["p_value"].drop("intercept").idxmax())
+        selected = stepwise(
+            X, target, direction="backward", positive=False, p_remove=1.0, max_variables=limit
+        )
+        assert selected.tolist() == kept
+    assert "v0" in kept
+
+
 def test_stepwise_include_with_arrays_takes_positions(bank_woe):
     X, target = bank_woe
     selected = stepwise(X.to_numpy(), target.to_numpy(), include=[5], max_variables=3)
@@ -1011,8 +1031,11 @@ def test_stepwise_include_with_arrays_takes_positions(bank_woe):
 def test_include_is_never_removed_and_stays_positive(previous_campaign):
     X, target = previous_campaign
     # previous fails p_remove in every model. pdays would enter next to poutcome, but would
-    # turn the coefficient of previous negative.
-    for direction in ["both", "forward"]:
+    # turn the coefficient of previous negative. Backward elimination starts from the model of
+    # every column, where previous is negative, so pdays, with the smaller z, leaves first.
+    full = logistic_regression(X, target)
+    assert full.loc["previous", "coef"] < 0 and full.loc["pdays", "z"] < full.loc["poutcome", "z"]
+    for direction in ["both", "forward", "backward"]:
         selected = stepwise(X, target, direction=direction, include=["previous"])
         assert selected.tolist() == ["poutcome", "previous"]
         model = logistic_regression(X[selected], target).drop("intercept")
@@ -1022,31 +1045,47 @@ def test_include_is_never_removed_and_stays_positive(previous_campaign):
         assert selected.tolist() == ["poutcome", "pdays", "previous"]
 
 
-@pytest.mark.parametrize(
-    "direction,include,model",
-    [
-        ("both", ["poutcome", "pdays", "previous"], "starts from"),
-        ("forward", ["poutcome", "pdays", "previous"], "starts from"),
-        ("backward", ["poutcome", "pdays", "previous"], "ends with"),
-        # poutcome and pdays pass their tests, so backward elimination keeps them, and with
-        # them the negative coefficient of previous.
-        ("backward", ["previous"], "ends with"),
-    ],
-)
-def test_include_with_a_coefficient_that_is_not_positive_raises(
-    previous_campaign, direction, include, model
-):
+@pytest.mark.parametrize("direction", ["both", "forward", "backward"])
+def test_include_with_a_coefficient_that_is_not_positive_raises(previous_campaign, direction):
     X, target = previous_campaign
-    message = f"the model the selection {model} gives ['previous'] a coefficient of at most 0"
+    # previous is negative in the model of include alone, which no removal can change.
+    message = "the model of the variables of include gives ['previous'] a coefficient of at most 0"
     with pytest.raises(ValueError, match=re.escape(message)):
-        stepwise(X, target, direction=direction, include=include)
+        stepwise(X, target, direction=direction, include=["poutcome", "pdays", "previous"])
+
+
+def both_directions_design():
+    """A design where a removal in both directions turns the coefficient of v3 negative."""
+    rng = np.random.default_rng(208)
+    columns = int(rng.integers(3, 7))
+    rows = int(rng.choice([200, 500, 1000]))
+    values = rng.normal(size=(rows, 2)) @ rng.normal(size=(2, columns))
+    values += rng.normal(scale=rng.uniform(0.2, 1.0), size=(rows, columns))
+    X = pd.DataFrame(values / values.std(axis=0), columns=[f"v{i}" for i in range(columns)])
+    score = np.zeros(rows)
+    for column, slope in zip(X.columns, rng.normal(scale=0.5, size=columns), strict=True):
+        score += slope * X[column].to_numpy()
+    return X, (rng.random(rows) < 1 / (1 + np.exp(-score))).astype(int)
+
+
+def test_removal_that_turns_include_negative_removes_another_variable():
+    X, target = both_directions_design()
+    options = {"include": ["v3"], "p_enter": 0.1, "p_remove": 0.1}
+    # Both directions: v5 enters, then v0, and v5 fails p_remove. Without v5 the coefficient of
+    # v3 is negative, so v0 leaves too. {v3, v5} and {v3, v0} were visited, so the selection
+    # stops at v3.
+    assert logistic_regression(X[["v3", "v5", "v0"]], target).loc["v5", "p_value"] > 0.1
+    assert logistic_regression(X[["v3", "v0"]], target).loc["v3", "coef"] < 0
+    assert stepwise(X, target, direction="both", **options).tolist() == ["v3"]
+    assert stepwise(X, target, direction="forward", **options).tolist() == ["v0", "v3", "v5"]
 
 
 @pytest.mark.parametrize("direction", ["both", "forward"])
 def test_include_that_separates_the_classes_raises(direction):
     X = pd.DataFrame({"x1": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1], "x2": [1, 2, 3, 4, 5, 6, 1, 3, 2, 5]})
     target = [0, 1, 0, 0, 1, 0, 1, 1, 1, 1]
-    with pytest.raises(SeparationError):
+    message = "the model of the variables of include, ['x1'], separates the classes of target"
+    with pytest.raises(SeparationError, match=re.escape(message)):
         stepwise(X, target, direction=direction, include=["x1"], positive=False)
     assert stepwise(X, target, direction=direction, include=["x2"], positive=False).tolist() == [
         "x2"
@@ -1100,13 +1139,17 @@ def test_stepwise_options_hold_on_random_designs(seed):
             limit = int(rng.integers(max(len(include), 1), 6))
             options = {"direction": direction, "positive": positive, "include": include}
             options.update(max_variables=limit, p_enter=0.2, p_remove=0.3)
-            try:
-                selected = stepwise(X, target, **options)
-            except ValueError as error:
-                assert positive and str(error).startswith("include must name variables")
-                if "starts from" in str(error):
-                    assert (logistic_regression(X[include], target)["coef"][1:] <= 0).any()
+            # The only error: the model of include alone has a coefficient that is not positive.
+            raises = (
+                positive
+                and bool(include)
+                and (logistic_regression(X[include], target)["coef"][1:] <= 0).any()
+            )
+            if raises:
+                with pytest.raises(ValueError, match="the model of the variables of include"):
+                    stepwise(X, target, **options)
                 continue
+            selected = stepwise(X, target, **options)
             assert set(include) <= set(selected) and len(selected) <= limit
             if not len(selected):
                 continue
@@ -1447,7 +1490,8 @@ def test_stepwise_integer_weights_equal_repeated_rows(bank_woe, repeated, direct
     selected = stepwise(X, target, weights=weights, **options)
     assert selected.equals(stepwise(X_repeated, target_repeated, **options))
     assert len(selected) >= 4
-    # The WOE of default, fitted without weights, gets a negative coefficient with them.
+    # include is marital rather than default: the WOE of default, fitted without weights, gets
+    # a negative coefficient in the weighted model of default alone, which raises.
     options.update(include=["marital"], max_variables=3)
     selected = stepwise(X, target, weights=weights, **options)
     assert selected.equals(stepwise(X_repeated, target_repeated, **options))

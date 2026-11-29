@@ -207,7 +207,7 @@ True
 >>> "previous" in stepwise(X, target, **lenient)
 False
 
-A policy or a regulator may require a variable, and a scorecard is easier to explain and to monitor with fewer of them. ``include`` names variables that every model of the selection keeps, whatever their p-values, and ``max_variables`` caps the number of selected variables, those of ``include`` counted. Forward selection and selection in both directions start from the variables of ``include`` and add none once the cap is reached; backward elimination never removes them and goes on removing the variable with the largest p-value until the cap is met. Here ``education``, which failed ``p_enter``, is kept, and the model stops at six variables:
+A policy or a regulator may require a variable, and a scorecard is easier to explain and to monitor with fewer of them. ``include`` names variables that every model of the selection keeps, whatever their p-values, and ``max_variables`` caps the number of selected variables, those of ``include`` counted. Forward selection and selection in both directions start from the variables of ``include`` and add none once the cap is reached; backward elimination never removes them and, once no variable fails, goes on removing the variable with the largest p-value until the cap is met. Here ``education``, which failed ``p_enter``, is kept, and the model stops at six variables:
 
 >>> capped = stepwise(X[kept], target, include=["education"], max_variables=6)
 >>> capped.tolist()
@@ -223,7 +223,7 @@ education    0.186
 marital      0.000
 Name: p_value, dtype: float64
 
-With ``positive=True`` the variables of ``include`` must keep positive coefficients too: a candidate that would turn one of them negative does not enter, and :func:`~kivi.selection.stepwise` raises a ``ValueError`` rather than keep a variable of ``include`` against the sign rule.
+With ``positive=True`` the variables of ``include`` must keep positive coefficients too. A candidate that would turn one of them negative does not enter, and when a removal leaves one of them negative, the selected variable outside ``include`` with the smallest z statistic is removed next. :func:`~kivi.selection.stepwise` raises a ``ValueError`` only when the model of ``include`` alone has a coefficient that is not positive, which no selection can change.
 
 .. note::
 
