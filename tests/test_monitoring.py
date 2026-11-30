@@ -7,8 +7,10 @@ import pytest
 from kivi.binning import bin_edges
 from kivi.datasets import load_bank, make_applications
 from kivi.metrics import gini, ks, roc_auc
-from kivi.monitoring import monitoring_table, stability_table
+from kivi.monitoring import information_table, monitoring_table, stability_table
+from kivi.spec import fit_spec
 from kivi.stability import psi, psi_table
+from kivi.woe import woe_table
 
 COLUMNS = ["total", "known", "event", "event_rate", "auc", "gini", "ks", "psi"]
 
@@ -873,3 +875,187 @@ def test_stability_table_rejects_invalid_arguments():
         stability_table(groups, ["a", None], reference_period="a")
     with pytest.raises(ValueError, match="smoothing must be finite and positive"):
         stability_table(groups, period, reference_period="a", smoothing=-1)
+
+
+# information_table
+
+
+def hand_iv(non_event, event, smoothing=0.5):
+    """IV of two count lists, written out from the definition."""
+    non_event = [smoothing if count == 0 else count for count in non_event]
+    event = [smoothing if count == 0 else count for count in event]
+    total = 0.0
+    for a, b in zip(non_event, event, strict=True):
+        q, p = a / sum(non_event), b / sum(event)
+        total += (p - q) * math.log(p / q)
+    return total
+
+
+def period_iv(groups, target, rows, column, **options):
+    """IV of woe_table on the rows of a period whose outcome is known."""
+    known = rows & pd.Series(target, index=groups.index).notna()
+    return woe_table(
+        groups.loc[known, column], pd.Series(target, index=groups.index)[known], **options
+    )["iv"].sum()
+
+
+def test_information_table_matches_hand_calculation():
+    groups = pd.DataFrame(
+        {
+            "housing": ["own", "own", "rent", "rent", "own", "rent", "rent", "own"],
+            "region": ["north", "south", "north", "south", "north", "south", "north", "south"],
+        }
+    )
+    target = [0, 0, 1, 1, 0, 1, 0, np.nan]
+    table = information_table(groups, target, ["2024-01"] * 4 + ["2024-02"] * 4)
+    assert table.index.tolist() == ["2024-01", "2024-02"]
+    assert table.index.name == "period"
+    assert table.columns.tolist() == ["housing", "region"]
+    assert table.columns.name == "variable"
+    # January: own has the two non-events and rent the two events; north and south one each.
+    assert table.loc["2024-01", "housing"] == pytest.approx(hand_iv([2, 0], [0, 2]))
+    assert table.loc["2024-01", "region"] == 0.0
+    # February without its unknown last row: own 1 non-event, rent 1 event and 1 non-event;
+    # north 2 non-events, south 1 event.
+    assert table.loc["2024-02", "housing"] == pytest.approx(hand_iv([1, 1], [0, 1]))
+    assert table.loc["2024-02", "region"] == pytest.approx(hand_iv([2, 0], [0, 1]))
+    assert table.round(4).to_numpy().tolist() == [[1.6636, 0.0], [0.1155, 0.9704]]
+
+
+def test_information_table_equals_woe_table_of_each_period(bank):
+    # Unknown outcomes, and groups that appear in another order in each quarter.
+    rng = np.random.default_rng(21)
+    target = bank["target"].astype(float).mask(rng.random(len(bank)) < 0.2)
+    shuffled = bank.iloc[rng.permutation(len(bank))]
+    target = target[shuffled.index]
+    table = information_table(shuffled[VARIABLES], target, shuffled["quarter"])
+    assert isinstance(table.index, pd.PeriodIndex)
+    assert table.columns.tolist() == VARIABLES
+    for label in table.index:
+        rows = shuffled["quarter"] == label
+        for column in VARIABLES:
+            # To the last digit: the groups are summed in the order of woe_table.
+            assert table.loc[label, column] == period_iv(shuffled, target, rows, column)
+
+
+def test_information_table_weighted_rows_equal_weighted_woe_table(bank):
+    rng = np.random.default_rng(22)
+    weights = pd.Series(rng.uniform(0.1, 3.0, len(bank)), index=bank.index)
+    weights[rng.random(len(bank)) < 0.05] = 0.0
+    table = information_table(bank[VARIABLES], bank["target"], bank["quarter"], weights=weights)
+    for label, group in bank.groupby("quarter"):
+        for column in VARIABLES:
+            expected = woe_table(group[column], group["target"], weights=weights[group.index])
+            # Sums of fractional weights can differ in the last digit with the order of the sum.
+            assert table.loc[label, column] == pytest.approx(expected["iv"].sum(), rel=1e-12, abs=0)
+
+
+def test_information_table_integer_weights_equal_repeated_rows(bank):
+    rng = np.random.default_rng(23)
+    weights = rng.integers(0, 4, len(bank))
+    target = bank["target"].astype(float).mask(rng.random(len(bank)) < 0.1)
+    repeat = np.repeat(np.arange(len(bank)), weights)
+    weighted = information_table(bank[VARIABLES], target, bank["quarter"], weights=weights)
+    repeated = information_table(
+        bank[VARIABLES].iloc[repeat], target.iloc[repeat], bank["quarter"].iloc[repeat]
+    )
+    pd.testing.assert_frame_equal(weighted, repeated, rtol=1e-12)
+
+
+def test_information_table_development_and_validation_samples(bank):
+    # Two samples as two periods: the development entry is the IV of the fitted tables.
+    columns = ["age", "balance", "campaign", "day"]
+    development, validation = bank.iloc[:3000], bank.iloc[3000:]
+    spec = fit_spec(development[columns], development["target"], method="tree")
+    # Both samples are rows of bank, so no concat, which would hash the interval categories
+    # of age_band and warn on NumPy < 2.2.
+    sample = np.where(np.arange(len(bank)) < 3000, "development", "validation")
+    table = information_table(spec.cut(bank[columns]), bank["target"], sample)
+    for column in columns:
+        assert table.loc["development", column] == pytest.approx(
+            spec.tables[column]["iv"].sum(), rel=1e-12, abs=0
+        )
+        expected = woe_table(spec.cut(validation)[column], validation["target"])["iv"].sum()
+        assert table.loc["validation", column] == pytest.approx(expected, rel=1e-12, abs=0)
+
+
+def test_information_table_periods_without_both_classes():
+    groups = pd.DataFrame({"housing": ["own", "rent", "own", "rent", "own", "rent"]})
+    target = [0, 1, 0, 0, np.nan, np.nan]
+    period = pd.Categorical(
+        ["q1", "q1", "q3", "q3", "q4", "q4"], categories=["q1", "q2", "q3", "q4"], ordered=True
+    )
+    table = information_table(groups, target, period)
+    assert table.index.tolist() == ["q1", "q2", "q3", "q4"]
+    assert table.loc["q1", "housing"] == pytest.approx(hand_iv([1, 0], [0, 1]))
+    # q2 has no rows, q3 only non-events and q4 no known outcome.
+    assert table.loc[["q2", "q3", "q4"], "housing"].isna().all()
+
+
+def test_information_table_nullable_target_and_categorical_groups():
+    groups = pd.DataFrame(
+        {"band": pd.Categorical(["b", "a", "b", "a", None], categories=["a", "b", "c"])}
+    )
+    target = pd.array([1, 0, 0, 1, pd.NA], dtype="Int64")
+    table = information_table(groups, target, ["x"] * 5)
+    assert table.loc["x", "band"] == woe_table(groups["band"].iloc[:4], [1, 0, 0, 1])["iv"].sum()
+    # The missing group counts once its outcome is known.
+    table = information_table(groups, [1, 0, 0, 1, 1], ["x"] * 5)
+    assert table.loc["x", "band"] == pytest.approx(hand_iv([1, 1, 0], [1, 1, 1]))
+
+
+def test_information_table_drops_zero_weight_periods():
+    groups = pd.DataFrame({"housing": ["own", "rent", "own", "rent", "own", "rent"]})
+    target = [0, 1, 0, 1, 1, 0]
+    table = information_table(
+        groups, target, ["a", "a", "b", "b", "c", "c"], weights=[1, 1, 0, 0, 2, 1]
+    )
+    # Repeated rows would have no period b.
+    assert table.index.tolist() == ["a", "c"]
+    assert table.loc["c", "housing"] == pytest.approx(hand_iv([0, 1], [2, 0]))
+
+
+def test_information_table_smoothing():
+    groups = pd.DataFrame({"housing": ["own", "own", "rent", "rent"]})
+    table = information_table(groups, [0, 0, 1, 1], ["a"] * 4, smoothing=0.1)
+    assert table.loc["a", "housing"] == pytest.approx(hand_iv([2, 0], [0, 2], smoothing=0.1))
+
+
+def test_information_table_does_not_mutate_inputs(bank):
+    frame = bank.copy()
+    information_table(frame[VARIABLES], frame["target"], frame["quarter"])
+    pd.testing.assert_frame_equal(frame, bank)
+
+
+def test_information_table_rejects_invalid_arguments():
+    groups = pd.DataFrame({"housing": ["own", "rent"], "region": ["n", "s"]})
+    target, period = [0, 1], ["a", "b"]
+    with pytest.raises(ValueError, match="groups must be a DataFrame, got Series"):
+        information_table(groups["housing"], target, period)
+    with pytest.raises(ValueError, match="groups must have at least one column"):
+        information_table(groups[[]], target, period)
+    nested = pd.DataFrame({("x", "housing"): ["own", "rent"]})
+    with pytest.raises(ValueError, match="groups must have one level of column names, got 2"):
+        information_table(nested, target, period)
+    with pytest.raises(ValueError, match="groups must have unique column names, got 'housing'"):
+        information_table(groups[["housing", "housing"]], target, period)
+    with pytest.raises(ValueError, match="groups must have at least one row"):
+        information_table(groups.iloc[:0], [], [])
+    with pytest.raises(ValueError, match="period must have one value per row of groups, got 1"):
+        information_table(groups, target, ["a"])
+    with pytest.raises(ValueError, match="^target must have one label per row of groups, got 3"):
+        information_table(groups, [0, 1, 1], period)
+    with pytest.raises(ValueError, match="target must contain only 0, 1 and missing values, got 2"):
+        information_table(groups, [0, 2], period)
+    with pytest.raises(ValueError, match="groups and target must have identical indices"):
+        information_table(groups, pd.Series(target, index=[5, 6]), period)
+    with pytest.raises(ValueError, match="groups and period must have identical indices"):
+        information_table(groups, target, pd.Series(period, index=[5, 6]))
+    with pytest.raises(ValueError, match="groups and weights must have identical indices"):
+        information_table(groups, target, period, weights=pd.Series([1, 1], index=[5, 6]))
+    with pytest.raises(ValueError, match="^weights must have one weight per row of groups, got 1"):
+        information_table(groups, target, period, weights=[1])
+    with pytest.raises(ValueError, match="period must not have missing values"):
+        information_table(groups, target, ["a", None])
+    with pytest.raises(ValueError, match="smoothing must be finite and positive"):
+        information_table(groups, target, period, smoothing=0)

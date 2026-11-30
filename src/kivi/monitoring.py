@@ -4,7 +4,9 @@
 event rate, the discrimination and the stability of a score, the report
 that is otherwise written as a loop over the periods. ``stability_table``
 gives the PSI of already-grouped variables in every period, for the
-characteristic analysis of a scorecard.
+characteristic analysis of a scorecard, and ``information_table`` their
+information value in every period, which shows whether a variable still
+separates the outcomes.
 
 As in ``kivi.metrics``, the score is higher for a higher event probability,
 such as a PD, so negate scorecard points before passing them in.
@@ -16,7 +18,7 @@ import pandas as pd
 
 from . import _counts, _edges, _validation, metrics
 
-__all__ = ["monitoring_table", "stability_table"]
+__all__ = ["monitoring_table", "stability_table", "information_table"]
 
 
 def monitoring_table(
@@ -415,6 +417,166 @@ def stability_table(
     return table.iloc[np.flatnonzero(totals > 0)]
 
 
+def information_table(
+    groups: pd.DataFrame,
+    target: npt.ArrayLike,
+    period: npt.ArrayLike,
+    *,
+    smoothing: float = 0.5,
+    weights: npt.ArrayLike | None = None,
+) -> pd.DataFrame:
+    r"""Monitor the information value of grouped variables over time.
+
+    Each entry is the information value of one variable in one period, as
+    `kivi.woe.woe_table` computes it on the known outcomes of the period
+    alone. The groups are the same in every period, such as those of a
+    binning specification fitted on the development sample, and the WOE of
+    each group is that of the period. With a development and a validation
+    sample as two periods, the table compares the IV that the binning shows
+    on the sample it was fitted on with the IV on new data.
+
+    Parameters
+    ----------
+    groups : pandas.DataFrame
+        One column per variable, holding labels or values binned using the
+        same edges in every period, such as the result of
+        ``kivi.spec.BinningSpec.cut``. Missing values form a group.
+    target : array_like
+        Binary labels, with 1 indicating the event, and missing values for
+        outcomes that are not known yet, as in `monitoring_table`. A Series
+        must have the index of `groups`.
+    period : array_like
+        Period of each row of `groups`, without missing values. Periods are
+        sorted, and categorical periods follow the order of their categories.
+        A Series must have the index of `groups`.
+    smoothing : float, default 0.5
+        Positive replacement for a zero count when calculating shares, in
+        units of weight with `weights`.
+    weights : array_like, optional
+        Non-negative weight of each row of `groups`, matched like `period`.
+        Counts become sums of weights, so integer weights give the same table
+        as repeating rows.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per period, indexed by ``period``, and one column per
+        variable, with the columns of `groups` and the column index named
+        ``variable``. Each entry is the IV of the variable in the period, NaN
+        unless both classes are among its known outcomes.
+
+    Raises
+    ------
+    ValueError
+        If `groups` is not a DataFrame, has no rows, no columns, repeated
+        column names or more than one level of column names, `target` or
+        `period` does not have one value per row, `target` has a label other
+        than 0, 1 or a missing value, `period` has a missing value, or a
+        Series argument has an index other than that of `groups`. Also if
+        `smoothing` is not finite and positive, or `weights` is not numeric,
+        does not give each row one finite, non-negative weight with a
+        positive total, or has an index other than that of `groups`.
+
+    See Also
+    --------
+    stability_table : The PSI of the same groups against a reference.
+    monitoring_table : The population, discrimination and PSI of the score.
+    kivi.woe.woe_table : The WOE and IV of one sample, group by group.
+
+    Notes
+    -----
+    For a group :math:`i` of a variable, with shares :math:`p_{t,i}` of the
+    events and :math:`q_{t,i}` of the non-events among the known outcomes of
+    period :math:`t`, after smoothing,
+
+    .. math::
+
+       \mathrm{IV}_t = \sum_i (p_{t,i} - q_{t,i}) \ln \frac{p_{t,i}}{q_{t,i}},
+
+    over the groups observed among those outcomes. Each entry is
+    ``woe_table(groups.loc[rows, column], target[rows])["iv"].sum()`` for
+    the rows ``rows`` of the period whose outcome is known, with the same
+    `smoothing` and weights.
+
+    The WOE of each group is estimated again in every period, so the IV
+    measures how well the groups separate the outcomes of that period,
+    whatever the WOE that a scorecard gives them. A WOE that changes sign
+    still adds to the IV; compare the WOE tables of the periods to see the
+    direction. The IV of a small period is biased upward, as for any sample,
+    so compare periods of similar size.
+
+    A category of a categorical `period` without observations, or whose
+    weights sum to zero, keeps its row with NaN entries, as in
+    `stability_table`. Other periods exist only through their rows, and
+    those whose weights sum to zero are left out.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pandas as pd
+    >>> from kivi.monitoring import information_table
+    >>> groups = pd.DataFrame({
+    ...     "housing": ["own", "own", "rent", "rent", "own", "rent", "rent", "own"],
+    ...     "region": ["north", "south", "north", "south", "north", "south", "north", "south"],
+    ... })
+    >>> target = [0, 0, 1, 1, 0, 1, 0, np.nan]
+    >>> period = ["2024-01"] * 4 + ["2024-02"] * 4
+    >>> information_table(groups, target, period).round(4)
+    variable  housing  region
+    period
+    2024-01    1.6636  0.0000
+    2024-02    0.1155  0.9704
+
+    In January, ``housing`` separates the outcomes completely, and only the
+    smoothing of the zero counts keeps its IV finite, while ``region`` does
+    not separate them at all. The outcome of the last row of February is not
+    known yet, and ``region`` separates the three known outcomes of February.
+    """
+    if not isinstance(groups, pd.DataFrame):
+        raise ValueError(f"groups must be a DataFrame, got {type(groups).__name__}")
+    _check_columns(groups, "groups")
+    if not len(groups):
+        raise ValueError("groups must have at least one row")
+    _validation.shared_index(
+        {"groups": groups, "target": target, "period": period, "weights": weights}, frames=True
+    )
+    smoothing = _validation.check_smoothing(smoothing)
+    period = _validation.as_series(period, "period")
+    if len(period) != len(groups):
+        raise ValueError(
+            f"period must have one value per row of groups, got {len(period)} for {len(groups)}"
+        )
+    length = len(_validation.as_series(target, "target"))
+    if length != len(groups):
+        raise ValueError(
+            f"target must have one label per row of groups, got {length} for {len(groups)}"
+        )
+    known, event = _validation.known_outcomes(target, len(groups), "groups")
+    mass = _row_weights(weights, groups, "weights", "groups")
+    code, periods, categorical = _periods(period)
+    totals = _period_sums(code, len(periods), mass)
+
+    rows = np.flatnonzero(known)
+    rows = rows[np.argsort(code[rows], kind="stable")]
+    bounds = np.searchsorted(code[rows], np.arange(len(periods) + 1))
+    result = np.empty((len(periods), len(groups.columns)))
+    for column_number, column in enumerate(groups.columns):
+        current = groups[column]
+        result[:, column_number] = _period_iv(
+            rows,
+            bounds,
+            _levels(current),
+            isinstance(current.dtype, pd.CategoricalDtype),
+            event,
+            mass,
+            smoothing,
+        )
+    table = pd.DataFrame(result, index=periods, columns=groups.columns.rename("variable"))
+    if categorical or mass is None:
+        return table
+    return table.iloc[np.flatnonzero(totals > 0)]
+
+
 def _one_reference(reference_period: object, sample: object, sample_name: str) -> None:
     """Require exactly one of a reference period and a reference sample."""
     if reference_period is None and sample is None:
@@ -595,6 +757,46 @@ def _period_psi(
         both = both[both.sum(axis=1) > 0]
         psi[number] = _counts.divergence(both, smoothing)[2].sum()
     return psi
+
+
+def _period_iv(
+    rows: np.ndarray,
+    bounds: np.ndarray,
+    level: np.ndarray,
+    sorted_levels: bool,
+    event: np.ndarray,
+    mass: np.ndarray | None,
+    smoothing: float,
+) -> np.ndarray:
+    """IV of each period's known outcomes; NaN unless both classes are present.
+
+    `rows` are the rows with a known outcome sorted by period, and the rows of
+    period ``t`` are ``rows[bounds[t]:bounds[t + 1]]``. The groups of a period
+    are counted in the order that ``kivi.woe.woe_table`` gives them, category
+    order for categorical groups and first appearance otherwise, so that
+    without weights the sum of the terms is that of its ``iv`` column to the
+    last digit.
+    """
+    iv = np.full(len(bounds) - 1, np.nan)
+    for number in range(len(bounds) - 1):
+        selected = rows[bounds[number] : bounds[number + 1]]
+        if not len(selected):
+            continue
+        if sorted_levels:
+            position = np.unique(level[selected], return_inverse=True)[1]
+        else:
+            position = pd.factorize(level[selected], sort=False)[0]
+        counts = np.bincount(
+            2 * position + event[selected],
+            weights=_subset(mass, selected),
+            minlength=2 * (int(position.max()) + 1),
+        ).reshape(-1, 2)
+        # Groups whose weights sum to zero are left out, as woe_table leaves them out.
+        counts = counts[counts.sum(axis=1) > 0]
+        if not (counts.sum(axis=0) > 0).all():
+            continue
+        iv[number] = _counts.divergence(counts, smoothing)[2].sum()
+    return iv
 
 
 def _discrimination(
