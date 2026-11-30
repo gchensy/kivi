@@ -44,7 +44,7 @@ Check the correlations
 Two strongly correlated characteristics carry the same information and make the coefficients unstable. :func:`~kivi.selection.correlation_filter` drops the weaker variable of every pair correlated above 0.7, and :func:`~kivi.selection.vif` measures how well the other variables together explain each one; see :doc:`/user_guide/selection`:
 
 >>> from kivi.selection import correlation_filter, logistic_regression, stepwise, vif
->>> iv = pd.Series({column: table["iv"].sum() for column, table in spec.tables.items()})
+>>> iv = spec.summary()["iv"]
 >>> kept = correlation_filter(X, priority=iv)
 >>> X.columns.difference(kept).tolist()
 []

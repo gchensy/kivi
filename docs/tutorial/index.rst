@@ -45,7 +45,7 @@ The chapters
       :link: binning
       :link-type: doc
 
-      Compare the binning methods, group the categories, and fit every variable at once. ``bin_edges`` · ``chimerge_edges`` · ``tree_edges`` · ``monotonic_edges`` · ``chimerge_groups`` · ``group_categories`` · ``woe_table`` · ``fit_spec``
+      Compare the binning methods, group the categories, fit every variable at once and review the bins. ``bin_edges`` · ``chimerge_edges`` · ``tree_edges`` · ``monotonic_edges`` · ``chimerge_groups`` · ``group_categories`` · ``woe_table`` · ``fit_spec`` · ``summary``
 
    .. grid-item-card:: Variable selection and the model
       :link: model

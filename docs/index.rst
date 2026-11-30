@@ -92,7 +92,7 @@ Built for risk teams
       :link: user_guide/selection
       :link-type: doc
 
-      Rank candidates by IV, drop variables with a high Pearson or Spearman correlation or VIF, select a logistic model whose coefficients all point the right way and follow the AUC of nested models on a validation sample.
+      Rank candidates by IV, drop variables with a high Pearson or Spearman correlation or VIF, select a logistic model whose coefficients all point the right way, with variables forced into every model and a cap on their number, and follow the AUC of nested models on a validation sample.
 
    .. grid-item-card:: Reject inference
       :link: user_guide/reject_inference
@@ -140,13 +140,13 @@ Built for risk teams
       :link: user_guide/rules
       :link-type: doc
 
-      Hits, event rates and unique hits of each policy rule, the decision waterfall of a rule set, measured also where only the approved applicants have outcomes, and a search for new single-threshold rules.
+      Hits, event rates and unique hits of each policy rule, the decision waterfall of a rule set, measured also where only the approved applicants have outcomes, and a search for new single-threshold rules, which can be applied to any sample.
 
    .. grid-item-card:: Binning specifications
       :link: user_guide/spec
       :link-type: doc
 
-      Save the binning and WOE of every variable as versioned JSON, so production groups new data exactly as development did.
+      Review the bins of every variable in one table, fit a variable again or group its categories by hand, and save the binning and WOE of every variable as versioned JSON, so production groups new data exactly as development did.
 
    .. grid-item-card:: Population stability
       :link: user_guide/psi
@@ -199,7 +199,7 @@ How it works
 
    .. grid-item-card:: Derive, profile and bin
 
-      ``window_features`` and ``panel_features`` turn transactions and monthly repayment statuses into candidates, using only what was known at each application date. ``profile_table`` gives a first look at every candidate. ``bin_edges``, or a supervised method such as ``monotonic_edges`` or ``optimal_edges``, fits edges on the development sample once, and ``chimerge_groups`` groups the categories of a categorical variable. Every later sample is cut with the same edges and groups, and the outer edges are infinite, so later values always fall into a bin.
+      ``window_features`` and ``panel_features`` turn transactions and monthly repayment statuses into candidates, using only what was known at each application date. ``profile_table`` gives a first look at every candidate. ``bin_edges``, or a supervised method such as ``monotonic_edges`` or ``optimal_edges``, fits edges on the development sample once, and ``chimerge_groups`` groups the categories of a categorical variable. ``fit_spec`` bins every variable at once, and ``BinningSpec.summary`` reviews the bins of all of them in one table. Every later sample is cut with the same edges and groups, and the outer edges are infinite, so later values always fall into a bin.
 
    .. grid-item-card:: Encode and fit
 
@@ -211,7 +211,7 @@ How it works
 
    .. grid-item-card:: Calibrate and decide
 
-      ``master_scale`` and ``assign_grades`` group the PDs into grades, ``central_tendency_shift`` brings them to a long-run average default rate, and the binomial and Jeffreys tests check the PD of each grade. ``workout_lgd`` and ``conversion_factor`` give the realized LGDs and CCFs of defaulted loans, ``variance_edges`` fits the bands of a driver to the LGDs, ``lgd_table`` summarizes them by group and ``fractional_regression`` models the LGDs. ``cutoff_table`` shows what each cut-off approves and, with the revenue and loss of each applicant, what it earns, ``confusion_table`` how many events it declines, and ``expected_loss_table`` adds up the expected loss of each grade. ``rule_candidates`` proposes policy rules, and ``rule_table`` and ``rule_set_table`` measure them next to the cut-off. ``capital_requirement`` turns the PDs into the IRB capital requirement, and ``most_prudent_pd`` bounds the PDs of grades with too few defaults.
+      ``master_scale`` and ``assign_grades`` group the PDs into grades, ``central_tendency_shift`` brings them to a long-run average default rate, and the binomial and Jeffreys tests check the PD of each grade. ``workout_lgd`` and ``conversion_factor`` give the realized LGDs and CCFs of defaulted loans, ``variance_edges`` fits the bands of a driver to the LGDs, ``lgd_table`` summarizes them by group and ``fractional_regression`` models the LGDs. ``cutoff_table`` shows what each cut-off approves and, with the revenue and loss of each applicant, what it earns, ``confusion_table`` how many events it declines, and ``expected_loss_table`` adds up the expected loss of each grade. ``rule_candidates`` proposes policy rules, ``apply_rules`` applies them to any sample, and ``rule_table`` and ``rule_set_table`` measure them next to the cut-off. ``capital_requirement`` turns the PDs into the IRB capital requirement, and ``most_prudent_pd`` bounds the PDs of grades with too few defaults.
 
    .. grid-item-card:: Deploy, monitor and validate
 
