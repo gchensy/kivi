@@ -371,9 +371,10 @@ def apply_rules(
         a table written by hand; other columns are ignored.
     special : mapping, optional
         Special codes, column name to codes, as in `rule_candidates`. A value
-        equal to a code of its column hits no rule. Codes of columns that no
-        rule uses are ignored, so the `special` passed to `rule_candidates`
-        can be passed unchanged for some of its candidates.
+        equal to a code of its column hits no rule. The codes of columns that
+        no rule uses are checked but have no effect, also when `frame` lacks
+        those columns, so the `special` passed to `rule_candidates` can be
+        passed unchanged for some of its candidates.
 
     Returns
     -------
@@ -391,8 +392,8 @@ def apply_rules(
         name, or a rule names a variable that is not exactly one column of
         `frame`, is not numeric or is boolean, has an operator other than
         ``">"`` and ``"<="`` or a threshold that is not a finite number. Also
-        if `special` is not a mapping, names a column that is not a column of
-        `frame` or has a code that is missing, boolean or not a number.
+        if `special` is not a mapping or has a code that is missing, boolean
+        or not a number.
 
     See Also
     --------
@@ -409,11 +410,17 @@ def apply_rules(
     of the candidates, from ``hits`` to ``lift``, given the same `special`
     and weights.
 
+    The values and the thresholds are compared as 64-bit floats, as in
+    `rule_candidates`, so integers beyond :math:`2^{53}` are compared after
+    rounding. The special codes are matched without rounding.
+
     Infinite values compare as numbers: ``inf`` is above every threshold
     and ``-inf`` at or below every threshold, unless they are special codes.
     `rule_candidates` rejects them in the columns that it searches, because
     a bin cannot hold them, but a threshold applies to them as to any large
-    value, such as a ratio whose denominator is 0.
+    value, such as a ratio whose denominator is 0. This differs from
+    `kivi.binning.cut`, which rejects infinite values that are not special
+    codes, because ``pandas.cut`` would put ``-inf`` in no interval.
 
     Rules on categories or on several variables are not threshold rules:
     write them as columns of booleans and join them to the result.
@@ -472,7 +479,7 @@ def apply_rules(
     if rules.index.has_duplicates:
         name = _validation.shown(rules.index[rules.index.duplicated()])
         raise ValueError(f"rules must have distinct rule names, got {name} twice")
-    codes = _rule_codes(frame, special)
+    codes = _rule_codes(special)
     prepared: dict[abc.Hashable, tuple[npt.NDArray[np.float64], npt.NDArray[np.bool_]]] = {}
     hits = []
     for name, variable, operator, threshold in zip(
@@ -485,7 +492,17 @@ def apply_rules(
                 f"{_validation.shown(variable)} for rule {rule}"
             )
         if not isinstance(frame.columns.get_loc(variable), int):
-            raise ValueError(f"frame has more than one column named {_validation.shown(variable)}")
+            levels = frame.columns.nlevels
+            if levels > 1 and not (isinstance(variable, tuple) and len(variable) == levels):
+                # A label of the outer levels names a group of columns, even a group of one.
+                raise ValueError(
+                    f"rules must name a column of frame by its labels on all {levels} levels as "
+                    f"variable, got {_validation.shown(variable)} for rule {rule}"
+                )
+            raise ValueError(
+                f"frame has more than one column named {_validation.shown(variable)}, the "
+                f"variable of rule {rule}"
+            )
         if not _validation.is_binned_dtype(frame[variable].dtype):
             raise ValueError(
                 f"rules must name a numeric column that is not boolean as variable, got "
@@ -795,16 +812,18 @@ def rule_set_table(
     # The position of the first rule that hits each row, or the number of rules if none does.
     first = np.where(hits.any(axis=1), hits.argmax(axis=1), count)
     total = _total(np.ones(len(hits), dtype=bool), mass)
+    # Column j holds the new hits of rule j, the last column the rows that no rule hits. Their
+    # weights are summed like those of rule_table, so the new hits of the first rule are its hits
+    # and those of the last rule its unique hits, to the last digit.
+    groups = None if mass is None else (first == np.arange(count + 1)[:, None]).T
 
     def by_rule(selected: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Return the new rows of each rule and the rows left after it, of the selected rows."""
-        if mass is None:
+        if groups is None:
             codes = first if selected is None else first[selected]
             sums: np.ndarray = np.bincount(codes, minlength=count + 1)
         else:
-            sums = np.bincount(
-                first, weights=mass if selected is None else selected * mass, minlength=count + 1
-            )
+            sums = _sums(groups if selected is None else groups & selected[:, None], mass)
         # The rows that no rule up to rule j hits: those first hit after it, or never.
         left = np.cumsum(sums[::-1])[::-1][1:]
         return sums[:count], left
@@ -866,7 +885,8 @@ def _inputs(
                 "the rule hits when its data are missing"
             )
         columns.append(_validation.as_flags(values, argument))
-    hits = np.column_stack(columns)
+    # In Fortran order, so that the column of each rule is contiguous for the sums.
+    hits = np.stack(columns).T
     outcomes = None
     if target is not None:
         length = len(_validation.as_series(target, "target"))
@@ -886,7 +906,7 @@ def _inputs(
 
 
 def _rule_codes(
-    frame: pd.DataFrame, special: abc.Mapping[str, npt.ArrayLike] | None
+    special: abc.Mapping[str, npt.ArrayLike] | None,
 ) -> dict[abc.Hashable, tuple[float, ...]]:
     """Return the checked special codes of ``apply_rules``, column name to codes."""
     if special is None:
@@ -895,10 +915,10 @@ def _rule_codes(
         raise ValueError(
             f"special must be a mapping from column names to codes, got {type(special).__name__}"
         )
+    # The keys that no rule uses are ignored, also when frame lacks them, but their codes are
+    # checked all the same.
     codes: dict[abc.Hashable, tuple[float, ...]] = {}
     for name, value in special.items():
-        if name not in frame.columns:
-            raise ValueError(f"special must name columns of frame, got {_validation.shown(name)}")
         codes[name] = _validation.checked_codes(
             value, f"special codes of column {_validation.shown(name)}"
         )
@@ -938,7 +958,10 @@ def _sums(selected: np.ndarray, mass: np.ndarray | None) -> np.ndarray:
     """
     if mass is None:
         return selected.sum(axis=0, dtype=np.int64)
-    return np.array([_total(column, mass) for column in selected.T], dtype=np.float64)
+    # Contiguous columns make the masks faster to apply; the sums are the same. The callers pass
+    # matrices in Fortran order already, so this copies nothing.
+    columns = np.asfortranarray(selected).T
+    return np.array([_total(column, mass) for column in columns], dtype=np.float64)
 
 
 def _total(selected: np.ndarray, mass: np.ndarray | None) -> float:

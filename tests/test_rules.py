@@ -1,4 +1,5 @@
 import itertools
+import re
 
 import numpy as np
 import pandas as pd
@@ -229,8 +230,9 @@ def test_rule_table_fractional_weights_match_brute_force():
             "unique_event": weights[hit & alone & event].sum(),
         }
         expected["lift"] = expected["event_rate"] / (weights[event].sum() / weights[known].sum())
+        # Exactly: each count sums the weights of its rows, in row order, as NumPy sums them.
         for column, value in expected.items():
-            assert table.loc[name, column] == pytest.approx(value, rel=1e-12, abs=0)
+            assert table.loc[name, column] == value, column
 
 
 def test_rule_table_weighted_sums_of_a_rule_do_not_depend_on_the_other_rules():
@@ -331,6 +333,9 @@ def test_rule_set_table_matches_a_replay_rule_by_rule(seed, weighted):
     table = rule_set_table(rules, target, weights=weights)
     expected = replay(rules, target, weights)
     pd.testing.assert_frame_equal(table, expected, check_dtype=False, rtol=1e-12, atol=0)
+    # The new hits of each rule sum the weights of the same rows, so they agree exactly.
+    new = ["new_hits", "new_event"]
+    pd.testing.assert_frame_equal(table[new], expected[new], check_dtype=False, check_exact=True)
     without_target = rule_set_table(rules, weights=weights)
     pd.testing.assert_frame_equal(
         without_target, replay(rules, None, weights), check_dtype=False, rtol=1e-12, atol=0
@@ -358,10 +363,25 @@ def test_rule_set_table_first_row_is_the_first_rule_on_its_own():
     rules, target, weights = random_rules()
     table = rule_set_table(rules, target, weights=weights)
     single = rule_table(rules, target, weights=weights).iloc[0]
-    assert table["new_hits"].iloc[0] == pytest.approx(single["hits"], rel=1e-12, abs=0)
-    assert table["new_event"].iloc[0] == pytest.approx(single["event"], rel=1e-12, abs=0)
+    assert table["new_hits"].iloc[0] == single["hits"]
+    assert table["new_event"].iloc[0] == single["event"]
+    # The cumulative columns are sums of the rows left, so they agree only up to rounding.
     assert table["approval_rate"].iloc[0] == pytest.approx(1 - single["hit_rate"], rel=1e-12)
     assert table["rejected_event_share"].iloc[0] == pytest.approx(single["recall"], rel=1e-12)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_rule_set_table_new_hits_match_rule_table_exactly_with_fractional_weights(seed):
+    # Most seeds gave sums that differed in the last digit when the waterfall summed in row order.
+    rules, target, weights = random_rules(seed, n=3000, rates=(0.15, 0.1, 0.2))
+    table = rule_set_table(rules, target, weights=weights)
+    single = rule_table(rules, target, weights=weights)
+    # The first rule's new hits are its hits.
+    assert table["new_hits"].iloc[0] == single["hits"].iloc[0]
+    assert table["new_event"].iloc[0] == single["event"].iloc[0]
+    # The last rule's new hits are those that no other rule hits.
+    assert table["new_hits"].iloc[-1] == single["unique_hits"].iloc[-1]
+    assert table["new_event"].iloc[-1] == single["unique_event"].iloc[-1]
 
 
 def test_rule_set_table_rows_match_cutoff_table_of_the_rules_so_far():
@@ -620,7 +640,7 @@ def test_rule_candidates_match_rule_table(method, weighted):
             weights=weights if weighted else None,
         ).iloc[0]
         for column in ["hits", "hit_rate", "known", "event", "event_rate", "lift"]:
-            assert row[column] == pytest.approx(expected[column], rel=1e-12)
+            assert row[column] == expected[column], column
         assert name == f"{row['variable']} {row['operator']} {row['threshold']!r}"
     assert table["lift"].is_monotonic_decreasing
 
@@ -754,8 +774,8 @@ def test_rule_candidates_match_rule_table_on_nullable_columns():
         if row["variable"] == "debt":
             rule = rule & ~values.isin([-1])
         expected = rule_table(pd.DataFrame({"r": rule.fillna(False).astype(bool)}), target).iloc[0]
-        assert row["hits"] == expected["hits"] and row["lift"] == pytest.approx(expected["lift"])
-        assert row["event"] / row["known"] == pytest.approx(row["event_rate"])
+        assert row["hits"] == expected["hits"] and row["lift"] == expected["lift"]
+        assert row["event"] / row["known"] == row["event_rate"]
 
 
 def test_rule_candidates_find_rare_tails():
@@ -854,6 +874,29 @@ def test_apply_rules_reproduce_the_counts_of_the_candidates(method, weighted, in
     rules = apply_rules(frame, candidates, special=special)
     table = rule_table(rules, target, weights=weights)
     pd.testing.assert_frame_equal(table[COUNT_COLUMNS], candidates[COUNT_COLUMNS], check_exact=True)
+
+
+@pytest.mark.parametrize("method", ["tree", "ks"])
+@pytest.mark.parametrize("weighted", [None, "fractional"])
+def test_apply_rules_leave_out_codes_on_the_side_that_a_rule_hits(method, weighted):
+    # Low values of cover are risky, so its rules are "<=", and its code -1 lies on their side.
+    frame, target = candidate_data()
+    frame["cover"] = 1 - frame["debt"]
+    frame.loc[frame.index[:20], "cover"] = -1.0
+    weights = weights_of(weighted, frame.index)
+    special = {"debt": [-1], "cover": [-1]}
+    candidates = rule_candidates(
+        frame, target, method=method, special=special, weights=weights, min_hit_rate=0, min_lift=0
+    )
+    lower = candidates.index[(candidates["variable"] == "cover") & (candidates["operator"] == "<=")]
+    assert len(lower)
+    rules = apply_rules(frame, candidates, special=special)
+    table = rule_table(rules, target, weights=weights)
+    pd.testing.assert_frame_equal(table[COUNT_COLUMNS], candidates[COUNT_COLUMNS], check_exact=True)
+    coded = frame.index[:20]
+    assert not rules.loc[coded, lower].to_numpy().any()
+    # Without the code, every "<=" rule of cover would hit the coded rows.
+    assert apply_rules(frame, candidates).loc[coded, lower].to_numpy().all()
 
 
 def test_apply_rules_reproduce_the_counts_on_nullable_columns():
@@ -958,6 +1001,10 @@ def test_apply_rules_ignore_other_columns_and_unused_codes():
     expected = apply_rules(frame, bare)
     pd.testing.assert_frame_equal(apply_rules(frame, ages, special={"debt": [-1]}), expected)
     pd.testing.assert_frame_equal(apply_rules(frame, bare, special={"region": [1]}), expected)
+    # Nor do the codes of columns that the sample lacks, such as a sample of the rule variables.
+    pd.testing.assert_frame_equal(
+        apply_rules(frame[["age"]], ages, special={"debt": [-1], "nope": [0]}), expected
+    )
 
 
 def test_apply_rules_compare_infinite_values_as_numbers():
@@ -985,6 +1032,8 @@ def test_apply_rules_match_codes_like_rule_candidates():
         True,
     ]
     assert apply_rules(frame, rules, special={"x": [5.0]})["r"].tolist() == [True, True, False]
+    # The comparisons are made with floats, so 2**53 + 1 rounds to 2**53 and is not above it.
+    assert apply_rules(frame, rule_frame("x", threshold=big))["r"].tolist() == [False] * 3
 
 
 def test_apply_rules_do_not_change_their_inputs():
@@ -1085,12 +1134,12 @@ def test_apply_rules_reject_invalid_rules(rules, message):
     ("special", "message"),
     [
         ([-1], "special must be a mapping from column names to codes, got list"),
-        ({"nope": [-1]}, "special must name columns of frame, got 'nope'"),
         ({"debt": [True]}, "special codes of column 'debt' must be non-missing numbers, got True"),
         ({"debt": [np.nan]}, "special codes of column 'debt' must be non-missing numbers, got nan"),
         ({"debt": "-1"}, "special codes of column 'debt' must be a list of codes, got '-1'"),
-        # The codes of every column are checked, also those that no rule uses.
+        # The codes of every column are checked, also those that no rule uses or frame lacks.
         ({"region": ["a"]}, "special codes of column 'region' must be non-missing numbers"),
+        ({"nope": [True]}, "special codes of column 'nope' must be non-missing numbers, got True"),
     ],
 )
 def test_apply_rules_reject_invalid_special(special, message):
@@ -1104,10 +1153,33 @@ def test_apply_rules_reject_invalid_frames():
     with pytest.raises(ValueError, match="frame must be a DataFrame with one column per variable"):
         apply_rules(frame["age"], rule_frame())
     repeated = pd.concat([frame, frame[["age"]]], axis=1)
-    with pytest.raises(ValueError, match="frame has more than one column named 'age'"):
+    with pytest.raises(
+        ValueError, match="frame has more than one column named 'age', the variable of rule 'r'"
+    ):
         apply_rules(repeated, rule_frame())
     # A repeated column that no rule names does not matter.
     pd.testing.assert_frame_equal(
         apply_rules(repeated, rule_frame("debt", threshold=0.5)),
         apply_rules(frame, rule_frame("debt", threshold=0.5)),
     )
+
+
+def test_apply_rules_name_columns_of_several_levels_by_all_their_labels():
+    frame = pd.DataFrame({("age", "years"): [19.0, 45.0], ("debt", "ratio"): [0.2, 0.9]})
+    rules = rule_frame(("age", "years"), threshold=30.0)
+    assert apply_rules(frame, rules)["r"].tolist() == [False, True]
+    # An outer label names a group of columns, even a group of one.
+    for variable in ["age", ("age",)]:
+        with pytest.raises(
+            ValueError,
+            match=r"rules must name a column of frame by its labels on all 2 levels as variable, "
+            rf"got {re.escape(repr(variable))} for rule 'r'",
+        ):
+            apply_rules(frame, rule_frame(variable))
+    # Sorted, because pandas 2.0 warns when it looks up a repeated key of unsorted levels.
+    repeated = pd.concat([frame[[("age", "years")]], frame], axis=1)
+    with pytest.raises(
+        ValueError,
+        match=r"frame has more than one column named \('age', 'years'\), the variable of rule 'r'",
+    ):
+        apply_rules(repeated, rules)

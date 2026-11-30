@@ -436,7 +436,7 @@ None of the thresholds hits the 300 coded applicants, who default at 13.3%, less
 >>> measured[counts].equals(found[counts])
 True
 
-Without ``special``, ``income <= 1640`` would also hit the coded applicants, because ``-1`` is below the threshold. The ``special`` of ``rule_candidates`` can be passed to ``apply_rules`` unchanged: the codes of a column that no chosen rule uses are ignored.
+Without ``special``, ``income <= 1640`` would also hit the coded applicants, because ``-1`` is below the threshold. The ``special`` of ``rule_candidates`` can be passed to ``apply_rules`` unchanged: the codes of a column that no chosen rule uses are ignored, also when the sample lacks that column.
 
 The cut points are fit with a smallest bin of ``min_hit_rate`` of the applicants, so the search can find a small risky tail, such as the 136 applicants (2.3%) with more than three inquiries in the table above, as well as a broad one.
 
