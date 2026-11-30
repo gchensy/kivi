@@ -651,7 +651,7 @@ With so many loans, the binomial noise of a year's rate is small, and the variat
 Dependence between years
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-The default rates of different years are not independent when their windows overlap or when the economy moves slowly, and the ECB asks for that dependence to be dealt with (paragraph 327(a)). A one-year window that starts every quarter shares nine months with the next window, so neighbouring rates move together, and their mean varies more than :math:`s / \sqrt{T}` suggests. ``lags`` gives the Newey-West standard error, which adds the covariances of rates up to that many periods apart with weights that fall linearly; quarterly starts of one-year windows overlap with the next three, so pass ``lags=3``:
+The default rates of different years are not independent when their windows overlap or when the economy moves slowly, and the ECB asks for that dependence to be dealt with (paragraph 327(a)). A one-year window that starts every quarter shares nine months with the next window, so neighbouring rates move together, and their mean varies more than :math:`s / \sqrt{T}` suggests. ``lags`` gives the Newey-West standard error, which adds the covariances of rates up to that many periods apart with weights that fall linearly. Quarterly starts of one-year windows overlap with the next three; compare three lags with none and with the yearly windows:
 
 >>> quarterly = default_rate_table(*loans, starts=pd.period_range("2025-12", "2029-12", freq="Q"))
 >>> pd.DataFrame({
@@ -666,7 +666,7 @@ current  0.0032     0.0012            0.0013
 30-59    0.0646     0.0374            0.0273
 60-89    0.0374     0.0246            0.0158
 
-The 17 quarterly windows cover the same five years as the yearly ones and hold little more information, yet without lags their standard errors are between 38% and 66% of the yearly ones. Three lags do not close the gap. On a few years the estimated covariances are noisy and biased downwards, because the deviations from the mean add up to 0, and the falling weights shrink them further; in the two smallest pools, whose rates swing with the binomial noise of a few dozen loans, they are even negative and lower the standard error. Compute the margin from non-overlapping windows, one start a year, also where the long-run average itself is taken over quarterly windows, and treat ``lags`` as a check that needs a long series.
+The 17 quarterly windows cover the same five years as the yearly ones and hold little more information, yet without lags their standard errors are between 38% and 66% of the yearly ones. Three lags do not close the gap, and would not on any length of series: the falling weights discount the overlap. If every quarter contributes alike, rates one, two and three quarters apart are correlated by 3/4, 1/2 and 1/4, which makes the variance of their mean four times that of independent rates, while weights of 3/4, 1/2 and 1/4 recover 2.75 of the four, a standard error of about 0.83 of the true one. On a few years, the estimated covariances are also noisy and biased downwards, because the deviations from the mean add up to 0; in the three delinquent pools, whose rates swing with the binomial noise of a few dozen loans, they are even negative and lower the standard error. Compute the margin from non-overlapping windows, one start a year, also where the long-run average itself is taken over quarterly windows. On a long series of overlapping windows, pass ``lags`` well above the overlap.
 
 Rates that move together because the economy does are harder to see in five points. A sensitivity check simulates the mean of five years under the one-factor model of :doc:`capital`, with a factor of the economy that follows an AR(1) process from year to year. :func:`~kivi.capital.vasicek_fit` estimates the long-run PD and the asset correlation of the ``current`` pool, :func:`~kivi.capital.conditional_pd` gives the PD of each simulated year, and the 95% quantile of the simulated means, less the long-run PD, is the margin:
 
@@ -690,7 +690,7 @@ With independent years, the simulated margin of 0.0058 is close to the 0.0068 of
 Reviewing the margin
 ^^^^^^^^^^^^^^^^^^^^
 
-PD estimates are reviewed at least once a year (ECB guide, paragraph 328). The calibration tests compare the PDs before the MoC with the default rates (paragraph 246), so test the best estimates, not the final PDs, against the default rates of the new year, here the year from December 2030, with :func:`~kivi.calibration.jeffreys_test` of the section on testing each grade:
+PD estimates are reviewed at least once a year (ECB guide, paragraph 328). Back-test the best estimates, not the final PDs, against the default rates of the new year, as the ECB compares the average PD before the MoC with the default rates at the level of the calibration segment when it tests the calibration (paragraph 246). Here the new year starts in December 2030, and :func:`~kivi.calibration.jeffreys_test` of the section on testing each grade tests each pool:
 
 >>> latest = default_rate_table(*loans, starts=["2030-12"])
 >>> new_year = latest.droplevel("start")
@@ -702,7 +702,7 @@ current    1.000
 60-89      0.326
 dtype: float64
 
-No pool defaults more often than its best estimate predicts. The margin of category C must also remain appropriate after the most recent data are included (paragraph 51(c)), so compute the interval again with the new year:
+No pool defaults significantly more often than its best estimate predicts. The margin of category C must also remain appropriate after the most recent data are included (paragraph 51(c)), so compute the interval again with the new year:
 
 >>> updated = long_run_interval(pd.concat([yearly, latest]))
 >>> pd.DataFrame({"moc": moc, "updated_moc": updated["upper"] - updated["estimate"]}).round(4)

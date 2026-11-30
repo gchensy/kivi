@@ -540,17 +540,20 @@ def long_run_interval(table: pd.DataFrame, *, level: float = 0.9, lags: int = 0)
         bound and ``level=0.8`` a one-sided 90% bound.
     lags : int, default 0
         Number of lags of the Newey-West standard error, a non-negative
-        integer: 0 for non-overlapping periods, such as one start a year,
-        and one less than the number of periods that a window spans for
-        overlapping ones, such as 3 for quarterly starts of one-year
-        windows.
+        integer: 0 for non-overlapping periods, such as one start a year.
+        Overlapping periods, such as quarterly starts of one-year windows,
+        which overlap with the next three, need lags well above the
+        overlap on a long series, because the Bartlett weights discount the
+        covariances; lags equal to the overlap understate the standard
+        error on a series of any length (see Notes).
 
     Returns
     -------
     pandas.DataFrame
         One row per grade, in an index named ``grade`` that keeps the order
         and the dtype of the grade level of `table`, with a missing grade
-        last, and the columns:
+        last; a missing grade turns integer labels into floats. The columns
+        are:
 
         - ``periods``: the number of default rates of the grade;
         - ``estimate``: their mean, the long-run average default rate;
@@ -616,20 +619,27 @@ def long_run_interval(table: pd.DataFrame, *, level: float = 0.9, lags: int = 0)
     mean of the one-year default rates, whose uncertainty grows as the
     grades hold fewer obligors and the series gets shorter, and asks that
     the dependence between the default rates of different periods be dealt
-    with, as for overlapping windows. A window of one year that starts
-    every quarter shares three quarters with the next, so its rates are
-    correlated up to three periods apart, which ``lags=3`` covers. Periods
-    that a grade misses, as when `kivi.vintage.default_rate_table` finds no
-    obligor of the grade at a start, are skipped, so the periods on either
-    side count as adjacent.
+    with, as for overlapping windows. Periods that a grade misses, as when
+    `kivi.vintage.default_rate_table` finds no obligor of the grade at a
+    start, are skipped, so the periods on either side count as adjacent.
 
-    The Newey-West standard error is consistent as the series grows, but on
-    a few years of overlapping windows it stays too small: the estimated
-    covariances are biased downwards, because the deviations add up to 0,
-    and the weights shrink them further, while the degrees of freedom stay
-    :math:`T - 1` although overlapping periods carry less information. Many
-    lags relative to :math:`T` shrink it towards 0 for the same reason. On
-    a short history, compute the interval from non-overlapping periods.
+    The Bartlett weights discount the covariances that they add, so lags
+    equal to the overlap of the windows understate the standard error
+    however long the series. A window of one year that starts every
+    quarter shares three quarters with the next; if every quarter
+    contributes alike, rates one, two and three periods apart are
+    correlated by 3/4, 1/2 and 1/4, which makes the variance of their mean
+    :math:`1 + 2 (3/4 + 1/2 + 1/4) = 4` times that of independent rates.
+    Three lags, with the weights 3/4, 1/2 and 1/4, recover
+    :math:`1 + 2 (3/4 \cdot 3/4 + 1/2 \cdot 1/2 + 1/4 \cdot 1/4) = 2.75`
+    of it, a standard error of about 0.83 of the true one. The Newey-West
+    standard error is consistent only when `lags` grows with the series.
+    On a short series it is smaller still: the estimated covariances are
+    biased downwards, because the deviations add up to 0, and the degrees
+    of freedom stay :math:`T - 1` although overlapping periods carry less
+    information. Many lags relative to :math:`T` shrink it towards 0 for
+    the same reason. Compute the interval from non-overlapping periods, and
+    on a long series of overlapping ones pass lags well above the overlap.
 
     A grade without defaults has default rates of 0, a standard error of 0
     and an interval of a single point, and so does any grade whose rate is
@@ -717,12 +727,12 @@ def long_run_interval(table: pd.DataFrame, *, level: float = 0.9, lags: int = 0)
     half[enough] = _t_quantile(confidence, periods[enough] - 1) * se[enough]
     lower = np.clip(estimate - half, 0.0, 1.0)
     upper = np.clip(estimate + half, 0.0, 1.0)
-    # Labels by position, not by value: hashing interval grades warns on NumPy < 2.2.
-    missing = used == len(grade_labels)
-    if missing.any():
-        index = grade_labels.take(np.where(missing, -1, used), allow_fill=True, fill_value=np.nan)
-    else:
-        index = grade_labels.take(used)
+    # Labels by position, not by value: hashing interval grades warns on NumPy < 2.2. The missing
+    # grade, at position len(grade_labels), is appended only where it occurs, because appending it
+    # turns integer labels into floats.
+    if used[-1] == len(grade_labels):
+        grade_labels = grade_labels.insert(len(grade_labels), np.nan)
+    index = grade_labels.take(used)
     return pd.DataFrame(
         {"periods": periods, "estimate": estimate, "se": se, "lower": lower, "upper": upper},
         index=index.rename("grade"),
@@ -2830,8 +2840,10 @@ def _t_quantile(level: float, dof: npt.NDArray[np.intp]) -> npt.NDArray[np.float
     """Return the quantile of Student's t distribution at (1 + level) / 2 for each dof.
 
     P(|T| > t) = I_x(dof / 2, 1 / 2) with x = dof / (dof + t**2), and P(|T| < t) = I_y(1 / 2,
-    dof / 2) with y = 1 - x. The beta quantile is taken of the tail that is at most 1/2, so that
-    the one of x and y that is used keeps its digits.
+    dof / 2) with y = 1 - x. The beta quantile is taken of the tail that is at most 1/2. For a
+    level of at least 1/2 and many degrees of freedom, x is close to 1 and 1 - x cancels: the
+    quantile is within about 3e-14 relative of the exact one up to 1e3 degrees of freedom, 3e-13
+    at 1e4, 2e-12 at 1e5, 1e-10 at 1e6 and 2e-8 at 1e9.
     """
     half = np.asarray(dof, dtype=float) / 2
     if level >= 0.5:

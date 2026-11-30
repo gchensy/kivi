@@ -2268,6 +2268,16 @@ def test_long_run_interval_lags_beyond_the_series_use_every_pair():
     assert long_run_interval(table, lags=10**9).loc["A", "se"] < 1e-6
 
 
+@pytest.mark.parametrize("seed", range(8))
+def test_long_run_interval_lags_far_beyond_the_series_give_a_standard_error_near_zero(seed):
+    # The sum of the weighted products can round to just below 0; the standard error is then 0,
+    # not NaN with a warning (which pytest turns into an error).
+    rates = np.random.default_rng(seed).random(12).tolist()
+    result = long_run_interval(rate_table({"A": rates}), lags=10**18).loc["A"]
+    assert 0 <= result["se"] < 1e-6
+    assert result["lower"] <= result["estimate"] <= result["upper"]
+
+
 def test_long_run_interval_matches_statsmodels_hac_and_scipy():
     sm = pytest.importorskip("statsmodels.api")
     stats = pytest.importorskip("scipy.stats")
@@ -2402,9 +2412,21 @@ def test_long_run_interval_skips_missing_periods_and_gives_nan_for_one():
 
 
 def test_long_run_interval_without_defaults_collapses_to_a_point():
-    table = rate_table({"none": [0.0] * 8, "flat": [0.1] * 5, "some": [0.0, 0.0, 0.01]})
+    # Six rates of 0.1 and three of 0.7 average to 1e-17 and 1e-16 off the rate when summed as
+    # they are, which the shift by the first rate of each grade avoids.
+    assert sum([0.1] * 6) / 6 != 0.1
+    assert sum([0.7] * 3) / 3 != 0.7
+    table = rate_table(
+        {
+            "none": [0.0] * 8,
+            "flat": [0.1] * 5,
+            "six": [0.1] * 6,
+            "three": [0.7] * 3,
+            "some": [0.0, 0.0, 0.01],
+        }
+    )
     result = long_run_interval(table, lags=2)
-    for grade, rate in (("none", 0.0), ("flat", 0.1)):
+    for grade, rate in (("none", 0.0), ("flat", 0.1), ("six", 0.1), ("three", 0.7)):
         assert result.loc[grade, "se"] == 0
         assert result.loc[grade, "estimate"] == rate
         assert result.loc[grade, "lower"] == rate
@@ -2444,6 +2466,21 @@ def test_long_run_interval_keeps_missing_and_interval_grades_and_the_input():
     assert pd.isna(result.index[2])
     assert result["periods"].tolist() == [3, 2, 2]
     assert result["estimate"].tolist() == pytest.approx([0.02, 0.3, 0.6], rel=1e-15, abs=0)
+
+
+def test_long_run_interval_with_integer_grades_and_a_missing_one():
+    index = pd.MultiIndex.from_product([[2020, 2021], [1, 2, np.nan]], names=["start", "grade"])
+    table = pd.DataFrame({"event_rate": [0.1, 0.2, 0.3, 0.15, 0.25, 0.35]}, index=index)
+    result = long_run_interval(table)
+    # A missing grade turns the integer labels into floats.
+    assert result.index.dtype == np.float64
+    assert result.index[:2].tolist() == [1.0, 2.0]
+    assert np.isnan(result.index[2])
+    assert result["estimate"].tolist() == pytest.approx([0.125, 0.225, 0.325], rel=1e-15, abs=0)
+    # Without a missing grade they stay integers.
+    whole = long_run_interval(table.loc[table.index.get_level_values("grade").notna()])
+    assert whole.index.dtype == np.int64
+    assert whole.index.tolist() == [1, 2]
 
 
 @pytest.mark.parametrize(
