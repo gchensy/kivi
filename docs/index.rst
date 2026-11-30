@@ -92,7 +92,7 @@ Built for risk teams
       :link: user_guide/selection
       :link-type: doc
 
-      Rank candidates by IV, drop variables with a high Pearson or Spearman correlation or VIF, select a logistic model whose coefficients all point the right way, with variables that every model keeps and a cap on their number, and follow the AUC of nested models on a validation sample.
+      Rank candidates by IV, drop variables with a high Pearson or Spearman correlation or VIF, select a logistic model whose coefficients all point the right way, with variables forced into every model and a cap on their number, and follow the AUC of nested models on a validation sample.
 
    .. grid-item-card:: Reject inference
       :link: user_guide/reject_inference
@@ -140,7 +140,7 @@ Built for risk teams
       :link: user_guide/rules
       :link-type: doc
 
-      Hits, event rates and unique hits of each policy rule, the decision waterfall of a rule set, measured also where only the approved applicants have outcomes, and a search for new single-threshold rules, which apply to any sample.
+      Hits, event rates and unique hits of each policy rule, the decision waterfall of a rule set, measured also where only the approved applicants have outcomes, and a search for new single-threshold rules, which can be applied to any sample.
 
    .. grid-item-card:: Binning specifications
       :link: user_guide/spec

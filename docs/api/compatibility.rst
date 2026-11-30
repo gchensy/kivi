@@ -156,7 +156,7 @@ The index name, the column names and the order of the columns of every table are
      - ``variable``, ``operator``, ``threshold``, ``hits``, ``hit_rate``, ``known``, ``event``, ``event_rate``, ``lift``
    * - :func:`~kivi.rules.apply_rules`
      - The index of ``frame``
-     - One boolean column per row of ``rules``, named by its index, in its order
+     - One boolean column per row of ``rules``, named by its index, in its order; the columns take the name of the index of ``rules``
    * - :func:`~kivi.rules.rule_table`
      - ``rule``: the columns of ``rules``, in their order
      - ``hits``, ``hit_rate``, ``unique_hits``, and with a target ``known``, ``event``, ``event_rate``, ``lift``, ``recall``, ``unique_event``

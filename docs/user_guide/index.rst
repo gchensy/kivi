@@ -44,7 +44,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: selection
       :link-type: doc
 
-      Correlation filtering by Pearson or Spearman correlation, variance inflation factors and their elimination, logistic regression, stepwise selection with positive coefficients, variables that every model keeps and a cap on their number, and the selection path of nested models on a validation sample.
+      Correlation filtering by Pearson or Spearman correlation, variance inflation factors and their elimination, logistic regression, stepwise selection with positive coefficients, forced variables and a cap on their number, and the selection path of nested models on a validation sample.
 
    .. grid-item-card:: Reject inference
       :link: reject_inference
@@ -92,7 +92,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: rules
       :link-type: doc
 
-      Hits, event rates, lift and unique hits of each policy rule, the overlap of two rules, the decision waterfall of a rule set with the book it leaves approved, and a search of the numeric variables for single-threshold rules, which apply to any sample.
+      Hits, event rates, lift and unique hits of each policy rule, the overlap of two rules, the decision waterfall of a rule set with the book it leaves approved, and a search of the numeric variables for single-threshold rules, which can be applied to any sample.
 
    .. grid-item-card:: Binning specifications
       :link: spec
