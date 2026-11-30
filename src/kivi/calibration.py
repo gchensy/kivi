@@ -26,6 +26,7 @@ __all__ = [
     "isotonic_fit",
     "isotonic_predict",
     "jeffreys_test",
+    "long_run_interval",
     "master_scale",
     "platt_fit",
     "platt_predict",
@@ -510,6 +511,222 @@ def quasi_moment_fit(
         gap, (lower, lower_gap, lower_intercept), (upper, upper_gap, upper_intercept)
     )
     return float(math.ldexp(slope / spread, -exponent)), float(intercept - slope * center / spread)
+
+
+def long_run_interval(table: pd.DataFrame, *, level: float = 0.9, lags: int = 0) -> pd.DataFrame:
+    r"""Estimate the long-run average default rate of each grade with a confidence interval.
+
+    The long-run average default rate of a grade is the mean of its one-year
+    default rates. Its standard error and interval measure the general
+    estimation error, the category C margin of conservatism of IRB PD
+    estimates: the sampling error of each year's default rate and the
+    shortness of the series both widen the interval.
+
+    Parameters
+    ----------
+    table : pandas.DataFrame
+        One-year default rates, such as the result of
+        `kivi.vintage.default_rate_table`: a two-level index of ``start``,
+        the start of each period, and ``grade``, with at most one row per
+        start and grade, and an ``event_rate`` column of default rates from
+        0 to 1. The periods of each grade are taken in the order of
+        ``start``, so its values must sort in time order, as periods,
+        dates and numbers do; the rows may come in any order. A missing
+        grade forms a row of its own. Other columns are ignored.
+    level : float, default 0.9
+        Confidence level of the two-sided interval, strictly between 0 and
+        1. The upper bound at ``level`` is the one-sided bound at
+        ``(1 + level) / 2``, so the default ``0.9`` gives a one-sided 95%
+        bound and ``level=0.8`` a one-sided 90% bound.
+    lags : int, default 0
+        Number of lags of the Newey-West standard error, a non-negative
+        integer: 0 for non-overlapping periods, such as one start a year,
+        and one less than the number of periods that a window spans for
+        overlapping ones, such as 3 for quarterly starts of one-year
+        windows.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per grade, in an index named ``grade`` that keeps the order
+        and the dtype of the grade level of `table`, with a missing grade
+        last, and the columns:
+
+        - ``periods``: the number of default rates of the grade;
+        - ``estimate``: their mean, the long-run average default rate;
+        - ``se``: its standard error;
+        - ``lower`` and ``upper``: the bounds of the interval, cut off at 0
+          and 1.
+
+        A grade with a single period has NaN in the last three columns.
+
+    Raises
+    ------
+    ValueError
+        If `table` is not a DataFrame with a row, an index of the two levels
+        ``start`` and ``grade`` and an ``event_rate`` column; if ``start``
+        has a missing value or a start and grade appear in two rows; if
+        ``event_rate`` is not real and numeric, or has a missing value or a
+        value outside [0, 1]; if `level` is not a number strictly between 0
+        and 1; or if `lags` is not a non-negative integer.
+
+    See Also
+    --------
+    kivi.vintage.default_rate_table : The one-year default rates of the grades.
+    kivi.capital.most_prudent_pd : Upper bounds of the PDs of grades with few or no defaults.
+    central_tendency_shift : Calibrate PDs to a long-run average default rate.
+    kivi.metrics.roc_auc_interval : The interval of the AUC, with the same columns.
+
+    Notes
+    -----
+    Let :math:`x_1, \dots, x_T` be the default rates of a grade in the order
+    of ``start``, :math:`\bar x` their mean and :math:`e_t = x_t - \bar x`.
+    With :math:`L` lags, the standard error is that of Newey and West [1]_
+    with Bartlett weights,
+
+    .. math::
+
+       \mathrm{SE}^2 = \frac{1}{T (T - 1)} \left( \sum_{t=1}^{T} e_t^2
+           + 2 \sum_{j=1}^{L} \left(1 - \frac{j}{L + 1}\right)
+           \sum_{t=j+1}^{T} e_t e_{t-j} \right),
+
+    which is never negative. Without lags it is :math:`s / \sqrt{T}`, with
+    the sample standard deviation :math:`s` of denominator :math:`T - 1`.
+    It equals the heteroskedasticity and autocorrelation consistent
+    standard error of an ordinary least squares regression of the default
+    rates on a constant with the small-sample factor :math:`T / (T - 1)`,
+    as statsmodels computes it with ``cov_type="HAC"``,
+    ``maxlags=lags`` and ``use_correction=True``. The interval is
+
+    .. math::
+
+       \bar x \pm t_{T-1}\!\left(\tfrac{1 + \mathrm{level}}{2}\right) \mathrm{SE},
+
+    with the quantile of Student's t distribution with :math:`T - 1`
+    degrees of freedom, cut off at 0 and 1. The margin of conservatism of
+    category C is then ``upper - estimate``.
+
+    The EBA guidelines on PD estimation [2]_ compute the long-run average
+    as the arithmetic mean of the one-year default rates (paragraph 81) and
+    ask that the margin of conservatism of the general estimation error
+    reflect the dispersion of the distribution of the estimator (paragraph
+    43(b)). Every period counts once; the weighted average that paragraph
+    81 allows for retail exposures is not covered. The ECB guide to
+    internal models [3]_ (paragraph 327(a)) takes that estimator to be the
+    mean of the one-year default rates, whose uncertainty grows as the
+    grades hold fewer obligors and the series gets shorter, and asks that
+    the dependence between the default rates of different periods be dealt
+    with, as for overlapping windows. A window of one year that starts
+    every quarter shares three quarters with the next, so its rates are
+    correlated up to three periods apart, which ``lags=3`` covers. Periods
+    that a grade misses, as when `kivi.vintage.default_rate_table` finds no
+    obligor of the grade at a start, are skipped, so the periods on either
+    side count as adjacent.
+
+    The Newey-West standard error is consistent as the series grows, but on
+    a few years of overlapping windows it stays too small: the estimated
+    covariances are biased downwards, because the deviations add up to 0,
+    and the weights shrink them further, while the degrees of freedom stay
+    :math:`T - 1` although overlapping periods carry less information. Many
+    lags relative to :math:`T` shrink it towards 0 for the same reason. On
+    a short history, compute the interval from non-overlapping periods.
+
+    A grade without defaults has default rates of 0, a standard error of 0
+    and an interval of a single point, and so does any grade whose rate is
+    the same in every period. The guidelines require a positive margin for
+    the general estimation error (paragraph 47(a)); bound the PD of such a
+    grade with `kivi.capital.most_prudent_pd` instead. The interval treats
+    the default rates as draws around a fixed mean, so it does not replace
+    the adjustment of a historical period without enough bad years
+    (paragraph 85).
+
+    References
+    ----------
+    .. [1] W. K. Newey and K. D. West, "A simple, positive semi-definite,
+       heteroskedasticity and autocorrelation consistent covariance
+       matrix", Econometrica, vol. 55, no. 3, pp. 703-708, 1987.
+    .. [2] European Banking Authority, "Guidelines on PD estimation, LGD
+       estimation and the treatment of defaulted exposures",
+       EBA/GL/2017/16, sections 4.4.3 and 5.3, 2017.
+    .. [3] European Central Bank, "ECB guide to internal models", version
+       4.1, credit risk, section 19, June 2026.
+
+    Examples
+    --------
+    Six years of two grades, the first without defaults:
+
+    >>> import pandas as pd
+    >>> from kivi.calibration import long_run_interval
+    >>> index = pd.MultiIndex.from_product(
+    ...     [pd.period_range("2019", periods=6, freq="Y"), ["A", "B"]], names=["start", "grade"]
+    ... )
+    >>> rates = [0.0, 0.004, 0.0, 0.012, 0.0, 0.0, 0.0, 0.031, 0.0, 0.008, 0.0, 0.015]
+    >>> table = pd.DataFrame({"event_rate": rates}, index=index)
+    >>> long_run_interval(table).round(4)
+           periods  estimate      se   lower   upper
+    grade
+    A            6    0.0000  0.0000  0.0000  0.0000
+    B            6    0.0117  0.0044  0.0027  0.0206
+
+    The upper bound of grade B is a one-sided 95% bound; ``level=0.8``
+    gives the one-sided 90% bound. Grade A has no defaults, so its interval
+    is a single point and its PD needs another bound, such as that of
+    `kivi.capital.most_prudent_pd`:
+
+    >>> print(f"{long_run_interval(table, level=0.8).loc['B', 'upper']:.4f}")
+    0.0182
+    """
+    starts, grade_codes, grade_labels, rates = _period_rates(table)
+    confidence = _strict_rate(level, "level")
+    if isinstance(lags, (bool, np.bool_)) or not _validation.is_integral(lags) or not lags >= 0:
+        raise ValueError(
+            f"lags must be a non-negative integer, got {_validation.shown_argument(lags)}"
+        )
+    # The rows of each grade, in the order of start; a missing grade, coded -1, comes last.
+    grade_key = np.where(grade_codes < 0, len(grade_labels), grade_codes)
+    order = np.lexsort((starts, grade_key))
+    repeated = np.flatnonzero((np.diff(grade_key[order]) == 0) & (np.diff(starts[order]) == 0))
+    if len(repeated):
+        row = order[repeated[0]]
+        raise ValueError(
+            "table must have at most one row per start and grade, got two for grade "
+            f"{_validation.shown(table.index.get_level_values('grade')[row])} at start "
+            f"{_validation.shown(table.index.get_level_values('start')[row])}"
+        )
+    used, rows = np.unique(grade_key[order], return_inverse=True)
+    rows = rows.ravel()
+    values = rates[order]
+    periods = np.bincount(rows, minlength=len(used))
+    # Shifted by the first rate of the grade, so that equal rates give deviations of exactly 0.
+    first = np.r_[0, np.flatnonzero(np.diff(rows)) + 1]
+    shift = values[first]
+    shifted = values - shift[rows]
+    mean_shift = np.bincount(rows, weights=shifted, minlength=len(used)) / periods
+    estimate = shift + mean_shift
+    deviation = shifted - mean_shift[rows]
+    total = np.bincount(rows, weights=deviation**2, minlength=len(used))
+    for lag in range(1, min(int(lags), len(values) - 1) + 1):
+        same = rows[lag:] == rows[:-lag]
+        products = (deviation[lag:] * deviation[:-lag])[same]
+        weight = 1 - lag / (int(lags) + 1)
+        total += 2 * weight * np.bincount(rows[lag:][same], weights=products, minlength=len(used))
+    enough = periods > 1
+    se = np.full(len(used), np.nan)
+    se[enough] = np.sqrt(np.maximum(total[enough], 0) / (periods[enough] * (periods[enough] - 1)))
+    half = np.full(len(used), np.nan)
+    half[enough] = _t_quantile(confidence, periods[enough] - 1) * se[enough]
+    lower = np.clip(estimate - half, 0.0, 1.0)
+    upper = np.clip(estimate + half, 0.0, 1.0)
+    # Labels by position, not by value: hashing interval grades warns on NumPy < 2.2.
+    missing = used == len(grade_labels)
+    if missing.any():
+        index = grade_labels.take(np.where(missing, -1, used), allow_fill=True, fill_value=np.nan)
+    else:
+        index = grade_labels.take(used)
+    return pd.DataFrame(
+        {"periods": periods, "estimate": estimate, "se": se, "lower": lower, "upper": upper},
+        index=index.rename("grade"),
+    )
 
 
 def platt_fit(
@@ -2569,6 +2786,59 @@ def _strict_rate(rate: float, name: str) -> float:
             f"{name} must be strictly between 0 and 1, got {_validation.shown_argument(rate)}"
         )
     return float(rate)
+
+
+def _period_rates(
+    table: pd.DataFrame,
+) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.intp], pd.Index, npt.NDArray[np.float64]]:
+    """Check a table of default rates by start and grade for `long_run_interval`.
+
+    Returns the rank of the start of each row, the position of its grade in the grade level of
+    the index (-1 for a missing grade), that level, and the default rate of each row.
+    """
+    if not isinstance(table, pd.DataFrame):
+        raise ValueError(
+            f"table must be a DataFrame such as default_rate_table returns, got "
+            f"{type(table).__name__}"
+        )
+    index = table.index
+    if not isinstance(index, pd.MultiIndex) or sorted(map(str, index.names)) != ["grade", "start"]:
+        raise ValueError(
+            "table must have an index of the two levels 'start' and 'grade', got "
+            f"{_validation.shown_argument(list(index.names))}"
+        )
+    if "event_rate" not in table.columns:
+        raise ValueError("table must have an 'event_rate' column")
+    if table.empty:
+        raise ValueError("table must have at least one row")
+    rates = _validation.as_real(table["event_rate"], "event_rate")
+    if rates.ndim != 1:
+        raise ValueError("table must have one 'event_rate' column")
+    if np.isnan(rates).any():
+        raise ValueError(
+            f"event_rate must not have missing values, got {int(np.isnan(rates).sum())}"
+        )
+    _check_unit_interval(rates, "event_rate")
+    starts, _ = pd.factorize(index.get_level_values("start"), sort=True)
+    if (starts < 0).any():
+        raise ValueError("start must not have missing values")
+    position = list(index.names).index("grade")
+    return starts, np.asarray(index.codes[position], dtype=np.intp), index.levels[position], rates
+
+
+def _t_quantile(level: float, dof: npt.NDArray[np.intp]) -> npt.NDArray[np.float64]:
+    """Return the quantile of Student's t distribution at (1 + level) / 2 for each dof.
+
+    P(|T| > t) = I_x(dof / 2, 1 / 2) with x = dof / (dof + t**2), and P(|T| < t) = I_y(1 / 2,
+    dof / 2) with y = 1 - x. The beta quantile is taken of the tail that is at most 1/2, so that
+    the one of x and y that is used keeps its digits.
+    """
+    half = np.asarray(dof, dtype=float) / 2
+    if level >= 0.5:
+        x = _stats.beta_quantile(half, 0.5, 1 - level)
+        return np.sqrt(2 * half * ((1 - x) / x))
+    y = _stats.beta_quantile(0.5, half, level)
+    return np.sqrt(2 * half * (y / (1 - y)))
 
 
 def _logistic(log_odds: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
