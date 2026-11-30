@@ -131,6 +131,8 @@ Store the JSON with the model. A scoring service that loads it with ``BinningSpe
 >>> restored.woe_transform(monitoring.head(1).assign(job="astronaut"))["job"].round(3).tolist()
 [0.144]
 
+Before the binning goes into a model, :meth:`~kivi.spec.BinningSpec.summary` reviews the bins of every column in one table, and :meth:`~kivi.spec.BinningSpec.replace_columns` puts a column fitted again with other settings in place of the old one; see :ref:`spec-adjusting`.
+
 Select variables and fit the model
 ----------------------------------
 

@@ -100,6 +100,9 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.univariate.profile_table`
      - ``variable``
      - ``kind``, ``count``, ``missing``, ``missing_share``, ``distinct``, ``top``, ``top_share``, ``special``, ``special_share``, ``mean``, ``std``, ``min``, ``q01``, ``q50``, ``q99``, ``max``, with a target ``event_rate``, ``missing_event_rate``, ``non_missing_event_rate``, ``missing_lift``, ``non_missing_lift``, ``iv``, ``tied_bins``, ``gini``, then ``skewness``, ``kurtosis``, ``cv``, and with a target ``ks``, ``chi2_p_value``
+   * - :meth:`BinningSpec.summary <kivi.spec.BinningSpec.summary>`
+     - ``variable``: the columns of the specification, in their order
+     - ``kind``, ``bins``, ``iv``, ``trend``, ``min_bin_share``, ``min_bin_events``, ``missing_share``, ``special_share``
    * - :func:`~kivi.selection.logistic_regression`, :func:`~kivi.lgd.fractional_regression`
      - ``variable``: ``intercept``, then the columns of ``X``
      - ``coef``, ``se``, ``z``, ``p_value``
@@ -151,6 +154,9 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.rules.rule_candidates`
      - ``rule``: the rule as text, such as ``"age <= 25.0"``, from the highest ``lift`` down
      - ``variable``, ``operator``, ``threshold``, ``hits``, ``hit_rate``, ``known``, ``event``, ``event_rate``, ``lift``
+   * - :func:`~kivi.rules.apply_rules`
+     - The index of ``frame``
+     - One boolean column per row of ``rules``, named by its index, in its order; the columns take the name of the index of ``rules``
    * - :func:`~kivi.rules.rule_table`
      - ``rule``: the columns of ``rules``, in their order
      - ``hits``, ``hit_rate``, ``unique_hits``, and with a target ``known``, ``event``, ``event_rate``, ``lift``, ``recall``, ``unique_event``

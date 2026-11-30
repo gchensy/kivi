@@ -79,7 +79,7 @@ The functions below replace the 0.2.x classes. The example data of ``Dataset.ban
    * - ``FeatureEvaluate``
      - ``kivi.univariate.profile_table``, from 0.7.0
    * - ``WOEBatch``, ``ManualBinsTool``
-     - ``kivi.spec``: ``fit_spec`` and ``BinningSpec``, from 0.6.0
+     - ``kivi.spec``: ``fit_spec`` and ``BinningSpec``, from 0.6.0, and ``BinningSpec.replace_columns``, from 1.11.0
    * - ``CSI``
      - ``kivi.stability.csi_table`` on groups formed with the same edges, from 0.6.0
    * - ``VintagePd``
@@ -124,7 +124,7 @@ Portfolio analysis and production binning
 
 Version 0.6.0 replaces three more legacy classes. They are new implementations as well, so compare their output with the legacy code on a fixed reference sample before switching.
 
-* ``WOEBatch`` fitted the WOE of many columns at once, and ``ManualBinsTool`` merged bins by hand afterwards. ``fit_spec`` fits every column with the binning function chosen for it, and its ``BinningSpec`` saves the edges and WOE tables as versioned JSON. Nothing is re-binned automatically: to merge bins by hand, pass the merged edges for that column in ``bins``.
+* ``WOEBatch`` fitted the WOE of many columns at once, and ``ManualBinsTool`` merged bins by hand afterwards. ``fit_spec`` fits every column with the binning function chosen for it, and its ``BinningSpec`` saves the edges and WOE tables as versioned JSON. Nothing is re-binned automatically: to merge bins by hand, pass the merged edges for that column in ``bins``. From 1.11.0, ``fit_spec`` also takes a grouping of categories set by hand in ``groups``, and ``BinningSpec.replace_columns`` puts a column fitted again in place of the old one, as ``ManualBinsTool`` replaced the WOE table of a variable binned again by hand.
 * ``CSI`` matched the points to the bins by position and lost the missing group. ``csi_table`` matches the points to the groups by label, keeps the missing group, and raises for an observed group without points unless ``unseen_points`` gives them. Its contributions sum to the change of the variable's average points.
 * ``VintagePd`` built the vintage table from repayment schedules and observation dates. ``vintage_table`` takes a long panel with one row per loan and month on book and a bad flag that you define, for example ``status == "90+"``, and from 1.2.0 ``delinquency_panel`` builds that panel from the schedules and the payments. Pass ``weights=amount`` for the amount-weighted rates of ``VintagePd``. Months that a cohort has not reached are NaN rather than 0.
 
