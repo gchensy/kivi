@@ -20712,6 +20712,9 @@ msgstr "未发布"
 msgid "Changes merged since the last release."
 msgstr "上次发布以来合并的改动。"
 
+msgid "1.11.0 (2026-11-29)"
+msgstr "1.11.0（2026-11-29）"
+
 msgid "New"
 msgstr "新增"
 
