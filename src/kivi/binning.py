@@ -6,8 +6,9 @@ use a binary target, and ``variance_edges`` a continuous response. All of them r
 increasing edges with infinite endpoints for ``pandas.cut``, or for ``cut``, which also
 gives each special value its own group.
 
-``category_groups`` pools rare categories and ``chimerge_groups`` merges
-categories with similar event rates. Both return a dict from category to
+``category_groups`` pools rare categories, ``chimerge_groups`` merges
+categories with similar event rates and ``ordinal_groups`` merges adjacent
+levels of an ordered categorical. All three return a dict from category to
 group, which ``group_categories`` applies to any sample.
 """
 
@@ -32,6 +33,7 @@ __all__ = [
     "variance_edges",
     "category_groups",
     "chimerge_groups",
+    "ordinal_groups",
     "group_categories",
 ]
 
@@ -990,30 +992,12 @@ def optimal_edges(
     """
     _validation.check_count(max_bins, "max_bins")
     _check_share(min_bin_share, "min_bin_share", 0.5)
-    if (
-        isinstance(min_bin_events, bool)
-        or not _validation.is_real(min_bin_events)
-        or not (math.isfinite(min_bin_events) and min_bin_events > 0)
-    ):
-        raise ValueError(
-            "min_bin_events must be a finite, positive number, got "
-            f"{_validation.shown_argument(min_bin_events)}"
-        )
+    _check_events(min_bin_events, "min_bin_events")
     _check_trend(trend)
     _validation.check_count(initial_bins, "initial_bins")
     observed, labels, mass = _labeled(values, target, special, weights)
     interior, counts = _fine_bins(observed, labels, initial_bins, mass)
-    for side, name in ((1, "events"), (0, "non-events")):
-        available = counts[:, side].sum()
-        if available < min_bin_events * (1 - _TIE):
-            raise ValueError(
-                f"min_bin_events must not exceed the {name} of the fitted values, got "
-                f"{_validation.shown_argument(min_bin_events)} and "
-                f"{_validation.shown(available)} {name}"
-            )
-    shapes = ["increasing", "decreasing"] if trend == "auto" else [trend]
-    fits = [_optimal(counts, shape, max_bins, min_bin_share, min_bin_events) for shape in shapes]
-    cuts = _chosen(fits, _GAIN_TIE)
+    cuts = _best_cuts(counts, trend, max_bins, min_bin_share, min_bin_events, "min_bin_events")
     return np.r_[-np.inf, interior[np.asarray(cuts, dtype=np.intp) - 1], np.inf]
 
 
@@ -1429,6 +1413,207 @@ def chimerge_groups(
     taken = set(codes)
     for ranks in members:
         names = [labels[rank] for rank in sorted(ranks)]
+        label = _group_label(names)
+        if label in taken:
+            raise ValueError(
+                f"two groups would have the label {_validation.shown(label)}; rename the "
+                "categories whose labels contain ', '"
+            )
+        taken.add(label)
+        groups.update((name, label) for name in names)
+    return groups
+
+
+def ordinal_groups(
+    values: npt.ArrayLike,
+    target: npt.ArrayLike,
+    *,
+    max_groups: int = 5,
+    min_group_share: float = 0.05,
+    min_group_events: float = 1,
+    trend: typing.Literal[
+        "auto", "increasing", "decreasing", "u_shaped", "inverted_u", "any"
+    ] = "auto",
+    special: npt.ArrayLike | None = None,
+    weights: npt.ArrayLike | None = None,
+) -> dict[abc.Hashable, abc.Hashable]:
+    """Fit the grouping of adjacent levels with the largest information value under constraints.
+
+    The levels of an ordered categorical, such as bands of income or of
+    employment length, are taken in the order of its categories, and each
+    level observed in the fitted values is a fine bin. Of all the ways to join
+    adjacent levels into at most ``max_groups`` groups that hold at least
+    ``min_group_share`` of the fitted values and at least ``min_group_events``
+    events and non-events each, and whose WOE follows ``trend``, the one with
+    the largest information value is returned, as by `optimal_edges`. Apply it
+    with `group_categories`, or pass it to :func:`kivi.spec.fit_spec` in
+    ``groups``.
+
+    Parameters
+    ----------
+    values : array_like
+        One-dimensional ordered categorical labels, such as a pandas Series
+        of dtype ``CategoricalDtype(levels, ordered=True)`` or a
+        ``pandas.Categorical`` with ``ordered=True``. Missing values and their
+        labels are omitted.
+    target : array_like
+        Binary labels, with 1 indicating the event. If `values` and `target`
+        are both pandas Series, they must have identical indices; otherwise
+        they are matched by position.
+    max_groups : int, default 5
+        Maximum number of groups, not counting the special codes.
+    min_group_share : float, default 0.05
+        Minimum share of the fitted values in every group, from 0 to 0.5, or
+        of their total weight when `weights` is given. Missing and special
+        values do not count towards it.
+    min_group_events : float, default 1
+        Minimum number of events, and of non-events, in every group, or their
+        total weight when `weights` is given. It must be positive, so that no
+        group has an empty class and its WOE needs no smoothing.
+    trend : {"auto", "increasing", "decreasing", "u_shaped", "inverted_u", "any"}, default "auto"
+        Shape of the WOE from the first level to the last, as in
+        `optimal_edges`: ``"increasing"`` and ``"decreasing"`` require every
+        step from one group to the next to rise, or to fall, ``"u_shaped"``
+        and ``"inverted_u"`` allow one turn, ``"any"`` imposes no shape and
+        ``"auto"`` keeps the better of the two monotonic trends, preferring
+        ``"increasing"`` on a tie.
+    special : array_like, optional
+        Special codes, such as ``"unknown"``, that are omitted with their
+        labels when the grouping is fitted. Each one is a group of its own,
+        whether or not it is a category of `values`.
+    weights : array_like, optional
+        Non-negative weight of each observation, for example the inverse of
+        its sampling rate, matched like `target`. Observations with zero
+        weight are left out, and the counts of each group are sums of
+        weights, so integer weights give the same grouping as repeated rows.
+
+    Returns
+    -------
+    dict
+        The group of each category: first the special codes in the order
+        given, each mapped to itself, then every other category of `values`,
+        in the order of the categories. A group of one category keeps its
+        label; a group of several is labelled with the labels of its
+        categories, in their order, joined by ``", "``, or, with more than
+        five, with the first four followed by ``", ... (+n)"`` with the number
+        ``n`` of the others. A category that the fitted values lack joins the
+        group of the nearest fitted category before it, or the first group
+        if none comes before it.
+
+    Raises
+    ------
+    ValueError
+        If `values` is not an ordered categorical, `max_groups` is not a
+        positive integer, `min_group_share` is not between 0 and 0.5,
+        `min_group_events` is not a finite, positive number or is larger than
+        the number of events or of non-events in the fitted values, `trend`
+        is not recognized, `values` and `target` are not one-dimensional or
+        their indices or lengths do not match, `special` is not
+        one-dimensional or contains a missing value or a boolean, `values`
+        has no values apart from missing, special and zero-weight values,
+        `target` has labels other than 0 and 1 or lacks one of them in the
+        rows that are fitted, or the label of a group would be the label of
+        another group or of a special code.
+        Also if `weights` is not numeric, does not give each value one finite,
+        non-negative weight with a positive total, or has an index other than
+        that of `values`.
+
+    See Also
+    --------
+    chimerge_groups : Merge categories with similar event rates, whatever their order.
+    optimal_edges : Fit the edges of a numeric variable in the same way.
+    group_categories : Assign values to the fitted groups.
+    kivi.spec.fit_spec : Fit a specification with a grouping set by hand.
+
+    Notes
+    -----
+    `chimerge_groups` sorts the categories by their WOE, so it can join two
+    levels that are not neighbours, such as the shortest and the longest
+    employment, which a scorecard cannot explain. Here every group is a run
+    of adjacent levels. Coding the levels as integers and fitting
+    `optimal_edges` on the codes gives the same groups, but the edges then
+    apply to the codes, which every later sample must reproduce, and
+    ``Series.cat.codes`` codes missing values as -1, below the first level.
+
+    The fit is that of `optimal_edges` with one initial bin per fitted level,
+    so dynamic programming finds the best grouping exactly, in time
+    proportional to the cube of the number of levels: a fraction of a second
+    for 200 levels, about a second for 500. The tie rules are the same: two
+    groupings whose information values agree to a relative 1e-10, or differ
+    by less than 1e-20, count as equal, and of equal groupings the one with
+    fewer groups is returned, then the one whose first group ends at the
+    earliest level, then the one whose second group does, and so on. The
+    information value of the fitted sample is optimistic; measure the
+    grouping on a validation sample.
+
+    Every category of `values` is in the result, so a level that the fitted
+    values lack, for example because the development sample has no customer
+    in it or only rows of zero weight, never needs ``unseen`` in
+    `group_categories`.
+
+    Examples
+    --------
+    The event rate falls from 30% below one year of employment to 5% at three
+    to five years, then rises to 15% at five to ten years. No row holds the
+    last level:
+
+    >>> import pandas as pd
+    >>> from kivi.binning import ordinal_groups
+    >>> values = pd.Series(pd.Categorical(
+    ...     ["<1y"] * 20 + ["1-3y"] * 20 + ["3-5y"] * 20 + ["5-10y"] * 20,
+    ...     categories=["<1y", "1-3y", "3-5y", "5-10y", "10y+"],
+    ...     ordered=True,
+    ... ))
+    >>> target = pd.Series(
+    ...     [1] * 6 + [0] * 14 + [1] * 4 + [0] * 16 + [1] * 1 + [0] * 19 + [1] * 3 + [0] * 17
+    ... )
+    >>> ordinal_groups(values, target)
+    {'<1y': '<1y', '1-3y': '1-3y', '3-5y': '3-5y, 5-10y, 10y+',
+     '5-10y': '3-5y, 5-10y, 10y+', '10y+': '3-5y, 5-10y, 10y+'}
+
+    A decreasing WOE, the better monotonic trend here, joins the last two
+    observed levels, and ``10y+`` joins the group before it. Without a trend
+    the rise keeps a group of its own:
+
+    >>> ordinal_groups(values, target, trend="any")["5-10y"]
+    '5-10y, 10y+'
+    """
+    _validation.check_count(max_groups, "max_groups")
+    _check_share(min_group_share, "min_group_share", 0.5)
+    _check_events(min_group_events, "min_group_events")
+    _check_trend(trend)
+    dtype = _validation.as_series(values, "values").dtype
+    if not (isinstance(dtype, pd.CategoricalDtype) and dtype.ordered):
+        got = "an unordered categorical" if isinstance(dtype, pd.CategoricalDtype) else dtype
+        raise ValueError(
+            f"values must be an ordered categorical, got {got}; convert them with "
+            "pandas.Categorical(values, categories=levels, ordered=True), or group unordered "
+            "categories with chimerge_groups"
+        )
+    labels, counts, codes = _category_counts(values, target, special, weights)
+    cuts = _best_cuts(
+        counts, trend, max_groups, min_group_share, min_group_events, "min_group_events"
+    )
+    # The category of each fitted level, and the group of each category: that of the nearest
+    # fitted level at or before it, or the first group.
+    fitted = pd.Categorical(labels, dtype=dtype).codes
+    group_of_level = np.zeros(len(labels), dtype=np.intp)
+    group_of_level[cuts] = 1
+    group_of_level = np.cumsum(group_of_level)
+    nearest = np.searchsorted(fitted, np.arange(len(dtype.categories)), side="right") - 1
+    group_of_category = group_of_level[np.maximum(nearest, 0)]
+    categories = [_python(category) for category in dtype.categories]
+    if codes:
+        found = _validation.object_index(codes).get_indexer(_validation.object_index(categories))
+    else:
+        found = np.full(len(categories), -1)
+    members: list[list] = [[] for _ in range(len(cuts) + 1)]
+    for category, group, code in zip(categories, group_of_category, found, strict=True):
+        if code < 0:
+            members[group].append(category)
+    groups = {code: code for code in codes}
+    taken = set(codes)
+    for names in members:
         label = _group_label(names)
         if label in taken:
             raise ValueError(
@@ -2040,6 +2225,38 @@ def _chosen(fits: list[tuple[list[int], float]], absolute: float) -> list[int]:
     """Cuts of the first fit whose gain ties with the largest, so "auto" prefers increasing."""
     floor = _floor(max(gain for _, gain in fits), absolute)
     return next(cuts for cuts, gain in fits if gain >= floor)
+
+
+def _check_events(value: float, name: str) -> None:
+    if (
+        isinstance(value, bool)
+        or not _validation.is_real(value)
+        or not (math.isfinite(value) and value > 0)
+    ):
+        raise ValueError(
+            f"{name} must be a finite, positive number, got {_validation.shown_argument(value)}"
+        )
+
+
+def _best_cuts(
+    counts: np.ndarray, trend: str, max_bins: int, min_share: float, min_events: float, name: str
+) -> list[int]:
+    """Cut positions among the (non_event, event) rows of the binning of `optimal_edges`.
+
+    `name` is the argument that sets `min_events`, which must not exceed the events or the
+    non-events of all the rows.
+    """
+    for side, kind in ((1, "events"), (0, "non-events")):
+        available = counts[:, side].sum()
+        if available < min_events * (1 - _TIE):
+            raise ValueError(
+                f"{name} must not exceed the {kind} of the fitted values, got "
+                f"{_validation.shown_argument(min_events)} and "
+                f"{_validation.shown(available)} {kind}"
+            )
+    shapes = ["increasing", "decreasing"] if trend == "auto" else [trend]
+    fits = [_optimal(counts, shape, max_bins, min_share, min_events) for shape in shapes]
+    return _chosen(fits, _GAIN_TIE)
 
 
 def _optimal(
