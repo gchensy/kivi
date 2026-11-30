@@ -1531,17 +1531,24 @@ def ordinal_groups(
     levels that are not neighbours, such as the shortest and the longest
     employment, which a scorecard cannot explain. Here every group is a run
     of adjacent levels. Coding the levels as integers and fitting
-    `optimal_edges` on the codes gives the same groups, but the edges then
-    apply to the codes, which every later sample must reproduce, and
-    ``Series.cat.codes`` codes missing values as -1, below the first level.
+    `optimal_edges` on the codes, with ``initial_bins`` at least the number
+    of fitted levels, groups the fitted levels in the same way, but it does
+    not replace this function. The edges apply to the codes, which every
+    later sample must reproduce. ``Series.cat.codes`` codes missing values
+    as -1, below the first level. And the code of a level that the fitted
+    values lack lies between the codes of two fitted levels: where these are
+    in different groups, it falls into the later group, because the bins are
+    closed on the right, while here it joins the group before it.
 
     The fit is that of `optimal_edges` with one initial bin per fitted level,
     so dynamic programming finds the best grouping exactly, in time
-    proportional to the cube of the number of levels: a fraction of a second
-    for 200 levels, about a second for 500. The tie rules are the same: two
-    groupings whose information values agree to a relative 1e-10, or differ
-    by less than 1e-20, count as equal, and of equal groupings the one with
-    fewer groups is returned, then the one whose first group ends at the
+    proportional to the cube of the number of levels and memory proportional
+    to its square: a fraction of a second and a few megabytes for 200
+    levels, a few seconds and about 100 megabytes for 1000, and tens of
+    seconds and hundreds of megabytes for 2000. The tie rules are the same:
+    two groupings whose information values agree to a relative 1e-10, or
+    differ by less than 1e-20, count as equal, and of equal groupings the one
+    with fewer groups is returned, then the one whose first group ends at the
     earliest level, then the one whose second group does, and so on. The
     information value of the fitted sample is optimistic; measure the
     grouping on a validation sample.
@@ -1584,7 +1591,9 @@ def ordinal_groups(
     _check_trend(trend)
     dtype = _validation.as_series(values, "values").dtype
     if not (isinstance(dtype, pd.CategoricalDtype) and dtype.ordered):
-        got = "an unordered categorical" if isinstance(dtype, pd.CategoricalDtype) else dtype
+        got = f"dtype {dtype}"
+        if isinstance(dtype, pd.CategoricalDtype):
+            got += " with unordered categories"
         raise ValueError(
             f"values must be an ordered categorical, got {got}; convert them with "
             "pandas.Categorical(values, categories=levels, ordered=True), or group unordered "

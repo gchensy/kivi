@@ -581,7 +581,11 @@ bin
 5-7y                   427       0.084 -0.104
 7-10y, 10-15y, 15y+   1045       0.056 -0.553
 
-In 200 samples drawn in the same way, ``chimerge_groups`` joins levels that are not neighbours in 51 and ``ordinal_groups`` in none. Binning the integer codes of the levels with ``optimal_edges`` would give the same groups, but the edges would then describe codes that every later sample must reproduce outside the specification, and ``Series.cat.codes`` turns a missing value into -1, which falls silently into the lowest bin.
+In 200 samples drawn in the same way, ``chimerge_groups`` joins levels that are not neighbours in 51 and ``ordinal_groups`` in none. Binning the integer codes of the levels with ``optimal_edges``, with ``initial_bins`` at least the number of levels in the reference, groups those levels in the same way, but it is no substitute:
+
+* the edges describe codes that every later sample must reproduce outside the specification;
+* ``Series.cat.codes`` turns a missing value into -1, which falls silently into the lowest bin;
+* a level that the reference lacks, lying between two groups, falls into the later one, because the bins are closed on the right, while ``ordinal_groups`` puts it in the group before it.
 
 A level that the reference lacks still gets a group: it joins the group of the nearest observed level before it, or the first group if no observed level comes before it, so a later sample needs no ``unseen``. The grouping is a dict like the others, so :func:`~kivi.spec.fit_spec` takes it in ``groups``. Fitted without the customers above fifteen years, the specification gives that level the WOE of ``10-15y``:
 

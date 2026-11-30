@@ -509,6 +509,59 @@ def test_cut_codes_put_missing_values_into_the_first_level():
     assert cut(values.cat.codes, edges).cat.codes.tolist() == [1, 0]
 
 
+def test_code_edges_put_an_unobserved_level_into_the_next_group():
+    # Between the groups (a, b) and (d), the level c has no rows. ordinal_groups puts it with
+    # b, the level before it; edges fitted on the codes put its code 2 above the edge at 1,
+    # with d, because the bins are closed on the right.
+    values = pd.Categorical(
+        ["a"] * 10 + ["b"] * 10 + ["d"] * 10, categories=list("abcd"), ordered=True
+    )
+    target = [1] * 5 + [0] * 5 + [1] * 5 + [0] * 5 + [1] + [0] * 9
+    groups = ordinal_groups(values, target, min_group_share=0)
+    assert groups == {"a": "a, b, c", "b": "a, b, c", "c": "a, b, c", "d": "d"}
+    edges = optimal_edges(pd.Series(values.codes), target, min_bin_share=0)
+    np.testing.assert_equal(edges, [-np.inf, 1, np.inf])
+    assert pd.cut([0, 1, 2, 3], edges, labels=False).tolist() == [0, 0, 1, 1]
+
+
+def heavier_last_level(heavier):
+    """Weighted rows whose two monotonic fits differ in IV by about 1e-13 times `heavier`.
+
+    a and c have the event rate 0.1 and b a rate a little above, so an increasing WOE cuts
+    after a and a decreasing one after b, each with an information value of about 7e-14.
+    c weighs ``1 + heavier`` times as much as a, which favours the decreasing cut.
+    """
+    values = pd.Categorical(list("aabbcc"), categories=list("abc"), ordered=True)
+    weights = [900, 100, 900 - 1e-4, 100 + 1e-4, 900 * (1 + heavier), 100 * (1 + heavier)]
+    return values, np.array([0, 1, 0, 1, 0, 1]), np.array(weights)
+
+
+def test_auto_ties_information_values_within_an_absolute_1e_20():
+    values, target, weights = heavier_last_level(1e-8)
+    options = {"weights": weights, "min_group_share": 0}
+    increasing = ordinal_groups(values, target, trend="increasing", **options)
+    decreasing = ordinal_groups(values, target, trend="decreasing", **options)
+    assert list(dict.fromkeys(increasing.values())) == ["a", "b, c"]
+    assert list(dict.fromkeys(decreasing.values())) == ["a, b", "c"]
+    rising, falling = (
+        woe_table(group_categories(values, groups), target, weights=weights)["iv"].sum()
+        for groups in (increasing, decreasing)
+    )
+    # The decreasing fit is better by more than a relative 1e-10, but by less than 1e-20, so
+    # the two count as equal and "auto" keeps the increasing fit.
+    assert 1e-10 * falling < falling - rising < 1e-20
+    assert ordinal_groups(values, target, **options) == increasing
+    # A hundred times the extra weight puts the gap above 1e-20.
+    values, target, weights = heavier_last_level(1e-6)
+    options["weights"] = weights
+    rising, falling = (
+        woe_table(group_categories(values, groups), target, weights=weights)["iv"].sum()
+        for groups in (increasing, decreasing)
+    )
+    assert falling - rising > 1e-20
+    assert ordinal_groups(values, target, **options) == decreasing
+
+
 def unordered_message(got):
     return (
         f"values must be an ordered categorical, got {got}; convert them with "
@@ -518,12 +571,13 @@ def unordered_message(got):
 
 
 def test_values_must_be_an_ordered_categorical():
-    with pytest.raises(ValueError, match=unordered_message("an unordered categorical")):
+    unordered = "dtype category with unordered categories"
+    with pytest.raises(ValueError, match=unordered_message(unordered)):
         ordinal_groups(pd.Categorical(["a", "b"]), [0, 1])
     text = re.escape(str(pd.Series(["a"]).dtype))  # object, or str from pandas 3
-    with pytest.raises(ValueError, match=unordered_message(text)):
+    with pytest.raises(ValueError, match=unordered_message(f"dtype {text}")):
         ordinal_groups(["a", "b"], [0, 1])
-    with pytest.raises(ValueError, match=unordered_message("int64")):
+    with pytest.raises(ValueError, match=unordered_message("dtype int64")):
         ordinal_groups(pd.Series([1, 2]), [0, 1])
     with pytest.raises(ValueError, match="values must be one-dimensional, got 2 dimensions"):
         ordinal_groups([["a"], ["b"]], [0, 1])
