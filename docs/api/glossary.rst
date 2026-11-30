@@ -69,7 +69,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The unexpected loss of an exposure as a share of its EAD: the loss in the economy that is worse only once in a thousand years, minus the expected loss. Its risk weight is 12.5 K, and its risk-weighted assets are 12.5 K times the EAD; see :doc:`/user_guide/capital`.
 
    Category grouping
-      A mapping from each category of a categorical variable to a group, fitted on a reference sample by pooling rare categories or by merging categories with similar event rates, and applied unchanged to every other sample; see :ref:`category-groups`.
+      A mapping from each category of a categorical variable to a group, fitted on a reference sample by pooling rare categories or by merging categories with similar event rates, or set by hand with the ``groups`` of :func:`~kivi.spec.fit_spec`, and applied unchanged to every other sample; see :ref:`category-groups`.
 
    Censoring
       Losing sight of an account before its outcome is known, as when the data end while a loan is still on book. A censored account counts among the accounts at risk up to its last period, and its later outcome stays unknown; see :doc:`/user_guide/lifetime`.

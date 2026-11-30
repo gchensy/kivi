@@ -107,15 +107,21 @@ Fit every variable at once
 >>> spec = fit_spec(
 ...     development[features], y, method=method, bins={"inquiries": inquiry_edges, "incumbent_pd": 8}
 ... )
->>> pd.Series({column: table["iv"].sum() for column, table in spec.tables.items()}).round(3)
-age               0.028
-income            0.027
-debt_to_income    0.038
-inquiries         0.037
-housing           0.110
-employment        0.015
-incumbent_pd      0.299
-dtype: float64
+
+:meth:`~kivi.spec.BinningSpec.summary` reviews the bins of every column in one table: their number, the IV, the shape of the WOE over the intervals of a numeric column, and the smallest share and the fewest events or non-events of a bin; see :ref:`spec-adjusting`:
+
+>>> spec.summary()[["bins", "iv", "trend", "min_bin_share", "min_bin_events"]].round(3)
+                bins     iv       trend  min_bin_share  min_bin_events
+variable
+age                5  0.028  decreasing          0.052           153.0
+income             5  0.027  decreasing          0.050           143.0
+debt_to_income     5  0.038  increasing          0.096           162.0
+inquiries          4  0.037  increasing          0.041           130.0
+housing            3  0.110        None          0.256           338.0
+employment         2  0.015        None          0.281           675.0
+incumbent_pd       8  0.299  increasing          0.050            22.0
+
+The WOE of every numeric characteristic moves in one direction. The vendor's PD carries the most information, but its lowest bin holds only 22 defaults, the fewest of any bin, so its WOE rests on the fewest events.
 
 The specification holds the edges, the category groups and the WOE table of each column. The table of the vendor's PD shows the WOE rising over its eight bins:
 
