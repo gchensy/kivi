@@ -561,11 +561,13 @@ def test_a_given_grouping_may_map_categories_that_the_sample_lacks():
 def test_a_given_grouping_must_map_the_categories_of_the_sample():
     with pytest.raises(
         ValueError,
-        match=r"column 'c': groups does not map 1 category of frame, such as 'c'; add them to "
+        match=r"column 'c': groups does not map 1 category of frame, such as 'c'; add it to "
         "the grouping$",
     ):
         _fit(groups={"c": {"a": "a", "b": "b"}})
-    with pytest.raises(ValueError, match="does not map 2 categories of frame, such as 'b', 'c'"):
+    with pytest.raises(
+        ValueError, match="does not map 2 categories of frame, such as 'b', 'c'; add them to the"
+    ):
         _fit(groups={"c": {"a": "a"}})
 
 
@@ -600,14 +602,26 @@ def test_a_special_code_must_be_alone_in_its_given_group(grouping, group, other)
         _fit(groups={"c": grouping}, special={"x": [-1], "c": ["c"]})
 
 
-def test_special_codes_of_a_given_grouping_must_not_match_booleans():
-    frame = FRAME.assign(c=[True, False] * 5)
+@pytest.mark.parametrize(
+    "values,grouping",
+    [
+        # A boolean value of the column, a boolean category and a boolean group of the grouping.
+        ([True, False] * 5, {False: "f"}),
+        (FRAME["c"], {**GIVEN, True: "t"}),
+        (FRAME["c"], {"a": True, "b": "b", "c": "c"}),
+    ],
+)
+def test_special_codes_of_a_given_grouping_must_not_match_booleans(values, grouping):
+    frame = FRAME.assign(c=values)
     with pytest.raises(
-        ValueError, match="column 'c': special must not match booleans, got 1, which equals"
+        ValueError,
+        match="column 'c': special must not match booleans, got 1, which equals the value True$",
     ):
-        fit_spec(
-            frame, TARGET, columns=["c"], groups={"c": {True: "t", False: "f"}}, special={"c": [1]}
-        )
+        fit_spec(frame, TARGET, columns=["c"], groups={"c": grouping}, special={"c": [1]})
+
+
+def test_boolean_categories_take_a_given_grouping():
+    frame = FRAME.assign(c=[True, False] * 5)
     spec = fit_spec(frame, TARGET, columns=["c"], groups={"c": {True: "yes", False: "no"}})
     assert _labels(spec.tables["c"].index) == ["yes", "no"]
 
@@ -662,7 +676,7 @@ def test_the_summary_counts_special_codes_of_grouped_columns_as_groups():
         summary.loc[
             "c", ["min_bin_share", "min_bin_events", "missing_share", "special_share"]
         ].astype(float),
-        [0.1, 0, 0.1, 0],
+        [0.1, 0, 0.1, np.nan],
     )
 
 
@@ -690,15 +704,15 @@ def test_the_summary_counts_special_codes_of_grouped_columns_as_groups():
         ),
         (
             {"groups": {"c": GIVEN}, "method": {"c": "rare"}},
-            r"method must not name columns whose grouping groups gives: \['c'\]",
+            r"method must not name columns whose grouping is given in groups: \['c'\]",
         ),
         (
             {"groups": {"c": GIVEN}, "bins": {"c": 2}},
-            r"bins must not name columns whose grouping groups gives: \['c'\]",
+            r"bins must not name columns whose grouping is given in groups: \['c'\]",
         ),
         (
             {"groups": {"c": GIVEN}, "options": {"c": {"min_share": 0.1}}},
-            r"options must not name columns whose grouping groups gives: \['c'\]",
+            r"options must not name columns whose grouping is given in groups: \['c'\]",
         ),
         (
             {"groups": {"c": GIVEN}, "special": {"c": [True]}},

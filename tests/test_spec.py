@@ -1303,11 +1303,22 @@ def test_summary_matches_hand_calculation():
     assert summary.loc["x", "iv"] == pytest.approx(0.4 * np.log(2), rel=1e-12)
     np.testing.assert_allclose(
         summary[["min_bin_share", "min_bin_events", "missing_share", "special_share"]],
-        [[0.3, 1, 0.2, 0.2], [0.1, 0, 0.1, 0]],
+        [[0.3, 1, 0.2, 0.2], [0.1, 0, 0.1, np.nan]],
         rtol=1e-12,
     )
-    for column in SUMMARY_COLUMNS[4:]:
+    for column in ["iv", *SUMMARY_COLUMNS[4:]]:
         assert summary[column].dtype == np.float64
+
+
+def test_summary_leaves_missing_and_special_groups_out_of_the_smallest_bin():
+    # Both intervals have (2, 2); the code -1 and the missing value each have one non-event.
+    frame = pd.DataFrame({"x": [1.0, 2, 3, 4, 5, 6, 7, 8, -1, np.nan]})
+    spec = fit_spec(frame, [0, 1, 0, 1, 0, 1, 0, 1, 0, 0], bins=2, special={"x": [-1]})
+    assert spec.tables["x"]["event"].tolist() == [0, 2, 2, 0]
+    summary = spec.summary()
+    np.testing.assert_allclose(
+        summary.loc["x", SUMMARY_COLUMNS[4:]].astype(float), [0.4, 2, 0.1, 0.1]
+    )
 
 
 def test_summary_iv_and_trend_are_those_of_the_tables(bank_spec):
@@ -1322,6 +1333,30 @@ def test_summary_iv_and_trend_are_those_of_the_tables(bank_spec):
         assert summary.loc[column, "trend"] == expected
     assert summary.loc["pdays", "special_share"] == bank_spec.tables["pdays"].loc[-1, "total_share"]
     assert (summary["missing_share"] == 0).all()
+    categorical = summary["kind"] == "categorical"
+    assert summary.loc[categorical, "special_share"].isna().all()
+    assert (summary.loc[~categorical, "special_share"] >= 0).all()
+
+
+def test_summary_counts_the_special_codes_of_categorical_columns_as_groups(bank):
+    development, _ = bank
+    spec = fit_spec(
+        development,
+        development["target"],
+        columns=["job"],
+        method={"job": "chimerge"},
+        special={"job": ["unknown"]},
+        options={"job": {"alpha": None}},
+    )
+    table = spec.tables["job"]
+    summary = spec.summary()
+    # The specification does not know that "unknown" is a special code, so its 25 rows with
+    # 4 events are the smallest group; the smallest fitted group has 209 rows.
+    assert table.loc["unknown", ["total", "event"]].tolist() == [25, 4]
+    assert table["total"].drop("unknown").min() == 209
+    assert summary.loc["job", "min_bin_share"] == 25 / 3000
+    assert summary.loc["job", "min_bin_events"] == 4.0
+    assert np.isnan(summary.loc["job", "special_share"])
 
 
 def test_summary_without_bins_apart_from_missing_and_special_values():
@@ -1333,7 +1368,7 @@ def test_summary_without_bins_apart_from_missing_and_special_values():
     assert summary["trend"].tolist() == [None, None]
     assert summary[["min_bin_share", "min_bin_events"]].isna().all().all()
     np.testing.assert_allclose(summary["missing_share"], [0.25, 1])
-    np.testing.assert_allclose(summary["special_share"], [0.75, 0])
+    np.testing.assert_allclose(summary["special_share"], [0.75, np.nan])
 
 
 def test_summary_reads_the_intervals_in_the_order_of_the_edges():
@@ -1371,6 +1406,13 @@ def test_summary_needs_the_columns_of_woe_table():
         "which summary reads",
     ):
         spec.summary()
+
+
+def test_summary_gives_float_information_values_for_tables_set_by_hand():
+    tables = {name: table.assign(iv=1) for name, table in _fit().tables.items()}
+    summary = BinningSpec(**_fields(tables=tables)).summary()
+    assert summary["iv"].dtype == np.float64
+    assert summary["iv"].tolist() == [4.0, 4.0]
 
 
 def test_summary_leaves_the_specification_unchanged():
@@ -1459,12 +1501,12 @@ def test_replace_columns_may_change_the_kind_of_a_column():
     )
 
 
-def test_replace_columns_takes_the_version_of_the_other_specification(monkeypatch):
+def test_replace_columns_takes_the_version_of_the_other_specification():
     spec = _fit()
-    monkeypatch.setattr(kivi, "__version__", "9.9.9")
-    other = fit_spec(FRAME, TARGET, columns=["c"])
-    assert spec.kivi_version != "9.9.9"
-    assert spec.replace_columns(other).kivi_version == "9.9.9"
+    other = dataclasses.replace(fit_spec(FRAME, TARGET, columns=["c"]), kivi_version="0.7.0")
+    assert spec.kivi_version == kivi.__version__ != "0.7.0"
+    assert spec.replace_columns(other).kivi_version == "0.7.0"
+    assert other.replace_columns(other).kivi_version == "0.7.0"
 
 
 def test_replace_columns_follows_the_format_version_of_the_groupings():

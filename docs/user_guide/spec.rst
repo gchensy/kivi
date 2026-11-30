@@ -151,12 +151,12 @@ variable
 balance           0.050            14.0            0.0          0.000
 pdays             0.018            13.0            0.0          0.825
 age               0.016            14.0            0.0          0.000
-poutcome          0.028            23.0            0.0          0.000
-contact           0.060            25.0            0.0          0.000
-housing           0.433           147.0            0.0          0.000
-job               0.008             4.0            0.0          0.000
+poutcome          0.028            23.0            0.0            NaN
+contact           0.060            25.0            0.0            NaN
+housing           0.433           147.0            0.0            NaN
+job               0.008             4.0            0.0            NaN
 
-The special code -1 holds 82.5% of ``pdays``, and the oldest of the six ``age`` bands only 1.6% of the sample. The specification records the special codes of numeric columns only, so those of a grouped categorical column count as groups in the ``min_*`` columns.
+The special code -1 holds 82.5% of ``pdays``, and the oldest of the six ``age`` bands only 1.6% of the sample. The specification records the special codes of numeric columns only. Those of a grouped categorical column, such as ``"unknown"`` for ``job`` in :ref:`spec-category-groups`, count as ordinary groups in ``min_bin_share`` and ``min_bin_events``, and ``special_share`` is NaN for every categorical column; look up the size of such a group in the table of its column.
 
 To change the bins of a column, fit it again on the development sample with new settings and put it in place of the old one with :meth:`~kivi.spec.BinningSpec.replace_columns`. Any method and option of :func:`~kivi.spec.fit_spec` can refit a column. Here ``age`` gets three bands, which keep its U shape with larger bins:
 
@@ -195,7 +195,7 @@ secondary    1512
 tertiary      915
 Name: total, dtype: int64
 
-The grouping must map every category of the development sample apart from missing values and special codes, or :func:`~kivi.spec.fit_spec` raises an error. A special code that the grouping lacks becomes a group of its own, as in the automatic groupings. ``method``, ``bins`` and ``options`` must not name a column of ``groups``, and the ``unseen`` policy works as for the automatic groupings.
+The grouping must map every category of the development sample apart from missing values, special codes and categories whose rows all have zero weight, or :func:`~kivi.spec.fit_spec` raises an error. A special code that the grouping lacks becomes a group of its own, as in the automatic groupings. ``method``, ``bins`` and ``options`` must not name a column of ``groups``, and the ``unseen`` policy works as for the automatic groupings.
 
 Grouping and encoding a sample
 ------------------------------

@@ -524,11 +524,14 @@ class BinningSpec:
             - ``missing_share``: the ``total_share`` of the missing group, or
               0 without one;
             - ``special_share``: the summed ``total_share`` of the groups of
-              the special codes of a numeric column, or 0 without one.
+              the special codes of a numeric column, or 0 without one; NaN
+              for a categorical column, whose special codes the
+              specification does not record.
 
             The two ``min_*`` columns leave out the groups of missing values
             and special codes, which no binning constraint governs, and are
-            NaN when a column has no other group.
+            NaN when a column has no other group. For a categorical column
+            they leave out only the missing group; see the Notes.
 
         Raises
         ------
@@ -546,9 +549,13 @@ class BinningSpec:
         Notes
         -----
         The specification records the special codes of numeric columns
-        only. The special codes of a grouped categorical column are groups
-        of its grouping like any other, so they count in the ``min_*``
-        columns and not in ``special_share``.
+        only. The special codes of a grouped categorical column, such as
+        ``"unknown"`` in ``special={"job": ["unknown"]}``, are groups of its
+        grouping like any other, which the specification cannot tell apart.
+        They therefore count as ordinary groups in ``min_bin_share`` and
+        ``min_bin_events``, and ``special_share`` is NaN for every
+        categorical column. Look up the size of such a group in the table of
+        its column.
 
         Examples
         --------
@@ -576,7 +583,7 @@ class BinningSpec:
                   min_bin_share  min_bin_events  missing_share  special_share
         variable
         age                 0.4             0.0            0.1            0.1
-        housing             0.5             1.0            0.0            0.0
+        housing             0.5             1.0            0.0            NaN
         """
         rows = [
             _summary_row(
@@ -681,8 +688,9 @@ class BinningSpec:
         -----
         `fit_spec` does not know the first fit, and the specification does
         not record its weights. Fit the new columns on the same development
-        sample with the same `weights` and `special` codes, so that their
-        tables count the same observations as those of the other columns.
+        sample with the same `weights`, so that their tables count the same
+        observations as those of the other columns, and with the same
+        `special` codes, which decide their groups.
 
         Examples
         --------
@@ -1211,10 +1219,10 @@ def fit_spec(
         If tied quantiles leave a column with fewer bins than requested, as
         in `kivi.binning.bin_edges`, if a numeric column has no values to fit
         apart from missing, special and zero-weight values, so that its edges
-        are ``[-inf, inf]``, if a grouped column has no such values, so that
-        its groups are its special codes, or if a column of dtype object
-        holds only numbers, which makes each distinct number a group. The
-        message names the column.
+        are ``[-inf, inf]``, if a column grouped by `method` has no such
+        values, so that its groups are its special codes, or if a column of
+        dtype object holds only numbers, which makes each distinct number a
+        group. The message names the column.
 
     See Also
     --------
@@ -1279,7 +1287,7 @@ def fit_spec(
         named = [name for name in value if name in given] if isinstance(value, abc.Mapping) else []
         if named:
             raise ValueError(
-                f"{argument} must not name columns whose grouping groups gives: "
+                f"{argument} must not name columns whose grouping is given in groups: "
                 f"{_validation.shown_list(named)}"
             )
     methods, grouped = _methods(method, numeric, kinds)
@@ -1396,31 +1404,33 @@ def _summary_row(
             f"table of column {_validation.shown(name)} lacks the woe_table columns "
             f"{_validation.shown_list(lacking)}, which summary reads"
         )
-    missing = np.asarray(pd.isna(table.index), dtype=bool)
-    special = np.zeros(len(table), dtype=bool)
-    binned = ~missing
-    trend = None
-    if numeric is not None:
-        # Positions among the groups of cut: the special codes, then the intervals; -1 if missing.
-        position = _groups(*numeric).get_indexer(table.index)
-        special = (position >= 0) & (position < len(numeric[1]))
-        binned = position >= len(numeric[1])
-        if binned.any():
-            rows = np.flatnonzero(binned)[np.argsort(position[binned])]
-            trend = woe.woe_trend(table["woe"].iloc[rows])
     share = table["total_share"].to_numpy(dtype=float)
     events = np.minimum(
         table["event"].to_numpy(dtype=float), table["non_event"].to_numpy(dtype=float)
     )
+    missing = np.asarray(pd.isna(table.index), dtype=bool)
+    binned = ~missing
+    trend = None
+    # The specification does not record the special codes of categorical columns.
+    special_share = np.nan
+    if numeric is not None:
+        # Positions among the groups of cut: the special codes, then the intervals; -1 if missing.
+        position = _groups(*numeric).get_indexer(table.index)
+        binned = position >= len(numeric[1])
+        special_share = share[(position >= 0) & ~binned].sum()
+        if binned.any():
+            rows = np.flatnonzero(binned)[np.argsort(position[binned])]
+            trend = woe.woe_trend(table["woe"].iloc[rows])
     return {
         "kind": kind,
         "bins": len(table),
-        "iv": table["iv"].sum(),
+        # A table set by hand may hold integers; the column is float64 for every table.
+        "iv": float(table["iv"].sum()),
         "trend": trend,
         "min_bin_share": share[binned].min() if binned.any() else np.nan,
         "min_bin_events": events[binned].min() if binned.any() else np.nan,
         "missing_share": share[missing].sum(),
-        "special_share": share[special].sum(),
+        "special_share": special_share,
     }
 
 
@@ -1685,8 +1695,9 @@ def _given_grouping(
     where = f"column {_validation.shown(name)}"
     keys = _validation.object_index(grouping)
     if codes:
-        # True == 1, so a numeric code would match a boolean category, as in category_groups.
-        labels = [*grouping, *pd.factorize(values, sort=False)[1]]
+        # True == 1, so a numeric code would match a boolean category or group, as in
+        # category_groups; the code would then merge with that label.
+        labels = [*grouping, *grouping.values(), *pd.factorize(values, sort=False)[1]]
         found = _validation.object_index(codes).get_indexer(_validation.object_index(labels))
         flags = [i for i in np.flatnonzero(found >= 0) if isinstance(labels[i], (bool, np.bool_))]
         if flags:
@@ -1720,7 +1731,7 @@ def _given_grouping(
         examples = ", ".join(_validation.shown(category) for category in unmapped[:5])
         raise ValueError(
             f"{where}: groups does not map {count} {'category' if count == 1 else 'categories'} "
-            f"of frame, such as {examples}; add them to the grouping"
+            f"of frame, such as {examples}; add {'it' if count == 1 else 'them'} to the grouping"
         )
     return _checked_grouping(combined, name)
 
