@@ -8,6 +8,35 @@ Changes merged since the last release.
 
 .. release-fragments::
 
+1.11.0 (2026-11-29)
+-------------------
+
+New
+^^^
+
+* ``kivi.rules.apply_rules`` turns a table of threshold rules, such as the candidates of ``rule_candidates`` or some of them, into the rule columns that ``rule_table`` and ``rule_set_table`` take, on the development sample or on any other. Missing values and special codes hit no rule, as in ``rule_candidates``, so on the sample it searched ``rule_table`` reports exactly the counts of the candidates.
+
+* ``kivi.spec.BinningSpec.summary`` returns one row per column, computed from the stored tables: the kind, the number of bins, the information value, the WOE trend of a numeric column, the smallest share and the smallest number of events or non-events of an interval or category, and the shares of missing values and special codes.
+* ``kivi.spec.fit_spec`` takes ``groups``, a grouping by hand of categorical columns, which the specification keeps and ``BinningSpec.cut`` applies to every sample. The JSON format is unchanged.
+* ``kivi.spec.BinningSpec.replace_columns`` puts columns fitted again, with any method and option of ``fit_spec``, in place of the old ones, so a column can be adjusted by hand after the first fit.
+
+* ``kivi.selection.stepwise`` takes ``include``, variables that every model of the selection keeps whatever their p-values, such as those a policy or a regulator requires, and ``max_variables``, the largest number of selected variables. Forward selection and selection in both directions start from the variables of ``include`` and add no variable once the cap is reached, and backward elimination never removes them and, once no variable fails, goes on removing the variable with the largest p-value until the cap is met. With ``positive=True`` the variables of ``include`` keep positive coefficients too: when a removal leaves one of them negative, another variable leaves, and ``stepwise`` raises a ``ValueError`` when the model of ``include`` alone has a coefficient that is not positive. Without the two arguments the selection is unchanged.
+
+Changed
+^^^^^^^
+
+* The tutorial reviews the bins of its characteristics with ``BinningSpec.summary`` and takes the information values of its model chapter from it, and the risk modeling workflow points to ``BinningSpec.summary`` and ``BinningSpec.replace_columns`` before the binning goes into the model.
+* The home page, the index of the user guide and both READMEs describe ``apply_rules``, ``BinningSpec.summary``, ``BinningSpec.replace_columns``, the ``groups`` of ``fit_spec`` and the ``include`` and ``max_variables`` of ``stepwise``. The compatibility page lists the results of ``apply_rules`` and ``BinningSpec.summary``, and the glossary adds category groupings set by hand.
+* The conventions page describes the ``frame``, ``rules`` and ``special`` of ``apply_rules``, how it treats missing values, the pair of ``rule_candidates`` and ``apply_rules`` among the steps of fitting and applying, ``BinningSpec.replace_columns`` next to ``dataclasses.replace``, and the two meanings of ``groups``.
+* The migration guide points from ``ManualBinsTool`` to ``BinningSpec.replace_columns`` and the ``groups`` of ``fit_spec``.
+
+Fixed
+^^^^^
+
+* ``kivi.rules.rule_table`` sums the weights of each rule on its own, as ``rule_candidates`` does, so the weighted counts of a rule no longer depend on the other rules of the table, and those of a candidate rule match ``rule_candidates`` exactly instead of up to rounding. With non-integer weights all nine columns can change in the last digits, ``unique_hits`` and ``unique_event`` included. Without weights, or with integer weights whose sums stay below :math:`2^{53}`, the results do not change.
+* With weights, ``kivi.rules.rule_table`` gives a rule that hits every row a ``hit_rate``, ``lift`` and ``recall`` of exactly 1.
+* ``kivi.rules.rule_set_table`` sums the weights of the new hits of each rule as ``rule_table`` sums those of a rule, so with weights the ``new_hits`` and ``new_event`` of the first rule equal its ``hits`` and ``event`` in ``rule_table`` exactly, and those of the last rule its ``unique_hits`` and ``unique_event``. With non-integer weights all its columns can change in the last digits. Without weights, or with integer weights whose sums stay below :math:`2^{53}`, the results do not change.
+
 1.10.0 (2026-11-28)
 -------------------
 
