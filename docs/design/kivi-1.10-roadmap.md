@@ -335,7 +335,7 @@ matrix_factor(counts, matrix, *, correlation, default_state=None)
 
 ### 6.1 1.11 的候选
 
-以下候选来自草稿 `kivi-1.11-workflow-and-perf.md`，都是新增函数、新增方法或可选关键字，默认结果不变。开工前由用户审定 API。
+以下候选来自草稿 `kivi-1.11-workflow-and-perf.md`，都是新增函数、新增方法或可选关键字，默认结果不变。开工前由用户审定 API。对代码的核对和 1.11 的 API 提案见 `kivi-1.11-roadmap.md`。
 
 | 候选 | 解决的问题 | 文件 |
 | --- | --- | --- |
