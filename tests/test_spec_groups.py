@@ -160,9 +160,11 @@ def test_woe_transform_gives_unmapped_categories_the_unseen_policy():
 def test_grouped_specifications_round_trip_through_json():
     spec = _chimerge(special={"x": [-1], "c": [7, "z"]}, bins={"x": 2, "c": 1})
     data = spec.to_dict()
-    assert data["format_version"] == 2
+    # The special codes of c make it format version 3.
+    assert data["format_version"] == 3
     entry = data["variables"][1]
-    assert list(entry) == ["name", "kind", "groups", "unseen", "table"]
+    assert list(entry) == ["name", "kind", "special", "groups", "unseen", "table"]
+    assert entry["special"] == [7, "z"]
     assert entry["groups"] == [
         {"group": 7, "categories": [7]},
         {"group": "z", "categories": ["z"]},
@@ -376,11 +378,6 @@ def test_a_grouped_column_without_values_to_group_warns():
             r"options names categorical columns without a grouping, which keep their labels",
         ),
         (
-            {"special": {"c": ["a"]}},
-            r"special names categorical columns without a grouping, which keep their labels: "
-            r"\['c'\]",
-        ),
-        (
             {"method": {"c": "rare"}, "special": {"c": [True]}},
             "special of column 'c' must be non-missing labels other than booleans, got True",
         ),
@@ -447,11 +444,11 @@ def test_bank_categories_group_and_encode_the_later_sample(bank):
 
 
 def test_the_newest_format_version_is_a_class_constant():
-    assert BinningSpec.FORMAT_VERSION == 2
+    assert BinningSpec.FORMAT_VERSION == 3
     assert _fit().format_version == 1 and _chimerge().format_version == 2
     data = _chimerge().to_dict()
     data["format_version"] = BinningSpec.FORMAT_VERSION + 1
-    with pytest.raises(ValueError, match="format_version 3 is newer than 2"):
+    with pytest.raises(ValueError, match="format_version 4 is newer than 3"):
         BinningSpec.from_dict(data)
 
 
@@ -667,17 +664,21 @@ def test_fit_does_not_mutate_the_given_groups():
     ]
 
 
-def test_the_summary_counts_special_codes_of_grouped_columns_as_groups():
+def test_the_summary_leaves_the_special_codes_of_grouped_columns_out():
     spec = _fit(groups={"c": {"a": "a", "b": "b"}}, special={"x": [-1], "c": ["c"]})
     summary = spec.summary()
-    # c: the code c (0, 1) with share 0.1, a (2, 2), b (3, 1) and missing (0, 1).
+    # c: the code c (0, 1) with share 0.1, a (2, 2) and b (3, 1) with 0.4 each, and missing
+    # (0, 1) with 0.1. The code and the missing group are left out of the min_* columns.
     assert summary.loc["c", "bins"] == 4 and summary.loc["c", "trend"] is None
     np.testing.assert_allclose(
         summary.loc[
             "c", ["min_bin_share", "min_bin_events", "missing_share", "special_share"]
         ].astype(float),
-        [0.1, 0, 0.1, np.nan],
+        [0.4, 1, 0.1, 0.1],
     )
+    # The grouping of a fitted grouping keeps the code as a group of its own.
+    rare = _rare(special={"x": [-1], "c": ["c"]})
+    assert rare.summary().loc["c", "special_share"] == 0.1
 
 
 @pytest.mark.parametrize(
@@ -723,3 +724,122 @@ def test_the_summary_counts_special_codes_of_grouped_columns_as_groups():
 def test_invalid_given_groups(kwargs, message):
     with pytest.raises(ValueError, match=message):
         fit_spec(FRAME, TARGET, **{"bins": 2, **kwargs})
+
+
+# Format 3 (kivi 1.12): recorded special codes and the group of missing values.
+
+
+def test_the_special_codes_of_a_grouped_column_are_recorded():
+    for spec in (
+        _rare(special={"x": [-1], "c": ["c", "z"]}),
+        _chimerge(special={"x": [-1], "c": ["c", "z"]}, bins={"x": 2, "c": 1}),
+        _fit(groups={"c": {"a": "a", "b": "b"}}, special={"x": [-1], "c": ["c", "z"]}),
+    ):
+        assert dict(spec.special) == {"x": (-1,), "c": ("c", "z")}
+        assert spec.format_version == 3
+        assert BinningSpec.from_json(spec.to_json()) == spec
+    # A grouped column without codes keeps format version 2.
+    assert dict(_rare().special) == {"x": (-1,)} and _rare().format_version == 2
+
+
+@pytest.mark.parametrize(
+    "codes,message",
+    [
+        (("z",), "^special code 'z' of column 'c' must be a category of its grouping$"),
+        (
+            ("a",),
+            "^special code 'a' of column 'c' must be the only category of its group, but the "
+            "grouping also puts 'b' in the group 'b, a'$",
+        ),
+    ],
+)
+def test_the_constructor_keeps_each_special_code_in_a_group_of_its_own(codes, message):
+    with pytest.raises(ValueError, match=message):
+        BinningSpec(**_fields(special={"x": (-1,), "c": codes}))
+    # The code c is the only category of its group.
+    spec = BinningSpec(**_fields(special={"x": (-1,), "c": ("c",)}))
+    assert spec.summary().loc["c", "special_share"] == 0.1
+
+
+def test_missing_values_join_the_group_of_a_category():
+    spec = _fit(groups={"c": GIVEN}, missing={"c": "c"})
+    # "a, b" holds (5, 3); c holds (0, 1) and the missing value (0, 1).
+    table = spec.tables["c"]
+    assert _labels(table.index) == ["a, b", "c"]
+    np.testing.assert_array_equal(table[["non_event", "event"]], [[5, 3], [0, 2]])
+    expected = woe_table(group_categories(FRAME["c"].fillna("c"), GIVEN), TARGET)
+    np.testing.assert_array_equal(table.to_numpy(), expected.to_numpy())
+    assert spec.cut(FRAME)["c"].iloc[8] == "c"
+    assert spec.woe_transform(FRAME)["c"].iloc[8] == table.loc["c", "woe"]
+    assert spec.summary().loc["c", "missing_share"] == 0
+    # The value names a category, and the missing values join the group of that category.
+    merged = _chimerge(missing={"c": "a"})
+    assert _labels(merged.tables["c"].index) == ["b, a", "c"]
+    np.testing.assert_array_equal(merged.tables["c"]["event"], [4, 1])
+    assert merged.groups == _chimerge().groups
+    assert BinningSpec.from_json(merged.to_json()) == merged
+
+
+def test_missing_values_may_join_a_special_code_of_a_grouped_column():
+    spec = _rare(special={"x": [-1], "c": ["c"]}, missing={"c": "c"})
+    assert _labels(spec.tables["c"].index) == ["c", "a", "b"]
+    assert spec.tables["c"].loc["c", "event"] == 2
+    # The code and the missing value make up the special share; no missing group is left.
+    np.testing.assert_allclose(
+        spec.summary()
+        .loc["c", ["min_bin_share", "min_bin_events", "missing_share", "special_share"]]
+        .astype(float),
+        [0.4, 1, 0, 0.2],
+    )
+
+
+def test_missing_values_join_an_unseen_group_only_through_missing():
+    # Without missing values in development, the unseen group takes them; missing wins over it.
+    frame = FRAME.dropna()
+    target = TARGET[frame.index]
+    arguments = {"bins": 2, "special": {"x": [-1]}, "method": {"c": "rare"}}
+    arguments["options"] = {"c": {"min_share": 0.2}}
+    unseen = {"x": "raise", "c": {"group": "other"}}
+    spec = fit_spec(frame, target, unseen=unseen, missing={"c": "a"}, **arguments)
+    other = fit_spec(frame, target, unseen=unseen, **arguments)
+    new = pd.DataFrame({"x": [1.0], "c": [None]})
+    assert spec.cut(new)["c"].tolist() == ["a"]
+    assert spec.woe_transform(new)["c"].iloc[0] == spec.tables["c"].loc["a", "woe"]
+    assert other.woe_transform(new)["c"].iloc[0] == other.tables["c"].loc["other", "woe"]
+
+
+@pytest.mark.parametrize(
+    "kwargs,message",
+    [
+        (
+            {"groups": {"c": GIVEN}, "missing": {"c": "z"}},
+            "^missing of column 'c' must be a category of its grouping, got 'z'$",
+        ),
+        (
+            {"groups": {"c": {**GIVEN, "d": "d"}}, "missing": {"c": "d"}},
+            "^missing of column 'c' is 'd', whose group 'd' is not in the table of the column$",
+        ),
+        (
+            {"method": {"c": "rare"}, "missing": {"c": "z"}},
+            "^missing of column 'c' must be a category of its grouping, got 'z'$",
+        ),
+    ],
+)
+def test_invalid_missing_of_grouped_columns(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        _fit(**kwargs)
+
+
+def test_given_groups_with_missing_and_integer_weights_repeat_rows():
+    weights = pd.Series([1, 2, 0, 3, 1, 1, 2, 1, 1, 2])
+    rows = FRAME.index.repeat(weights)
+    arguments = {"groups": {"c": GIVEN}, "special": {"x": [-1], "c": ["z"]}, "missing": {"c": "a"}}
+    weighted = _fit(weights=weights, **arguments)
+    plain = fit_spec(
+        FRAME.loc[rows].reset_index(drop=True),
+        TARGET.loc[rows].reset_index(drop=True),
+        bins=2,
+        **arguments,
+    )
+    np.testing.assert_allclose(weighted.tables["c"].to_numpy(), plain.tables["c"].to_numpy())
+    assert _labels(weighted.tables["c"].index) == _labels(plain.tables["c"].index)

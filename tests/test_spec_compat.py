@@ -20,6 +20,21 @@ format version 2, with a column grouped by ``"rare"``, one grouped by
 ``"chimerge"`` and an ``unseen`` of ``{"group": ...}``. Both were fitted with
 weights, a special code, an ``unseen`` number and every numeric method.
 
+The 1.12.0 file has format version 3. It adds to the columns of 0.8.0 the
+special code ``"unknown"`` of ``job``, which ``"rare"`` groups, and of
+``contact``, which keeps its labels, and puts the missing values of
+``balance`` in the group of 0 and those of ``education`` in the group of
+``"unknown"``; `with_gaps` gives both columns missing values. It was written
+by the code of the pull request that added format 3, before the tag existed,
+with the version metadata of 1.12.0 and the source tree on the path::
+
+    mkdir -p "$TMP/meta-1.12.0/kivi-1.12.0.dist-info"
+    printf 'Metadata-Version: 2.1\\nName: kivi\\nVersion: 1.12.0\\n' \\
+        > "$TMP/meta-1.12.0/kivi-1.12.0.dist-info/METADATA"
+    PYTHONPATH="$TMP/meta-1.12.0:src" python tests/test_spec_compat.py 1.12.0
+
+The commands of 0.6.0 run on the tag v1.12.0 must write the same two files.
+
 A saved file is read and applied exactly. A fresh fit recomputes logarithms
 and sums, whose last digit NumPy can round differently on another processor,
 because it picks its vectorized routines by the instructions a CPU has. The
@@ -41,7 +56,7 @@ from kivi.spec import BinningSpec, fit_spec
 
 DATA = pathlib.Path(__file__).parent / "data"
 # The release that wrote each file and the format version it wrote.
-RELEASES = {"0.6.0": 1, "0.8.0": 2}
+RELEASES = {"0.6.0": 1, "0.8.0": 2, "1.12.0": 3}
 NUMERIC = ["balance", "age", "pdays", "duration", "campaign"]
 # The last digits of a fresh fit's floats may differ from the file's on another CPU.
 RTOL = 1e-12
@@ -49,8 +64,16 @@ RTOL = 1e-12
 
 def columns(release):
     """The columns of the specification of ``release``."""
-    grouped = ["job", "education"] if release == "0.8.0" else []
+    grouped = ["job", "education"] if release != "0.6.0" else []
     return [*NUMERIC, "housing", "contact", *grouped]
+
+
+def with_gaps(frame):
+    """Give ``balance`` and ``education`` missing values in some rows."""
+    return frame.assign(
+        balance=frame["balance"].mask(frame.index % 37 == 0),
+        education=frame["education"].mask(frame.index % 41 == 3),
+    )
 
 
 def fit(release):
@@ -63,25 +86,34 @@ def fit(release):
     method = {"age": "chimerge", "pdays": "tree", "duration": "monotonic", "campaign": "uniform"}
     options = {"age": {"initial_bins": 10}}
     unseen = {"contact": 0.0}
-    if release == "0.8.0":
+    special = {"pdays": [-1]}
+    newer = {}
+    if release != "0.6.0":
         method.update(job="rare", education="chimerge")
         options["job"] = {"min_share": 0.05}
         unseen["job"] = {"group": "other"}
+    if release == "1.12.0":
+        data = with_gaps(data)
+        special.update(job=["unknown"], contact=["unknown"])
+        newer["missing"] = {"balance": 0, "education": "unknown"}
     return fit_spec(
         data[columns(release)],
         data["target"],
         method=method,
         bins={"balance": 4},
-        special={"pdays": [-1]},
+        special=special,
         options=options,
         unseen=unseen,
         weights=1.0 + np.arange(len(data)) % 3,
+        **newer,
     )
 
 
 def encoded_frame(release):
     """Later rows to encode, with a contact and a job that the fit never saw."""
     frame = load_bank().iloc[3000:3200][columns(release)].copy()
+    if release == "1.12.0":
+        frame = with_gaps(frame)
     frame.iloc[0, frame.columns.get_loc("contact")] = "satellite"
     if "job" in frame:
         frame.iloc[1, frame.columns.get_loc("job")] = "astronaut"
@@ -143,7 +175,18 @@ def test_a_saved_file_loads_with_its_release_and_format(release):
     assert loaded.kivi_version == release
     assert loaded.format_version == RELEASES[release]
     assert list(loaded.columns) == columns(release)
-    assert bool(loaded.groups) == (RELEASES[release] == 2)
+    assert bool(loaded.groups) == (RELEASES[release] >= 2)
+    if RELEASES[release] == 3:
+        assert dict(loaded.special) == {
+            **dict.fromkeys(NUMERIC, ()),
+            "pdays": (-1,),
+            "contact": ("unknown",),
+            "job": ("unknown",),
+        }
+        assert dict(loaded.missing) == {"balance": 0, "education": "unknown"}
+    else:
+        assert dict(loaded.missing) == {}
+        assert all(loaded.kinds[name] == "numeric" for name in loaded.special)
 
 
 @pytest.mark.parametrize("release", RELEASES)
@@ -172,9 +215,18 @@ def test_a_saved_file_encodes_as_the_release_did(release):
     )
     # The unseen contact gets the number of the file; the unseen job the WOE of its group.
     assert encoded["contact"].iloc[0] == 0.0
+    loaded = BinningSpec.from_json(golden(release))
     if "job" in frame:
-        other = BinningSpec.from_json(golden(release)).tables["job"].loc["other", "woe"]
+        other = loaded.tables["job"].loc["other", "woe"]
         assert encoded["job"].iloc[1] == other
+    if release == "1.12.0":
+        # Missing values get the WOE of the groups of 0 and of "unknown".
+        gaps = frame["balance"].isna() & frame["education"].notna()
+        assert gaps.any() and frame["education"].isna().any()
+        filled = frame.assign(
+            balance=frame["balance"].fillna(0), education=frame["education"].fillna("unknown")
+        )
+        pd.testing.assert_frame_equal(encoded, loaded.woe_transform(filled), check_exact=True)
 
 
 def test_a_newer_format_version_is_rejected_with_its_number():

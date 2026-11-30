@@ -1618,8 +1618,8 @@ def changed(path, value):
         (changed(["scaling", "pdo"], "20"), "^pdo of scaling must be numbers, got '20'$"),
         (changed(["scaling", "pdo"], -20), "^pdo must be positive, got -20$"),
         (
-            changed(["binning", "format_version"], 3),
-            "^binning: format_version 3 is newer than 2",
+            changed(["binning", "format_version"], 4),
+            "^binning: format_version 4 is newer than 3",
         ),
         (changed(["binning"], None), "^binning: data must be a mapping, got NoneType$"),
         (changed(["points"], None), "^points must be a mapping by column, got null$"),

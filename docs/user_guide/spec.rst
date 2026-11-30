@@ -66,7 +66,7 @@ bin
 (192.0, 356.0]    188       0.080 -0.414  0.009
 (356.0, inf]       68       0.191  0.588  0.010
 
-Special codes must be numbers, and infinite values must be special codes, as in :func:`~kivi.binning.bin_edges`. The methods are ``"quantile"`` and ``"uniform"`` for ``bin_edges`` and ``"chimerge"``, ``"tree"``, ``"ks"``, ``"monotonic"`` and ``"optimal"`` for the supervised functions. ``bins`` is passed as ``bins`` to ``bin_edges`` and as ``max_bins`` to the others, and ``options`` holds their remaining arguments, such as ``alpha``, ``min_bin_share`` or the ``trend`` of :func:`~kivi.binning.optimal_edges`. ``"monotonic"`` uses the ``smoothing`` of the specification, so its trend holds in the tables; ``"optimal"`` needs none, because each of its bins holds both classes. ``weights`` passes sample weights to every binning function and to :func:`~kivi.woe.woe_table`.
+The special codes of a numeric column must be numbers, and infinite values must be special codes, as in :func:`~kivi.binning.bin_edges`. The methods are ``"quantile"`` and ``"uniform"`` for ``bin_edges`` and ``"chimerge"``, ``"tree"``, ``"ks"``, ``"monotonic"`` and ``"optimal"`` for the supervised functions. ``bins`` is passed as ``bins`` to ``bin_edges`` and as ``max_bins`` to the others, and ``options`` holds their remaining arguments, such as ``alpha``, ``min_bin_share`` or the ``trend`` of :func:`~kivi.binning.optimal_edges`. ``"monotonic"`` uses the ``smoothing`` of the specification, so its trend holds in the tables; ``"optimal"`` needs none, because each of its bins holds both classes. ``weights`` passes sample weights to every binning function and to :func:`~kivi.woe.woe_table`.
 
 .. note::
 
@@ -77,7 +77,7 @@ Special codes must be numbers, and infinite values must be special codes, as in 
 Grouping categorical columns
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A categorical column keeps its labels unless ``method`` names it with ``"rare"``, which pools rare categories with :func:`~kivi.binning.category_groups`, or ``"chimerge"``, which merges categories with similar event rates with :func:`~kivi.binning.chimerge_groups`; see :ref:`category-groups`. ``bins`` is then the ``max_groups`` of ``"chimerge"``, ``special`` holds labels such as ``"unknown"``, and ``options`` the other arguments of the grouping function, such as ``min_share`` or ``min_group_share``. A string ``method`` applies to the numeric columns only, so a categorical column is grouped only when a dict names it:
+A categorical column keeps its labels unless ``method`` names it with ``"rare"``, which pools rare categories with :func:`~kivi.binning.category_groups`, or ``"chimerge"``, which merges categories with similar event rates with :func:`~kivi.binning.chimerge_groups`; see :ref:`category-groups`. ``bins`` is then the ``max_groups`` of ``"chimerge"``, ``special`` holds labels such as ``"unknown"``, which stay out of the grouping as groups of their own, and ``options`` the other arguments of the grouping function, such as ``min_share`` or ``min_group_share``. A string ``method`` applies to the numeric columns only, so a categorical column is grouped only when a dict names it:
 
 >>> grouped = fit_spec(
 ...     development,
@@ -108,6 +108,13 @@ ValueError: column 'job': 2 value(s) have categories that its grouping does not 
 
 To change a grouping by hand, edit the dict and fit the column again with ``groups``, as :ref:`spec-adjusting` shows.
 
+The specification records the special codes of a categorical column, so that :meth:`~kivi.spec.BinningSpec.summary` can tell their groups from the others; see :ref:`spec-adjusting`. ``special`` also takes the codes of a categorical column without a grouping. Its labels are its groups already, so the codes change no group, but the specification records them all the same:
+
+>>> grouped.special["job"]
+('unknown',)
+>>> fit_spec(development, development["target"], columns=["contact"], special={"contact": ["unknown"]}).special
+{'contact': ('unknown',)}
+
 To give new categories the WOE of one of the groups, for example the group of rare categories, name it in ``unseen`` as ``{"group": label}``. :meth:`~kivi.spec.BinningSpec.cut` then assigns them to that group, and :meth:`~kivi.spec.BinningSpec.woe_transform` gives them its WOE, which follows the group when the column is fitted again. Missing values get it as well when the development sample had none:
 
 >>> to_other = fit_spec(
@@ -123,6 +130,57 @@ To give new categories the WOE of one of the groups, for example the group of ra
 ['other', 'primary']
 >>> to_other.woe_transform(new_education)["education"].round(3).tolist()
 [-0.411, -0.348]
+
+.. _spec-missing:
+
+Putting missing values in a group
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Missing values form a group of their own in every column, whose WOE rests on its own counts, and no binning constraint such as ``min_bin_share`` applies to it. When few values are missing, that WOE is mostly noise. Here 30 balances of the development sample are missing, and their single event gives the missing group a WOE beyond that of every interval:
+
+>>> gaps = development.assign(balance=development["balance"].mask(development.index % 100 == 0))
+>>> separate = fit_spec(
+...     gaps,
+...     gaps["target"],
+...     columns=["balance"],
+...     method={"balance": "monotonic"},
+...     bins={"balance": 4},
+... )
+>>> separate.tables["balance"][["total", "event_rate", "woe"]].round(3)
+                 total  event_rate    woe
+bin
+(-inf, 68.25]      743       0.069 -0.577
+(68.25, 195.15]    297       0.098 -0.193
+(195.15, 889.0]    891       0.113 -0.026
+(889.0, inf]      1039       0.160  0.371
+NaN                 30       0.033 -1.336
+
+``missing`` puts the missing values of a column in the group of a value instead. Here a missing balance counts as a zero balance:
+
+>>> merged = fit_spec(
+...     gaps,
+...     gaps["target"],
+...     columns=["balance"],
+...     method={"balance": "monotonic"},
+...     bins={"balance": 4},
+...     missing={"balance": 0},
+... )
+>>> merged.tables["balance"][["total", "event_rate", "woe"]].round(3)
+                 total  event_rate    woe
+bin
+(-inf, 68.25]      773       0.067 -0.599
+(68.25, 195.15]    297       0.098 -0.193
+(195.15, 889.0]    891       0.113 -0.026
+(889.0, inf]      1039       0.160  0.371
+>>> np.array_equal(merged.edges["balance"], separate.edges["balance"])
+True
+
+The edges and groupings are fitted without the missing values, as without ``missing``; only the table changes, and it is the table of ``gaps["balance"].fillna(0)``. :meth:`~kivi.spec.BinningSpec.cut` and :meth:`~kivi.spec.BinningSpec.woe_transform` put the missing values of every later sample in the same group, also when the development sample had none, so they never depend on the ``unseen`` policy:
+
+>>> merged.cut(monitoring.head(2).assign(balance=[np.nan, 0.0]))["balance"].tolist()
+[Interval(-inf, 68.25, closed='right'), Interval(-inf, 68.25, closed='right')]
+
+The value of a numeric column is a number or one of its special codes, and that of a categorical column a category of its grouping or, without a grouping, one of its labels. Its group must have development observations. Which group takes the missing values is a modelling decision, such as treating a missing income as the lowest income, so kivi never chooses it from the event rates, which for a small missing group are mostly noise. ``missing_share`` in the summary points to the columns where the decision is worth making.
 
 .. _spec-adjusting:
 
@@ -143,7 +201,7 @@ contact   categorical     3  0.215        None
 housing   categorical     2  0.108        None
 job       categorical    12  0.137        None
 
-The other columns describe the size of the bins. ``min_bin_share`` is the smallest share of the sample in an interval or a category, and ``min_bin_events`` the smallest number of events or non-events in one, as in the ``min_bin_events`` of :func:`~kivi.binning.optimal_edges`; a 0 means that the WOE of a bin rests on the smoothing. Both leave out the groups of missing values and special codes, whose shares are ``missing_share`` and ``special_share``:
+The other columns describe the size of the bins. ``min_bin_share`` is the smallest share of the sample in an interval or a category, and ``min_bin_events`` the smallest number of events or non-events in one, as in the ``min_bin_events`` of :func:`~kivi.binning.optimal_edges`; a 0 means that the WOE of a bin rests on the smoothing. Both leave out the groups of missing values and special codes, whose shares are ``missing_share`` and ``special_share``. A column of ``missing`` has no missing group, so its ``missing_share`` is 0, and its missing values count in the ``min_*`` of the group that takes them:
 
 >>> summary[["min_bin_share", "min_bin_events", "missing_share", "special_share"]].round(3)
           min_bin_share  min_bin_events  missing_share  special_share
@@ -156,7 +214,16 @@ contact           0.060            25.0            0.0            NaN
 housing           0.433           147.0            0.0            NaN
 job               0.008             4.0            0.0            NaN
 
-The special code -1 holds 82.5% of ``pdays``, and the oldest of the six ``age`` bands only 1.6% of the sample. The specification records the special codes of numeric columns only. Those of a grouped categorical column, such as ``"unknown"`` for ``job`` in :ref:`spec-category-groups`, count as ordinary groups in ``min_bin_share`` and ``min_bin_events``, and ``special_share`` is NaN for every categorical column; look up the size of such a group in the table of its column.
+The special code -1 holds 82.5% of ``pdays``, and the oldest of the six ``age`` bands only 1.6% of the sample. ``spec`` records no special codes for its categorical columns, so their ``special_share`` is NaN and all their groups count in ``min_bin_share`` and ``min_bin_events``. A categorical column with codes in ``special``, such as ``job`` in :ref:`spec-category-groups`, is summarized like a numeric one: its group ``"unknown"`` holds 0.8% of the sample and is left out of the ``min_*`` columns:
+
+>>> grouped.summary()[["min_bin_share", "min_bin_events", "missing_share", "special_share"]].round(3)
+           min_bin_share  min_bin_events  missing_share  special_share
+variable
+job                0.070            44.0            0.0          0.008
+education          0.042            10.0            0.0            NaN
+poutcome           0.028            31.0            0.0            NaN
+
+A ``special_share`` of NaN means that the specification records no special codes for the column, not that it has none. Specifications saved by kivi 1.11 or earlier never record the codes of categorical columns, so for them the column is NaN even when ``special`` named such codes in the fit; look up the size of such a group in the table of its column.
 
 To change the bins of a column, fit it again on the development sample with new settings and put it in place of the old one with :meth:`~kivi.spec.BinningSpec.replace_columns`. Any method and option of :func:`~kivi.spec.fit_spec` can refit a column. Here ``age`` gets three bands, which keep its U shape with larger bins:
 
@@ -174,7 +241,7 @@ bin
 (25.0, 60.0]   2843       0.108 -0.084
 (60.0, inf]      77       0.312  1.239
 
-The other columns keep their bins and their place. Because :func:`~kivi.spec.fit_spec` fits each column on its own, ``adjusted`` is the specification that a single call with these bins for ``age`` would have given. The specification does not record the sample weights, so a refit must pass the same ``weights`` and ``special`` codes as the first fit.
+The other columns keep their bins and their place. Because :func:`~kivi.spec.fit_spec` fits each column on its own, ``adjusted`` is the specification that a single call with these bins for ``age`` would have given. The specification does not record the sample weights, so a refit must pass the same ``weights``, ``special`` codes and ``missing`` values as the first fit.
 
 The ``groups`` argument of :func:`~kivi.spec.fit_spec` gives a categorical column a grouping by hand: a dict from category to group, like the result of :func:`~kivi.binning.category_groups`. The specification keeps it, and :meth:`~kivi.spec.BinningSpec.cut` applies it to every sample. To change an automatic grouping, edit its dict and fit the column again with it. Here the customers with an unknown education join those with a primary education:
 
@@ -313,13 +380,17 @@ The format
    * - ``format``
      - Always ``"kivi.BinningSpec"``.
    * - ``format_version``
-     - Version of the format: 2 when a column is grouped, otherwise 1, which earlier versions of kivi read as well. ``BinningSpec.FORMAT_VERSION`` is the newest version. A file with a newer version raises an error that asks for a newer kivi, instead of being read in part.
+     - Version of the format, the lowest that holds the specification, so that earlier versions of kivi read it as well: 3 when a categorical column has special codes or a column has ``missing``, otherwise 2 when a column is grouped, and 1 otherwise. ``BinningSpec.FORMAT_VERSION`` is the newest version. A file with a newer version raises an error that asks for a newer kivi, instead of being read in part.
    * - ``kivi_version``
      - Version of kivi that fitted the specification.
    * - ``smoothing``
      - Smoothing of the WOE tables. It records the fit: changing it, for example with ``dataclasses.replace``, recomputes nothing.
    * - ``variables``
-     - One entry per column, in order, with ``name``, ``kind`` (``"numeric"`` or ``"categorical"``), ``unseen`` (``"raise"``, a number or, for a grouped column, ``{"group": label}``) and ``table``, plus ``edges`` and ``special`` for numeric columns and ``groups`` for grouped categorical columns.
+     - One entry per column, in order, with ``name``, ``kind`` (``"numeric"`` or ``"categorical"``), ``unseen`` (``"raise"``, a number or, for a grouped column, ``{"group": label}``) and ``table``, plus ``edges`` for numeric columns, ``special`` for numeric columns and for categorical columns with special codes, ``groups`` for grouped categorical columns and ``missing`` for the columns of ``missing``.
+   * - ``special``
+     - The list of the special codes of the column. Every numeric column has the key, possibly with an empty list, and a categorical column only when it has codes (format version 3).
+   * - ``missing``
+     - The value whose group takes the missing values of the column (format version 3). The table of such a column has no ``null`` group.
    * - ``groups``
      - One entry per group, in order, with its label ``group`` and the list of its ``categories``.
    * - ``table``
@@ -357,4 +428,4 @@ Interval(68.75, 125.7, closed='right')
 
 .. note::
 
-   Software outside kivi that reads the file should bin with ``edges``, match ``special`` codes before intervals as :func:`kivi.binning.cut` does, and find the row of each interval by its two edges. An interval without development observations has no row. Intervals are closed on the right. An infinite value that is not a special code falls into no group, and :meth:`~kivi.spec.BinningSpec.woe_transform` treats it as unseen. For a grouped column, look up the category of each value in ``groups`` and then the row of its group; a category that ``groups`` does not list is unseen.
+   Software outside kivi that reads the file should bin with ``edges``, match ``special`` codes before intervals as :func:`kivi.binning.cut` does, and find the row of each interval by its two edges. An interval without development observations has no row. Intervals are closed on the right. An infinite value that is not a special code falls into no group, and :meth:`~kivi.spec.BinningSpec.woe_transform` treats it as unseen. For a grouped column, look up the category of each value in ``groups`` and then the row of its group; a category that ``groups`` does not list is unseen. A missing value belongs to the row ``null``, or, when the column has ``missing``, to the group of that value.
