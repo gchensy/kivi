@@ -135,16 +135,17 @@ class BinningSpec:
         `tables` and `unseen` do not have one entry per column, or if an
         entry is invalid: edges that do not increase from ``-inf`` to
         ``inf``, a missing or unsupported special code, a special code of a
-        grouped column that is not the only category of its group, a
-        grouping with a missing or unsupported category or group, a table
-        without a finite ``woe`` column or with a repeated group, a group of
-        a numeric column that is neither one of its special codes nor an
-        interval of its edges, a group of a grouped column that its grouping
-        lacks, a value of `missing` that is missing, falls into no group or
-        whose group the table lacks, a table with a group of missing values
-        for a column of `missing`, or an unseen policy that is neither
-        ``"raise"`` nor a finite number nor, for a grouped column, a group of
-        its table. Also if `smoothing` is not finite and positive or
+        grouped column that is not the only category of its group, a special
+        code of a categorical column that equals a boolean category or label
+        of the column, a grouping with a missing or unsupported category or
+        group, a table without a finite ``woe`` column or with a repeated
+        group, a group of a numeric column that is neither one of its special
+        codes nor an interval of its edges, a group of a grouped column that
+        its grouping lacks, a value of `missing` that is missing, falls into
+        no group or whose group the table lacks, a table with a group of
+        missing values for a column of `missing`, or an unseen policy that is
+        neither ``"raise"`` nor a finite number nor, for a grouped column, a
+        group of its table. Also if `smoothing` is not finite and positive or
         `kivi_version` is not a string.
 
     See Also
@@ -218,6 +219,11 @@ class BinningSpec:
             )
             for name, value in _entries(self.tables, names, "tables").items()
         }
+        for name, codes in special.items():
+            if kinds[name] == "categorical":
+                # As in fit_spec: a numeric code would match a boolean label, since True == 1.
+                labels = list(groups[name]) if name in groups else list(tables[name].index)
+                _check_boolean_codes(codes, labels, f"column {_validation.shown(name)}")
         missing = _checked_missing(self.missing, kinds, special)
         # The group of the missing values of each column of missing.
         fills = {
@@ -368,7 +374,9 @@ class BinningSpec:
             the grouping followed by the categories that it does not map and
             that no unseen group receives. Other categorical columns keep
             their dtype, unless the label that `missing` names does not fit
-            it; such a column is then of dtype object.
+            it, as in a column without values, which pandas reads as
+            float64; such a column then has dtype object, or str on
+            pandas 3 when all its labels are strings.
 
         Raises
         ------
@@ -1973,7 +1981,7 @@ def _missing_group(
     grouping: abc.Mapping[abc.Hashable, abc.Hashable] | None,
     table: pd.DataFrame,
 ) -> abc.Hashable:
-    """Return the group of the value of missing for one column, which must be in its table."""
+    """Return the label of the group of the value of missing for one column in its table."""
     where = f"missing of column {_validation.shown(name)}"
     if numeric is not None:
         edges, codes = numeric
@@ -1989,7 +1997,8 @@ def _missing_group(
         group = list(grouping.values())[key]
     else:
         group = value
-    if table.index.get_indexer(_validation.object_index([group]))[0] < 0:
+    position = table.index.get_indexer(_validation.object_index([group]))[0]
+    if position < 0:
         if numeric is None and grouping is None:
             raise ValueError(
                 f"{where} must be a label of its table, got {_validation.shown(value)}"
@@ -1998,7 +2007,8 @@ def _missing_group(
             f"{where} is {_validation.shown(value)}, whose group {_validation.shown(group)} is "
             "not in the table of the column"
         )
-    return group
+    # The label of the table, which may differ from an equal value, such as True from 1.
+    return table.index[position]
 
 
 def _filled(
@@ -2020,8 +2030,9 @@ def _filled(
     filled = groups.copy()
     try:
         filled[rows] = label
-    except TypeError:
-        # The label does not fit the dtype of the column, such as a number in a string column.
+    except (TypeError, ValueError):
+        # The label does not fit the dtype of the column, such as a number in a string column
+        # or a label in a column without values, which pandas reads as float64.
         filled = pd.Series(np.asarray(groups, dtype=object), dtype=object).array
         filled[rows] = label
     return filled

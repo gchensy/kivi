@@ -1754,6 +1754,11 @@ def test_missing_values_of_an_ungrouped_column_take_the_label_in_any_dtype():
         if dtype != "category":
             # The dtype that cut gives the column without missing.
             assert groups.dtype == plain.cut(new)["c"].dtype
+    # A column without values is read as float64, which cannot hold the label.
+    empty = pd.DataFrame({"c": [np.nan, np.nan]})
+    assert empty["c"].dtype == np.float64
+    assert spec.cut(empty)["c"].tolist() == ["b", "b"]
+    assert spec.woe_transform(empty)["c"].tolist() == [woe["b"], woe["b"]]
     # A categorical sample whose categories lack the label gets it as a new category.
     groups = spec.cut(pd.DataFrame({"c": pd.Categorical(["a", None], categories=["a"])}))["c"]
     assert groups.cat.categories.tolist() == ["a", "b"] and groups.tolist() == ["a", "b"]
@@ -1763,6 +1768,80 @@ def test_missing_values_of_an_ungrouped_column_take_the_label_in_any_dtype():
     mixed = fit_spec(pd.DataFrame({"c": ["a", 1, None, "a"]}), [0, 1, 1, 0], missing={"c": 1})
     groups = mixed.cut(pd.DataFrame({"c": pd.Series(["a", None], dtype="string")}))["c"]
     assert groups.dtype == object and groups.tolist() == ["a", 1]
+
+
+def test_missing_values_take_the_label_of_the_table():
+    # True == 1, so 1 names the group True, and the table, its JSON and cut keep True.
+    frame = pd.DataFrame({"b": [None, True, False, True, False, None] * 20})
+    spec = fit_spec(frame, [0, 1] * 60, missing={"b": 1})
+    assert [type(label) for label in spec.tables["b"].index] == [bool, bool]
+    assert spec.tables["b"].index.tolist() == [True, False]
+    assert json.loads(spec.to_json())["variables"][0]["table"][0]["bin"] is True
+    groups = spec.cut(pd.DataFrame({"b": [None, False]}))["b"].tolist()
+    assert groups == [True, False]
+    assert all(isinstance(label, (bool, np.bool_)) for label in groups)
+    assert spec.missing["b"] == 1 and type(spec.missing["b"]) is int
+    # A float value names a group with an integer label.
+    mixed = pd.DataFrame({"c": ["a", 1, None, 2] * 5})
+    spec = fit_spec(mixed, [0, 1, 1, 0] * 5, missing={"c": 1.0})
+    assert [type(label) for label in spec.tables["c"].index] == [str, int, int]
+    groups = spec.cut(pd.DataFrame({"c": [None, "a"]}))["c"].tolist()
+    assert groups == [1, "a"] and type(groups[0]) is int
+
+
+def test_the_merged_table_uses_the_smoothing():
+    spec = _fit(missing={"c": "c"}, smoothing=1.0)
+    expected = woe_table(FRAME["c"].fillna("c"), TARGET, smoothing=1.0)
+    np.testing.assert_array_equal(spec.tables["c"].to_numpy(), expected.to_numpy())
+    # c holds (0, 2): its zero non-event count becomes 1, so the non-event shares are
+    # 2 / 6, 3 / 6 and 1 / 6, and the event shares 2 / 5, 1 / 5 and 2 / 5.
+    assert spec.tables["c"].loc["c", "woe"] == pytest.approx(np.log(12 / 5), rel=1e-12)
+
+
+def test_missing_values_round_trip_with_infinite_and_interval_values():
+    infinite = fit_spec(
+        FRAME.assign(x=FRAME["x"].replace(-1.0, -INF)),
+        TARGET,
+        bins=2,
+        special={"x": [-INF]},
+        missing={"x": -INF},
+    )
+    assert infinite.to_dict()["variables"][0]["missing"] == {"float": "-inf"}
+    loaded = BinningSpec.from_json(infinite.to_json())
+    assert loaded == infinite and loaded.missing["x"] == -INF
+    bands = pd.cut(pd.Series([22, 37, 45, 61, 33, 58, None]), [0, 30, 60, 100])
+    spec = fit_spec(
+        pd.DataFrame({"band": bands}), [1, 0, 0, 1, 1, 0, 1], missing={"band": pd.Interval(30, 60)}
+    )
+    entry = spec.to_dict()["variables"][0]
+    assert entry["missing"] == {"interval": [30, 60], "closed": "right"}
+    loaded = BinningSpec.from_json(spec.to_json())
+    assert loaded == spec and loaded.missing["band"] == pd.Interval(30, 60)
+    new = pd.DataFrame({"band": pd.cut(pd.Series([None, 40]), [0, 30, 60, 100])})
+    assert loaded.cut(new)["band"].tolist() == [pd.Interval(30, 60), pd.Interval(30, 60)]
+    assert_frame_equal(loaded.woe_transform(new), spec.woe_transform(new))
+
+
+def test_the_constructor_rejects_special_codes_that_match_booleans():
+    frame = FRAME.assign(c=[True, False] * 5)
+    message = "^column 'c': special must not match booleans, got 1, which equals the value True$"
+    spec = fit_spec(frame, TARGET, columns=["c"])
+    with pytest.raises(ValueError, match=message):
+        dataclasses.replace(spec, special={"c": [1]})
+    data = spec.to_dict()
+    data["format_version"] = 3
+    data["variables"][0]["special"] = [1]
+    with pytest.raises(ValueError, match=message):
+        BinningSpec.from_dict(data)
+    # A grouped column is checked against the categories of its grouping.
+    grouped = fit_spec(frame, TARGET, columns=["c"], groups={"c": {True: "yes", False: "no"}})
+    with pytest.raises(ValueError, match=message):
+        dataclasses.replace(grouped, special={"c": [1]})
+    data = grouped.to_dict()
+    data["format_version"] = 3
+    data["variables"][0]["special"] = [1]
+    with pytest.raises(ValueError, match=message):
+        BinningSpec.from_dict(data)
 
 
 def test_missing_with_integer_weights_repeats_rows():

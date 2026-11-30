@@ -761,6 +761,19 @@ def test_the_constructor_keeps_each_special_code_in_a_group_of_its_own(codes, me
     assert spec.summary().loc["c", "special_share"] == 0.1
 
 
+def test_the_summary_finds_the_group_of_a_special_code_through_the_grouping():
+    # The code c is alone in the group "C", whose label differs from the code.
+    spec = _fit(groups={"c": {"a": "a", "b": "b", "c": "C"}}, special={"x": [-1], "c": ["c"]})
+    assert spec.groups["c"]["c"] == "C"
+    assert _labels(spec.tables["c"].index) == ["a", "b", "C", "<NA>"]
+    np.testing.assert_allclose(
+        spec.summary()
+        .loc["c", ["min_bin_share", "min_bin_events", "missing_share", "special_share"]]
+        .astype(float),
+        [0.4, 1, 0.1, 0.1],
+    )
+
+
 def test_missing_values_join_the_group_of_a_category():
     spec = _fit(groups={"c": GIVEN}, missing={"c": "c"})
     # "a, b" holds (5, 3); c holds (0, 1) and the missing value (0, 1).
