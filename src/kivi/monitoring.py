@@ -470,7 +470,8 @@ def information_table(
     ValueError
         If `groups` is not a DataFrame, has no rows, no columns, repeated
         column names or more than one level of column names, `target` or
-        `period` does not have one value per row, `target` has a label other
+        `period` is not one-dimensional or does not have one value per row,
+        `target` has a label other
         than 0, 1 or a missing value, `period` has a missing value, or a
         Series argument has an index other than that of `groups`. Also if
         `smoothing` is not finite and positive, or `weights` is not numeric,
@@ -773,9 +774,12 @@ def _period_iv(
     `rows` are the rows with a known outcome sorted by period, and the rows of
     period ``t`` are ``rows[bounds[t]:bounds[t + 1]]``. The groups of a period
     are counted in the order that ``kivi.woe.woe_table`` gives them, category
-    order for categorical groups and first appearance otherwise, so that
-    without weights the sum of the terms is that of its ``iv`` column to the
-    last digit.
+    order for categorical groups and first appearance otherwise, so that the
+    terms are summed in the same order. The shares can still differ from
+    those of ``woe_table`` in the last digit when their column sums round,
+    with fractional weights or smoothing, because ``kivi._counts.shares``
+    sums a column in an order that depends on the memory layout of the
+    counts, which ``woe_table`` takes from ``DataFrame.to_numpy``.
     """
     iv = np.full(len(bounds) - 1, np.nan)
     for number in range(len(bounds) - 1):

@@ -946,7 +946,8 @@ def test_information_table_weighted_rows_equal_weighted_woe_table(bank):
     for label, group in bank.groupby("quarter"):
         for column in VARIABLES:
             expected = woe_table(group[column], group["target"], weights=weights[group.index])
-            # Sums of fractional weights can differ in the last digit with the order of the sum.
+            # The column sums of the shares follow the memory layout of the counts, which
+            # woe_table takes from DataFrame.to_numpy, so they can round differently.
             assert table.loc[label, column] == pytest.approx(expected["iv"].sum(), rel=1e-12, abs=0)
 
 
@@ -1002,6 +1003,34 @@ def test_information_table_nullable_target_and_categorical_groups():
     # The missing group counts once its outcome is known.
     table = information_table(groups, [1, 0, 0, 1, 1], ["x"] * 5)
     assert table.loc["x", "band"] == pytest.approx(hand_iv([1, 1, 0], [1, 1, 1]))
+
+
+def test_information_table_leaves_out_groups_without_weight():
+    # The group "other" has a zero weight: woe_table leaves it out, and so does the table.
+    groups = pd.DataFrame({"housing": ["own", "rent", "other", "own", "rent"]})
+    weights = [1, 1, 0, 1, 1]
+    table = information_table(groups, [0, 1, 0, 0, 1], ["a"] * 5, weights=weights)
+    expected = woe_table(groups["housing"], [0, 1, 0, 0, 1], weights=weights)
+    assert table.loc["a", "housing"] == expected["iv"].sum()
+    assert table.loc["a", "housing"] == pytest.approx(hand_iv([2, 0], [0, 2]))
+
+
+def test_information_table_keeps_periods_with_weight_only_on_unknown_outcomes():
+    # Period b has weight, but only on outcomes that are not known: its row stays, with NaN.
+    groups = pd.DataFrame({"housing": ["own", "rent", "own", "rent"]})
+    table = information_table(
+        groups, [0, 1, np.nan, np.nan], ["a", "a", "b", "b"], weights=[1, 1, 2, 2]
+    )
+    assert table.index.tolist() == ["a", "b"]
+    assert np.isnan(table.loc["b", "housing"])
+
+
+def test_information_table_keeps_zero_weight_categorical_periods():
+    groups = pd.DataFrame({"housing": ["own", "rent", "own", "rent"]})
+    period = pd.Categorical(["q1", "q1", "q2", "q2"], categories=["q1", "q2"])
+    table = information_table(groups, [0, 1, 0, 1], period, weights=[1, 1, 0, 0])
+    assert table.index.tolist() == ["q1", "q2"]
+    assert np.isnan(table.loc["q2", "housing"])
 
 
 def test_information_table_drops_zero_weight_periods():
