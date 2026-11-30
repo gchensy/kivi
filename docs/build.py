@@ -8,8 +8,8 @@ new modules is integrated.
 ``python docs/build.py --update-po`` merges new and changed source strings
 into the catalog (changed ones are marked fuzzy) and stops.
 ``python docs/build.py --merge-po`` resolves a merge or rebase conflict in the
-catalog by keeping the translations of both sides, then updates it like
-``--update-po``.
+catalog by merging the translations of both sides entry by entry against their
+merge base, then updates it like ``--update-po``.
 ``python docs/build.py --release VERSION`` moves the release-note fragments
 into a section for VERSION dated today and deletes them. It refuses while any
 README row or user guide card is missing.
@@ -39,6 +39,7 @@ not_in_readme: dict[str, str] = {}
 api_entry = re.compile(
     r"^\s*\.\. auto(?:function|class|exception|method|data|attribute)::\s+([\w.]+)", re.MULTILINE
 )
+conflict_marker = re.compile(rb"^<{7}", re.MULTILINE)
 
 
 def sphinx(builder: str, output: Path, *options: str) -> None:
@@ -92,30 +93,68 @@ def update_catalog(template) -> None:
     print(f"Updated {catalog_path.relative_to(docs.parent)}; {len(pending)} entries to translate.")
 
 
+def conflict_stage(relative: str, stage: int) -> bytes | None:
+    """Return one stage of a conflicted file, or None when the index has no such stage."""
+    shown = subprocess.run(
+        ["git", "show", f":{stage}:{relative}"], cwd=docs.parent, capture_output=True
+    )
+    return None if shown.returncode else shown.stdout
+
+
+def translation(message) -> tuple:
+    return message.string, message.fuzzy
+
+
+def settled(message) -> bool:
+    return bool(message.string) and not message.fuzzy
+
+
+def take(entry, message) -> None:
+    """Give ``entry`` the translation and the fuzzy flag of ``message``."""
+    entry.string = message.string
+    if message.fuzzy:
+        entry.flags.add("fuzzy")
+    else:
+        entry.flags.discard("fuzzy")
+
+
 def merge_catalog() -> None:
-    """Union the two conflicting versions of the catalog, preferring settled translations."""
+    """Merge the two conflicting versions of the catalog entry by entry against their merge base.
+
+    An entry that one side left as it was in the base takes the other side's translation. Where the
+    base lacks the entry or both sides changed it, a settled translation beats an empty or fuzzy
+    one, and of two different settled translations the checked-out one is kept and reported.
+    """
     relative = catalog_path.relative_to(docs.parent).as_posix()
-    sides = []
-    for stage in (2, 3):  # 2 is the checked-out side, 3 the side being merged in
-        shown = subprocess.run(
-            ["git", "show", f":{stage}:{relative}"], cwd=docs.parent, capture_output=True
-        )
-        if shown.returncode:
-            sys.exit(f"{relative} has no merge conflict to resolve.")
-        sides.append(read_po(io.BytesIO(shown.stdout), locale="zh_CN"))
-    catalog, other = sides
+    # Stage 1 is the merge base, 2 the checked-out side and 3 the side being merged in.
+    # An add/add conflict has no stage 1.
+    base, ours, theirs = (conflict_stage(relative, stage) for stage in (1, 2, 3))
+    if ours is None or theirs is None:
+        sys.exit(f"{relative} has no merge conflict to resolve.")
+    if base is not None and conflict_marker.search(base):
+        # The virtual merge base of a criss-cross merge keeps the conflicts of its own merge.
+        print("  the merge base has conflicts of its own; merged both sides without it")
+        base = None
+    original = None if base is None else read_po(io.BytesIO(base), locale="zh_CN")
+    catalog = read_po(io.BytesIO(ours), locale="zh_CN")
     clashes = []
-    for message in other:
+    for message in read_po(io.BytesIO(theirs), locale="zh_CN"):
         if not message.id:
             continue
         entry = catalog.get(message.id, message.context)
-        settled = bool(message.string) and not message.fuzzy
         if entry is None:
             catalog[message.id] = message
-        elif settled and (not entry.string or entry.fuzzy):
-            entry.string = message.string
-            entry.flags.discard("fuzzy")
-        elif settled and entry.string != message.string:
+            continue
+        if translation(entry) == translation(message):
+            continue
+        before = None if original is None else original.get(message.id, message.context)
+        if before is not None and translation(before) == translation(entry):
+            take(entry, message)  # only the side being merged in changed it
+        elif before is not None and translation(before) == translation(message):
+            continue  # only the checked-out side changed it
+        elif settled(message) and not settled(entry):
+            take(entry, message)
+        elif settled(message) and settled(entry):
             clashes.append(message.id)
     write_catalog(catalog)
     for text in clashes:
