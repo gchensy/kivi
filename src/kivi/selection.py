@@ -579,6 +579,8 @@ def stepwise(
     p_remove: float = 0.10,
     direction: typing.Literal["forward", "backward", "both"] = "both",
     positive: bool = True,
+    include: abc.Sequence[abc.Hashable] | npt.ArrayLike | None = None,
+    max_variables: int | None = None,
     weights: npt.ArrayLike | None = None,
 ) -> pd.Index:
     """Select variables for a logistic regression by their p-values.
@@ -613,7 +615,21 @@ def stepwise(
         Keep every coefficient of the selected model positive. A variable
         enters only if all coefficients of the extended model are positive,
         and a variable whose coefficient is not positive is removed before
-        any other, starting with the smallest z statistic.
+        any other, starting with the smallest z statistic. The coefficients
+        of the variables of `include` must be positive too, but those
+        variables are never removed; see the Notes.
+    include : sequence, optional
+        Variables that every model of the selection keeps, whatever their
+        p-values, such as those that a policy or a regulator requires:
+        labels of columns of `X`, or positions when `X` is not a DataFrame.
+        Forward selection and selection in both directions start from them,
+        and no direction removes them. By default none.
+    max_variables : int, optional
+        The largest number of selected variables, those of `include`
+        included. Forward selection and selection in both directions add no
+        variable once it is reached. Backward elimination, once no variable
+        fails, goes on removing the variable with the largest p-value until
+        no more than `max_variables` are left. By default there is no limit.
     weights : array_like, optional
         Non-negative frequency weight of each row, as in
         `logistic_regression`. Integer weights select the same variables as
@@ -632,14 +648,20 @@ def stepwise(
     Raises
     ------
     SeparationError
-        If `direction` is ``"backward"`` and the model with every column
-        separates the classes.
+        If the model of the variables of `include` separates the classes, or
+        if `direction` is ``"backward"`` and the model with every column
+        does.
     ValueError
         If `X`, `target` or `weights` is invalid as described for
         `logistic_regression`, in every direction; if `p_enter` or
         `p_remove` is not greater than 0 and at most 1, or `p_enter` exceeds
-        `p_remove` when `direction` is ``"both"``; or if `direction` is not
-        one of the three options or `positive` is not a boolean.
+        `p_remove` when `direction` is ``"both"``; if `direction` is not
+        one of the three options or `positive` is not a boolean; if
+        `include` is not a sequence of distinct labels of columns of `X`, or
+        `max_variables` is not a positive integer or is smaller than the
+        number of variables of `include`; or if `positive` is True and the
+        model of the variables of `include` alone has a coefficient that is
+        not positive.
 
     Warns
     -----
@@ -663,6 +685,18 @@ def stepwise(
     both directions, a variable cannot enter if that would recreate a set of
     variables that was selected before, which guarantees that the selection
     stops.
+
+    The variables of `include` take part in every model but are never
+    tested: their p-values may exceed `p_enter` and `p_remove`. With
+    ``positive=True`` their coefficients must stay positive like those of
+    the other variables. The model of `include` alone must have positive
+    coefficients, or the selection raises an error before it starts. A
+    candidate whose entry would turn a coefficient of `include` negative
+    does not enter, and when a removal, or in backward elimination the
+    model of every column, leaves one of them not positive, the selected
+    variable outside `include` with the smallest z statistic is removed
+    next, until every coefficient is positive again. The selected model
+    therefore always has positive coefficients.
 
     kivi defines the WOE of a group as the log of its share of events over
     its share of non-events, so a higher WOE means a higher event rate. In a
@@ -694,6 +728,12 @@ def stepwise(
     ... })
     >>> stepwise(X, data["target"]).tolist()
     ['poutcome', 'contact', 'housing', 'loan', 'marital']
+
+    A variable that the policy requires stays, and `max_variables` caps the
+    model:
+
+    >>> stepwise(X, data["target"], include=["default"], max_variables=3).tolist()
+    ['poutcome', 'contact', 'default']
     """
     _check_level(p_enter, "p_enter")
     _check_level(p_remove, "p_remove")
@@ -711,21 +751,62 @@ def stepwise(
         raise ValueError(
             f"positive must be True or False, got {_validation.shown_argument(positive)}"
         )
+    if max_variables is not None:
+        _validation.check_count(max_variables, "max_variables")
     frame, values, labels, mass = _model_inputs(X, target, weights)
+    forced = (
+        []
+        if include is None
+        else _order(include, frame.columns, "include", required=False).tolist()
+    )
+    if max_variables is not None and max_variables < len(forced):
+        raise ValueError(
+            f"max_variables must not be smaller than the {len(forced)} variables of include, "
+            f"got {_validation.shown_argument(max_variables)}"
+        )
+    limit = values.shape[1] if max_variables is None else int(max_variables)
     # Every subset of independent columns is independent, so candidate models have full rank.
     _logit.check_independent(frame.columns, values, weighted=mass is not None)
     design = _logit.with_intercept(values)
-    selected = list(range(values.shape[1])) if direction == "backward" else []
+    selected = list(range(values.shape[1])) if direction == "backward" else list(forced)
     visited = {frozenset(selected)}
     fitted = None
+    if forced and (positive or direction != "backward"):
+        # The smallest model of the selection: it starts forward selection, and with positive
+        # its coefficients must be positive, because no removal can fix them.
+        fitted = _forced_fit(design, labels, mass, frame.columns, forced)
+        if positive:
+            failing = [
+                frame.columns[column]
+                for column, coef in zip(forced, fitted.coef[1:], strict=True)
+                if coef <= 0
+            ]
+            if failing:
+                raise ValueError(
+                    "include must name variables with positive coefficients when positive is "
+                    f"True, but the model of the variables of include gives "
+                    f"{_validation.shown_list(failing)} a coefficient of at most 0"
+                )
+        if direction == "backward":
+            fitted = None
     while True:
         if direction != "forward":
             fitted = _remove(
-                design, labels, mass, frame.columns, selected, visited, p_remove, positive, fitted
+                design,
+                labels,
+                mass,
+                frame.columns,
+                selected,
+                visited,
+                p_remove,
+                positive,
+                fitted,
+                forced,
+                limit,
             )
         if direction == "backward":
             break
-        entering = _enter(design, labels, mass, selected, visited, p_enter, positive, fitted)
+        entering = _enter(design, labels, mass, selected, visited, p_enter, positive, fitted, limit)
         if entering is None:
             break
         fitted = entering[1]
@@ -946,9 +1027,16 @@ def _ranking(
 
 
 def _order(
-    order: abc.Sequence[abc.Hashable] | npt.ArrayLike | None, columns: pd.Index
+    order: abc.Sequence[abc.Hashable] | npt.ArrayLike | None,
+    columns: pd.Index,
+    argument: str = "order",
+    *,
+    required: bool = True,
 ) -> npt.NDArray[np.intp]:
-    """Return the positions in `columns` of the labels of `order`, every column by default."""
+    """Return the positions in `columns` of the labels of `order`, every column by default.
+
+    `argument` names the argument in the messages, and `required` rejects an empty sequence.
+    """
     if order is None:
         return np.arange(len(columns))
     if (
@@ -956,20 +1044,22 @@ def _order(
         or not isinstance(order, (abc.Sequence, pd.Index, pd.Series, np.ndarray))
         or (isinstance(order, np.ndarray) and order.ndim != 1)
     ):
-        raise ValueError(f"order must be a sequence of X column labels, got {type(order).__name__}")
+        raise ValueError(
+            f"{argument} must be a sequence of X column labels, got {type(order).__name__}"
+        )
     labels = list(order)
-    if not labels:
-        raise ValueError("order must name at least one column of X, got []")
+    if not labels and required:
+        raise ValueError(f"{argument} must name at least one column of X, got []")
     positions = []
     for label in labels:
         try:
             position = columns.get_loc(label)
         except (KeyError, TypeError, pd.errors.InvalidIndexError):
             raise ValueError(
-                f"order must name columns of X, got {_validation.shown(label)}"
+                f"{argument} must name columns of X, got {_validation.shown(label)}"
             ) from None
         if position in positions:
-            raise ValueError(f"order must not repeat a column, got {_validation.shown(label)}")
+            raise ValueError(f"{argument} must not repeat a column, got {_validation.shown(label)}")
         positions.append(position)
     return np.array(positions, dtype=np.intp)
 
@@ -1026,11 +1116,17 @@ def _remove(
     p_remove: float,
     positive: bool,
     fitted: _logit.LogitFit | None,
+    forced: list[int] | None = None,
+    limit: int | None = None,
 ) -> _logit.LogitFit:
     """Remove failing variables from `selected` in place and return the fit of the rest.
 
-    `fitted` is the converged fit of `selected` when the last step added a variable.
+    `fitted` is the fit of `selected` when the last step added a variable or the selection
+    starts from `forced`. The variables of `forced` are never removed: with `positive`, a
+    coefficient of theirs that is not positive makes the free variable with the smallest z
+    leave. Once no variable fails, variables beyond `limit` leave by the largest p-value.
     """
+    free: npt.NDArray[np.bool_] | None = None
     start = None
     while True:
         if fitted is None:
@@ -1043,6 +1139,15 @@ def _remove(
         failing = p_value > p_remove
         if positive:
             failing |= coef <= 0
+        if forced:
+            free = np.array([column not in forced for column in selected], dtype=bool)
+            failing &= free
+            if positive and not failing.any() and (coef[~free] <= 0).any():
+                # Every free variable passes, so the smallest z is the largest p-value.
+                failing = free
+        if limit is not None and len(selected) > limit and not failing.any():
+            # Every free variable passes, so the smallest z, signed or not, is the largest p-value.
+            failing = np.ones(len(selected), dtype=bool) if free is None else free
         if not failing.any():
             return fitted
         # The signed z puts negative coefficients first; |z| orders by p-value without underflow.
@@ -1066,8 +1171,11 @@ def _enter(
     p_enter: float,
     positive: bool,
     fitted: _logit.LogitFit | None,
+    limit: int | None = None,
 ) -> tuple[int, _logit.LogitFit] | None:
-    """Return the best candidate to add and its fit, or None."""
+    """Return the best candidate to add and its fit, or None once `limit` is reached."""
+    if limit is not None and len(selected) >= limit:
+        return None
     start = None if fitted is None else np.r_[fitted.coef, 0.0]
     best: tuple[int, _logit.LogitFit] | None
     best, best_z = None, -np.inf
@@ -1087,6 +1195,27 @@ def _enter(
         if abs(trial.z[-1]) > best_z:
             best, best_z = (candidate, trial), abs(trial.z[-1])
     return best
+
+
+def _forced_fit(
+    design: npt.NDArray[np.float64],
+    labels: npt.NDArray[np.float64],
+    mass: npt.NDArray[np.float64] | None,
+    columns: pd.Index,
+    forced: list[int],
+) -> _logit.LogitFit:
+    """Fit the model of `forced`, naming `include` if it separates the classes."""
+    try:
+        fitted = _fit(design[:, _model_columns(forced)], labels, columns[forced], mass)
+    except SeparationError:
+        raise SeparationError(
+            f"the model of the variables of include, {_validation.shown_list(columns[forced])}, "
+            "separates the classes of target, so its maximum likelihood estimates do not exist; "
+            "leave a variable out of include or merge its bins"
+        ) from None
+    if not fitted.converged:
+        _logit.warn_not_converged(fitted, stacklevel=3)
+    return fitted
 
 
 def _warm_fit(

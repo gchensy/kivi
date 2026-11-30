@@ -1,5 +1,7 @@
 """Policy rules: the hits of each rule and the waterfall of a rule set.
 
+``rule_candidates`` searches numeric columns for thresholds that make risky
+rules, and ``apply_rules`` turns such threshold rules into rule columns.
 ``rule_table`` counts what each rule of a set hits, the hits that no other
 rule of the set shares and, with a target, the events among them.
 ``rule_set_table`` applies the rules one after the other, as a decision
@@ -14,6 +16,8 @@ those of declined applicants: they count in the hits but not in the known
 outcomes and events, as in ``kivi.strategy.swap_set``.
 """
 
+import contextlib
+import math
 import typing
 import warnings
 from collections import abc
@@ -24,7 +28,11 @@ import pandas as pd
 
 from . import _counts, _special, _validation, binning
 
-__all__ = ["rule_candidates", "rule_table", "rule_set_table"]
+__all__ = ["rule_candidates", "apply_rules", "rule_table", "rule_set_table"]
+
+# The columns of a table of threshold rules, as rule_candidates returns it and apply_rules reads it.
+_RULE_COLUMNS = ("variable", "operator", "threshold")
+_OPERATORS = (">", "<=")
 
 
 def rule_candidates(
@@ -117,6 +125,7 @@ def rule_candidates(
 
     See Also
     --------
+    apply_rules : Turn the chosen candidates into the rule columns of any sample.
     rule_table : Measure the rules again, for example on a validation sample.
     rule_set_table : Apply the chosen rules in order.
     kivi.binning.tree_edges : The cut points of ``method="tree"``.
@@ -128,11 +137,10 @@ def rule_candidates(
     (``">"``) or at or below (``"<="``) its ``threshold``. Missing values
     and special codes hit neither side. The count columns, from ``hits`` to
     ``lift``, are those of `rule_table`, in its order, and they are exactly
-    what `rule_table` reports, with the same weights, for the rule written as the boolean
-    column ``((frame[variable] > threshold) & ~frame[variable].isin(codes))
-    .fillna(False)`` (or ``<=``), where ``codes`` are the special codes of
-    the column. Without the exclusion of the codes a special code on the
-    chosen side would count as a hit. ``lift`` is the event rate of the hits
+    what `rule_table` reports, with the same weights, for the rule columns
+    that `apply_rules` makes from the table with the same `special`. A rule
+    column written by hand must leave out the special codes too, or a code on
+    the chosen side counts as a hit. ``lift`` is the event rate of the hits
     divided by the event rate of all rows with a known outcome, also those
     with a missing or special value, and ``event / known`` is ``event_rate``.
     A rule with no hit with a known outcome has no event rate and is never
@@ -256,11 +264,7 @@ def rule_candidates(
     for name in names:
         values = frame[name].reset_index(drop=True)
         _validation.check_finite_column(values, codes[name], name)
-        usable = values.notna().to_numpy(dtype=bool, copy=True)
-        if codes[name]:
-            usable &= (
-                _special.special_positions(values, _special.special_values(list(codes[name]))) < 0
-            )
+        column, usable = _thresholded(values, codes[name])
         rows = usable & fit
         if not rows.any() or labels[rows].nunique() < 2:
             message = (
@@ -279,10 +283,8 @@ def rule_candidates(
             min_bin_share=share,
             weights=None if mass is None else pd.Series(mass[rows], index=values.index[rows]),
         )
-        column = values.to_numpy(dtype=float, na_value=np.nan)
         for threshold in edges[1:-1]:
-            with np.errstate(invalid="ignore"):
-                sides = (usable & (column > threshold), usable & (column <= threshold))
+            sides = tuple(_hits(column, usable, operator, threshold) for operator in _OPERATORS)
             measured = []
             for side in sides:
                 hit, known_hit = _total(side, mass), _total(side & known, mass)
@@ -342,6 +344,192 @@ def rule_candidates(
     return result.iloc[order]
 
 
+def apply_rules(
+    frame: pd.DataFrame,
+    rules: pd.DataFrame,
+    *,
+    special: abc.Mapping[str, npt.ArrayLike] | None = None,
+) -> pd.DataFrame:
+    """Turn threshold rules, such as the candidates of `rule_candidates`, into rule columns.
+
+    Each rule names a variable, an operator and a threshold, and its column
+    is True for the rows whose value of the variable is above (``">"``) or at
+    or below (``"<="``) the threshold. The columns are what `rule_table` and
+    `rule_set_table` take, so rules found on a development sample can be
+    measured on a validation sample or applied to new applicants.
+
+    Parameters
+    ----------
+    frame : pandas.DataFrame
+        One row per applicant, with the columns that the rules name, such as
+        the development sample or a validation sample.
+    rules : pandas.DataFrame
+        One row per rule, indexed by distinct rule names, with the columns
+        ``variable`` (a numeric column of `frame` other than a boolean one),
+        ``operator`` (``">"`` or ``"<="``) and ``threshold`` (a finite
+        number). It is the result of `rule_candidates`, some of its rows or
+        a table written by hand; other columns are ignored.
+    special : mapping, optional
+        Special codes, column name to codes, as in `rule_candidates`. A value
+        equal to a code of its column hits no rule. The codes of columns that
+        no rule uses are checked but have no effect, also when `frame` lacks
+        those columns, so the `special` passed to `rule_candidates` can be
+        passed unchanged for some of its candidates.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One column of booleans per rule, named after the rule, in the order
+        of the rows of `rules`, with the index of `frame`. A column is True
+        where its rule hits. Without rules, the frame has no columns.
+
+    Raises
+    ------
+    ValueError
+        If `frame` or `rules` is not a DataFrame, `rules` lacks one of the
+        columns ``variable``, ``operator`` and ``threshold`` or has one of
+        them twice, has more than one level of rule names or repeats a rule
+        name, or a rule names a variable that is not exactly one column of
+        `frame`, is not numeric or is boolean, has an operator other than
+        ``">"`` and ``"<="`` or a threshold that is not a finite number. Also
+        if `special` is not a mapping or has a code that is missing, boolean
+        or not a number.
+
+    See Also
+    --------
+    rule_candidates : Search for threshold rules in the data.
+    rule_table : Count the hits and the events of each rule.
+    rule_set_table : Apply the rules in order, as a decision waterfall.
+
+    Notes
+    -----
+    Missing values and special codes hit no rule, on either side of the
+    threshold, as in `rule_candidates`. The codes are matched by equality,
+    as in `kivi.binning.cut`. On the sample that `rule_candidates` searched,
+    `rule_table` therefore reports for the columns exactly the count columns
+    of the candidates, from ``hits`` to ``lift``, given the same `special`
+    and weights.
+
+    The values and the thresholds are compared as 64-bit floats, as in
+    `rule_candidates`, so integers beyond :math:`2^{53}` are compared after
+    rounding. The special codes are matched without rounding.
+
+    Infinite values compare as numbers: ``inf`` is above every threshold
+    and ``-inf`` at or below every threshold, unless they are special codes.
+    `rule_candidates` rejects them in the columns that it searches, because
+    a bin cannot hold them, but a threshold applies to them as to any large
+    value, such as a ratio whose denominator is 0. This differs from
+    `kivi.binning.cut`, which rejects infinite values that are not special
+    codes, because ``pandas.cut`` would put ``-inf`` in no interval.
+
+    Rules on categories or on several variables are not threshold rules:
+    write them as columns of booleans and join them to the result.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from kivi.rules import apply_rules, rule_candidates, rule_table
+    >>> frame = pd.DataFrame({
+    ...     "age": [19, 22, 25, 31, 38, None],
+    ...     "income": [1200, -1, 2500, 1400, 3100, 1800],
+    ... })
+    >>> rules = pd.DataFrame(
+    ...     {"variable": ["age", "income"], "operator": ["<=", "<="], "threshold": [21, 1500]},
+    ...     index=["young", "low_income"],
+    ... )
+    >>> apply_rules(frame, rules, special={"income": [-1]})
+       young  low_income
+    0   True        True
+    1  False       False
+    2  False       False
+    3  False        True
+    4  False       False
+    5  False       False
+
+    The missing age and the code ``-1`` hit no rule. The candidates of
+    `rule_candidates` give the columns whose counts they report:
+
+    >>> sample = pd.DataFrame({"age": [19, 22, 25, 31, 38, 44, 52, 60, 28, 35]})
+    >>> target = [1, 1, 1, 0, 0, 0, 0, 0, 1, 0]
+    >>> candidates = rule_candidates(sample, target, min_hit_rate=0.1, min_lift=1.5)
+    >>> rule_table(apply_rules(sample, candidates), target)[["hits", "event", "lift"]]
+                 hits  event  lift
+    rule
+    age <= 28.0     4      4   2.5
+    """
+    if not isinstance(frame, pd.DataFrame):
+        raise ValueError(
+            f"frame must be a DataFrame with one column per variable, got {type(frame).__name__}"
+        )
+    if not isinstance(rules, pd.DataFrame):
+        raise ValueError(
+            f"rules must be a DataFrame with one row per rule, got {type(rules).__name__}"
+        )
+    absent = [name for name in _RULE_COLUMNS if name not in rules.columns]
+    if absent:
+        raise ValueError(
+            f"rules must have the columns 'variable', 'operator' and 'threshold', missing "
+            f"{_validation.shown_list(absent)}"
+        )
+    repeated = [name for name in _RULE_COLUMNS if (rules.columns == name).sum() > 1]
+    if repeated:
+        raise ValueError(f"rules has more than one column named {_validation.shown_list(repeated)}")
+    if isinstance(rules.index, pd.MultiIndex):
+        raise ValueError(f"rules must have one level of rule names, got {rules.index.nlevels}")
+    if rules.index.has_duplicates:
+        name = _validation.shown(rules.index[rules.index.duplicated()])
+        raise ValueError(f"rules must have distinct rule names, got {name} twice")
+    codes = _rule_codes(special)
+    prepared: dict[abc.Hashable, tuple[npt.NDArray[np.float64], npt.NDArray[np.bool_]]] = {}
+    hits = []
+    for name, variable, operator, threshold in zip(
+        rules.index, rules["variable"], rules["operator"], rules["threshold"], strict=True
+    ):
+        rule = _validation.shown(name)
+        if not isinstance(variable, abc.Hashable) or variable not in frame.columns:
+            raise ValueError(
+                f"rules must name a column of frame as variable, got "
+                f"{_validation.shown(variable)} for rule {rule}"
+            )
+        if not isinstance(frame.columns.get_loc(variable), int):
+            levels = frame.columns.nlevels
+            if levels > 1 and not (isinstance(variable, tuple) and len(variable) == levels):
+                # A label of the outer levels names a group of columns, even a group of one.
+                raise ValueError(
+                    f"rules must name a column of frame by its labels on all {levels} levels as "
+                    f"variable, got {_validation.shown(variable)} for rule {rule}"
+                )
+            raise ValueError(
+                f"frame has more than one column named {_validation.shown(variable)}, the "
+                f"variable of rule {rule}"
+            )
+        if not _validation.is_binned_dtype(frame[variable].dtype):
+            raise ValueError(
+                f"rules must name a numeric column that is not boolean as variable, got "
+                f"{_validation.shown(variable)} of dtype {frame[variable].dtype} for rule {rule}"
+            )
+        if not isinstance(operator, str) or operator not in _OPERATORS:
+            raise ValueError(
+                f"rules must have the operator '>' or '<=', got {_validation.shown(operator)} "
+                f"for rule {rule}"
+            )
+        number = np.nan
+        if not isinstance(threshold, (bool, np.bool_)) and _validation.is_real(threshold):
+            # An integer too large for a float is not a threshold that a float column can meet.
+            with contextlib.suppress(OverflowError):
+                number = float(threshold)
+        if not math.isfinite(number):
+            raise ValueError(
+                f"rules must have a finite number as threshold, got "
+                f"{_validation.shown(threshold)} for rule {rule}"
+            )
+        if variable not in prepared:
+            prepared[variable] = _thresholded(frame[variable], codes.get(variable, ()))
+        hits.append(_hits(*prepared[variable], operator, number))
+    matrix = np.column_stack(hits) if hits else np.zeros((len(frame), 0), dtype=bool)
+    return pd.DataFrame(matrix, index=frame.index, columns=rules.index)
+
+
 def rule_table(
     rules: pd.DataFrame,
     target: npt.ArrayLike | None = None,
@@ -397,6 +585,7 @@ def rule_table(
 
     See Also
     --------
+    apply_rules : Make the rule columns of threshold rules, such as candidates.
     rule_set_table : Apply the rules in order, as a decision waterfall.
     kivi.strategy.cutoff_table : The same summary for the cut-offs of a score.
     kivi.strategy.swap_set : Compare the decisions of two scores.
@@ -623,16 +812,18 @@ def rule_set_table(
     # The position of the first rule that hits each row, or the number of rules if none does.
     first = np.where(hits.any(axis=1), hits.argmax(axis=1), count)
     total = _total(np.ones(len(hits), dtype=bool), mass)
+    # Column j holds the new hits of rule j, the last column the rows that no rule hits. Their
+    # weights are summed like those of rule_table, so the new hits of the first rule are its hits
+    # and those of the last rule its unique hits, to the last digit.
+    groups = None if mass is None else (first == np.arange(count + 1)[:, None]).T
 
     def by_rule(selected: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Return the new rows of each rule and the rows left after it, of the selected rows."""
-        if mass is None:
+        if groups is None:
             codes = first if selected is None else first[selected]
             sums: np.ndarray = np.bincount(codes, minlength=count + 1)
         else:
-            sums = np.bincount(
-                first, weights=mass if selected is None else selected * mass, minlength=count + 1
-            )
+            sums = _sums(groups if selected is None else groups & selected[:, None], mass)
         # The rows that no rule up to rule j hits: those first hit after it, or never.
         left = np.cumsum(sums[::-1])[::-1][1:]
         return sums[:count], left
@@ -694,7 +885,8 @@ def _inputs(
                 "the rule hits when its data are missing"
             )
         columns.append(_validation.as_flags(values, argument))
-    hits = np.column_stack(columns)
+    # In Fortran order, so that the column of each rule is contiguous for the sums.
+    hits = np.stack(columns).T
     outcomes = None
     if target is not None:
         length = len(_validation.as_series(target, "target"))
@@ -713,11 +905,63 @@ def _inputs(
     return hits, mass, outcomes
 
 
+def _rule_codes(
+    special: abc.Mapping[str, npt.ArrayLike] | None,
+) -> dict[abc.Hashable, tuple[float, ...]]:
+    """Return the checked special codes of ``apply_rules``, column name to codes."""
+    if special is None:
+        return {}
+    if not isinstance(special, abc.Mapping):
+        raise ValueError(
+            f"special must be a mapping from column names to codes, got {type(special).__name__}"
+        )
+    # The keys that no rule uses are ignored, also when frame lacks them, but their codes are
+    # checked all the same.
+    codes: dict[abc.Hashable, tuple[float, ...]] = {}
+    for name, value in special.items():
+        codes[name] = _validation.checked_codes(
+            value, f"special codes of column {_validation.shown(name)}"
+        )
+    return codes
+
+
+def _thresholded(
+    values: pd.Series, codes: tuple[float, ...]
+) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.bool_]]:
+    """Return a numeric column as floats and the rows a threshold rule may hit.
+
+    Those are the rows with a value that is neither missing nor a special code.
+    ``rule_candidates`` and ``apply_rules`` share this, so that the columns of
+    ``apply_rules`` hit exactly the rows that the candidates count.
+    """
+    usable = values.notna().to_numpy(dtype=bool, copy=True)
+    if codes:
+        usable &= _special.special_positions(values, _special.special_values(list(codes))) < 0
+    return values.to_numpy(dtype=float, na_value=np.nan), usable
+
+
+def _hits(
+    column: npt.NDArray[np.float64], usable: npt.NDArray[np.bool_], operator: str, threshold: float
+) -> npt.NDArray[np.bool_]:
+    """Return the rows that the rule ``column <operator> threshold`` hits among the usable ones."""
+    with np.errstate(invalid="ignore"):
+        side = column > threshold if operator == ">" else column <= threshold
+    return usable & side
+
+
 def _sums(selected: np.ndarray, mass: np.ndarray | None) -> np.ndarray:
-    """Column sums of a boolean matrix: counts without weights, else sums of the weights."""
+    """Column sums of a boolean matrix: counts without weights, else sums of the weights.
+
+    Each column of weights is summed on its own, as `_total` sums them, so the
+    sums of a rule do not depend on the other columns and equal those that
+    ``rule_candidates`` reports for it to the last digit.
+    """
     if mass is None:
         return selected.sum(axis=0, dtype=np.int64)
-    return np.where(selected, mass[:, None], 0.0).sum(axis=0)
+    # Contiguous columns make the masks faster to apply; the sums are the same. The callers pass
+    # matrices in Fortran order already, so this copies nothing.
+    columns = np.asfortranarray(selected).T
+    return np.array([_total(column, mass) for column in columns], dtype=np.float64)
 
 
 def _total(selected: np.ndarray, mass: np.ndarray | None) -> float:
