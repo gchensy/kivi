@@ -118,16 +118,25 @@ def take(entry, message) -> None:
         entry.flags.discard("fuzzy")
 
 
+def orphaned(before, *sides) -> bool:
+    """Whether one side changed the translation of ``before`` and the other side lost the entry."""
+    found = [side.get(before.id, before.context) for side in sides]
+    kept = [entry for entry in found if entry is not None]
+    return len(kept) < len(found) and any(translation(e) != translation(before) for e in kept)
+
+
 def merge_catalog() -> None:
     """Merge the two conflicting versions of the catalog entry by entry against their merge base.
 
     An entry that one side left as it was in the base takes the other side's translation. Where the
     base lacks the entry or both sides changed it, a settled translation beats an empty or fuzzy
-    one, and of two different settled translations the checked-out one is kept and reported.
+    one, and of two different settled translations HEAD's (in a rebase, the upstream's) is kept and
+    reported. An entry whose translation one side changed while the other side removed or reworded
+    its text is reported too, because the template drops it and the change would be lost.
     """
     relative = catalog_path.relative_to(docs.parent).as_posix()
-    # Stage 1 is the merge base, 2 the checked-out side and 3 the side being merged in.
-    # An add/add conflict has no stage 1.
+    # Stage 1 is the merge base, 2 is HEAD (in a rebase, the upstream) and 3 the side being merged,
+    # replayed or picked. An add/add conflict has no stage 1.
     base, ours, theirs = (conflict_stage(relative, stage) for stage in (1, 2, 3))
     if ours is None or theirs is None:
         sys.exit(f"{relative} has no merge conflict to resolve.")
@@ -137,8 +146,14 @@ def merge_catalog() -> None:
         base = None
     original = None if base is None else read_po(io.BytesIO(base), locale="zh_CN")
     catalog = read_po(io.BytesIO(ours), locale="zh_CN")
+    other = read_po(io.BytesIO(theirs), locale="zh_CN")
+    orphans = (
+        []
+        if original is None
+        else [before.id for before in original if before.id and orphaned(before, catalog, other)]
+    )
     clashes = []
-    for message in read_po(io.BytesIO(theirs), locale="zh_CN"):
+    for message in other:
         if not message.id:
             continue
         entry = catalog.get(message.id, message.context)
@@ -151,16 +166,24 @@ def merge_catalog() -> None:
         if before is not None and translation(before) == translation(entry):
             take(entry, message)  # only the side being merged in changed it
         elif before is not None and translation(before) == translation(message):
-            continue  # only the checked-out side changed it
+            continue  # only HEAD changed it
         elif settled(message) and not settled(entry):
             take(entry, message)
         elif settled(message) and settled(entry):
             clashes.append(message.id)
     write_catalog(catalog)
     for text in clashes:
-        print(f"  both sides translate differently, kept the checked-out one: {text[:80]!r}")
+        print(
+            "  both sides translate differently, kept HEAD's (in a rebase, the upstream's): "
+            f"{text!r}"
+        )
+    for text in orphans:
+        print(
+            "  one side changed the translation and the other removed or reworded the text; "
+            f"apply the change to any reworded text: {text!r}"
+        )
     update_catalog(extract_template())
-    print(f"Translate any entries reported above, then `git add {relative}`.")
+    print(f"Check the entries listed above, translate the pending ones, then `git add {relative}`.")
 
 
 def release_notes(version: str) -> None:
