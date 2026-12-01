@@ -1,2 +1,0 @@
-* The READMEs are short: highlights, four charts, the table of steps, installation, the quickstart and links to the documentation. Their tables of every function and guide and their roadmap are gone, because the API reference, the index of the user guide and the release notes hold the same.
-* The home page of the documentation gains a section on the design principles of kivi, and the development guide a section on how kivi is tested.

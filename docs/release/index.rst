@@ -8,6 +8,34 @@ Changes merged since the last release.
 
 .. release-fragments::
 
+1.12.0 (2026-11-30)
+-------------------
+
+New
+^^^
+
+* ``kivi.monitoring.information_table`` gives the information value of every grouped variable in every period, on the known outcomes of the period, in a table shaped like that of ``stability_table``. With a development and a validation sample as two periods, it compares the IV of the bins on new data with that on the sample they were fitted on.
+
+* ``kivi.calibration.long_run_interval`` estimates the long-run average default rate of each grade from the one-year default rates of ``kivi.vintage.default_rate_table``, with its standard error and a confidence interval from Student's t distribution. ``lags`` gives the Newey-West standard error for default rates that depend on each other; its weights discount the dependence of overlapping windows, so the guide uses windows that do not overlap. The distance from the estimate to the upper bound is the margin of conservatism for the general estimation error, category C of the EBA guidelines, and the calibration guide has a new section on the margin of conservatism.
+
+* ``kivi.binning.ordinal_groups`` groups the levels of an ordered categorical, such as bands of employment length, into runs of adjacent levels. Of all such groupings it returns the one with the largest information value under the constraints of ``optimal_edges`` (``max_groups``, ``min_group_share``, ``min_group_events`` and ``trend``), found exactly by the same dynamic program with one fine bin per level. The result is a dict like that of ``chimerge_groups``, which ``group_categories`` and ``fit_spec(groups=)`` take; it maps every level, and a level that the reference lacks joins the group of the nearest observed level before it.
+
+* ``kivi.spec.fit_spec`` records the special codes of categorical columns in the specification, and accepts them for categorical columns without a grouping. ``BinningSpec.summary`` leaves their groups out of ``min_bin_share`` and ``min_bin_events`` and reports their share in ``special_share``, which stays NaN for a categorical column without recorded codes.
+* ``kivi.spec.fit_spec`` takes ``missing``, which puts the missing values of a column in the group of a given value. The edges and groupings are fitted without the missing values as before; the table counts them in that group, and ``BinningSpec.cut`` and ``BinningSpec.woe_transform`` put the missing values of every sample there.
+* A ``BinningSpec`` that uses either feature is saved in JSON format version 3, and ``BinningSpec.FORMAT_VERSION`` is 3. Every other specification is still saved in format version 1 or 2, which earlier versions of kivi read.
+
+Changed
+^^^^^^^
+
+* The home page and the index of the user guide describe ``ordinal_groups``, ``information_table``, ``long_run_interval``, the special codes of categorical columns and the ``missing`` of ``fit_spec``. The compatibility page lists the results of ``information_table`` and ``long_run_interval`` and format version 3 of a binning specification, and the glossary adds the margin of conservatism and the grouping of ordered categories.
+* The conventions page describes the ``level`` of ``long_run_interval``, the options of ``ordinal_groups``, the ``special`` and ``missing`` of ``fit_spec``, the unknown outcomes of ``information_table`` and the default rates that ``long_run_interval`` takes instead of weights.
+* The guide to WOE and IV compares the IV of the development and the validation sample with ``information_table``, the validation guide and the risk modeling workflow point to the margin of conservatism, and the tutorial watches the IV of the characteristics of its scorecard by quarter.
+
+* The READMEs are short: highlights, four charts, the table of steps, installation, the quickstart and links to the documentation. Their tables of every function and guide and their roadmap are gone, because the API reference, the index of the user guide and the release notes hold the same.
+* The home page of the documentation gains a section on the design principles of kivi, and the development guide a section on how kivi is tested.
+
+* ``kivi.spec.fit_spec`` now records the special codes that ``special`` gives a grouped categorical column, as in ``fit_spec(..., method={"job": "rare"}, special={"job": ["unknown"]})``, which kivi 1.11 left out of the specification. ``BinningSpec.summary`` of such a specification therefore leaves those groups out of ``min_bin_share`` and ``min_bin_events`` and reports their share in ``special_share`` instead of NaN, and ``to_json`` writes it in format version 3, which kivi 1.11 and earlier cannot read. Specifications loaded from files of format version 1 or 2 summarize and encode as before, and the groups, tables and encodings of a fit are unchanged.
+
 1.11.0 (2026-11-29)
 -------------------
 
