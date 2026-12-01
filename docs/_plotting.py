@@ -1369,8 +1369,9 @@ def interval_panels(yearly: pd.DataFrame, interval: pd.DataFrame):
     ``yearly`` is a default_rate_table with one start per year and ``interval`` its
     long_run_interval; the title of each panel gives the margin, ``upper - estimate``.
     """
-    fig, axes = plt.subplots(2, -(-len(interval) // 2), figsize=(8, 5.4))
-    for ax, (grade, row) in zip(axes.flat, interval.iterrows(), strict=True):
+    rows = -(-len(interval) // 2)
+    fig, axes = plt.subplots(rows, 2, figsize=(8, 2.7 * rows), squeeze=False)
+    for ax, (grade, row) in zip(axes.flat, interval.iterrows(), strict=False):
         rate = yearly.xs(grade, level="grade")["event_rate"]
         x = np.arange(len(rate))
         ax.axhspan(
@@ -1379,12 +1380,14 @@ def interval_panels(yearly: pd.DataFrame, interval: pd.DataFrame):
         ax.axhline(row["estimate"], color=AMBER, linestyle="--", linewidth=1.6, label="estimate")
         ax.axhline(row["upper"], color=AMBER, linewidth=1.2)
         ax.plot(x, rate, color=BLUE, marker="o", linewidth=1, label="event_rate")
-        ax.set_title(f"{grade}: moc = {row['upper'] - row['estimate']:.2%}")
+        ax.set_title(f"{grade}: upper - estimate = {row['upper'] - row['estimate']:.2%}")
         ax.set_xticks(x, [str(start) for start in rate.index], fontsize=8.5)
         ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=1))
         ax.margins(x=0.08, y=0.12)
-    axes.flat[0].set_ylabel("event_rate")
-    axes.flat[2].set_ylabel("event_rate")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("event_rate")
+    for ax in axes[-1]:
+        ax.set_xlabel("start")
     for ax in axes.flat[len(interval) :]:
         ax.set_visible(False)
     handles, labels = axes.flat[0].get_legend_handles_labels()
