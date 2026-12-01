@@ -1,0 +1,11 @@
+{
+  "name": "kivi",
+  "description": "Teaches coding agents to do credit risk modeling with the kivi Python package: scorecards, validation, monitoring, strategy, IFRS 9, capital and LGD.",
+  "version": "1.12.0",
+  "author": {
+    "name": "gchensy"
+  },
+  "homepage": "https://gchensy.github.io/kivi/",
+  "repository": "https://github.com/gchensy/kivi",
+  "license": "MIT"
+}
