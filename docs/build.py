@@ -2,9 +2,9 @@
 
 ``python docs/build.py`` checks that every public name has an API entry and
 that the zh_CN catalog covers every source string, then writes both editions
-and a language chooser to docs/_build/html. It also lists the README rows and
-user guide cards that are still missing; these are filled in when a group of
-new modules is integrated.
+and a language chooser to docs/_build/html. It also lists the user guide
+pages that still lack a card on the index of the user guide; the cards are
+added when a group of new modules is integrated.
 ``python docs/build.py --update-po`` merges new and changed source strings
 into the catalog (changed ones are marked fuzzy) and stops.
 ``python docs/build.py --merge-po`` resolves a merge or rebase conflict in the
@@ -12,7 +12,7 @@ catalog by merging the translations of both sides entry by entry against their
 merge base, then updates it like ``--update-po``.
 ``python docs/build.py --release VERSION`` moves the release-note fragments
 into a section for VERSION dated today and deletes them. It refuses while any
-README row or user guide card is missing.
+user guide card is missing.
 """
 
 import argparse
@@ -33,9 +33,6 @@ build = docs / "_build"
 catalog_path = docs / "locale" / "zh_CN" / "LC_MESSAGES" / "kivi.po"
 editions = (("en", "en"), ("zh", "zh_CN"))
 package = docs.parent / "src" / "kivi"
-readmes = ("README.md", "README.zh-CN.md")
-# Public names that the README tables leave out on purpose. Exceptions are left out too.
-not_in_readme: dict[str, str] = {}
 api_entry = re.compile(
     r"^\s*\.\. auto(?:function|class|exception|method|data|attribute)::\s+([\w.]+)", re.MULTILINE
 )
@@ -267,30 +264,15 @@ def check_api_pages(modules: dict[str, list[str]]) -> None:
         sys.exit(f"{len(problems)} public names without an API entry.")
 
 
-def entry_point_gaps(modules: dict[str, list[str]]) -> list[str]:
-    """List the README rows and user guide cards that the integration still has to add."""
+def entry_point_gaps() -> list[str]:
+    """List the user guide pages that the integration still has to give a card."""
     guides = sorted(p.stem for p in (docs / "user_guide").glob("*.rst") if p.stem != "index")
-    gaps = []
-    for readme in readmes:
-        text = (docs.parent / readme).read_text(encoding="utf-8")
-        rows = "\n".join(line for line in text.splitlines() if line.startswith("|"))
-        for module, names in modules.items():
-            for name in names:
-                listed = re.search(rf"`kivi\.{module}\.{name}[`.(]", rows)
-                exempt = name.endswith("Error") or f"kivi.{module}.{name}" in not_in_readme
-                if not (listed or exempt):
-                    gaps.append(f"{readme} does not list kivi.{module}.{name}")
-        for page in guides:
-            for edition in ("en", "zh"):
-                if f"/{edition}/user_guide/{page}.html" not in text:
-                    gaps.append(f"{readme} does not link the {edition} edition of {page}")
     cards = (docs / "user_guide" / "index.rst").read_text(encoding="utf-8")
-    gaps += [
+    return [
         f"docs/user_guide/index.rst has no card for {page}"
         for page in guides
         if not re.search(rf"^\s+:link: {page}\s*$", cards, re.MULTILINE)
     ]
-    return gaps
 
 
 def report_gaps(gaps: list[str]) -> None:
@@ -349,7 +331,7 @@ def main() -> None:
         return
     modules = public_api()
     check_api_pages(modules)
-    gaps = entry_point_gaps(modules)
+    gaps = entry_point_gaps()
     if gaps:
         report_gaps(gaps)
     if args.release:

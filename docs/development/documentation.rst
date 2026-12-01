@@ -38,7 +38,7 @@ Where pages live
 * The tutorial section, ``docs/tutorial``, follows one project over several chapters, listed in the order of the project by the toctree of its index page. Each chapter starts with a collapsed ``dropdown`` that repeats the code of the earlier chapters that it needs, so that the page runs on its own. Results that only simulated data can give, such as the outcomes of rejected applicants, go in an ``admonition`` titled ``Simulation check`` with the class ``kivi-check``, and the steps of the project never depend on them.
 * The conventions, the compatibility promises and the glossary are ``docs/api/conventions.rst``, ``docs/api/compatibility.rst`` and ``docs/api/glossary.rst``. They come first in the API reference, and the index of the user guide links to the conventions and the glossary.
 * Page names are part of the URLs, and the language switch links each page to the page of the same name in the other edition. Change the title of a page rather than renaming or removing it.
-* The API page of a module and its topic guide have the same title. Its cards and its rows in the README use that title or a short form of it, such as WOE and IV.
+* The API page of a module and its topic guide have the same title. Its cards use that title or a short form of it, such as WOE and IV.
 
 Topic guides
 ------------
@@ -181,12 +181,12 @@ Some pages describe the library as a whole: ``README.md`` and ``README.zh-CN.md`
 * the order of the API reference;
 * the links to the previous and the next step in the openings of the guides next to a new one;
 * the terms of :doc:`/api/glossary` and the rules of :doc:`/api/conventions` that a new module adds;
-* the tables and the roadmap of both READMEs;
+* the highlights and the table of steps of both READMEs, which stay short: the full list of functions is the API reference, the list of guides is the index of the user guide, and the history is the release notes;
 * any sentence in :doc:`/release/migration` about functionality that is not ported yet.
 
 A pull request that adds a module lists in its description the glossary terms and the conventions that it needs, as it does for its charts.
 
-``python docs/build.py`` lists every public function that the API tables of the READMEs leave out, and every user guide page without a card on the index of the user guide or a link in the READMEs. ``python docs/build.py --release`` refuses to run until the list is empty.
+``python docs/build.py`` fails when an API page lacks an entry for a public name, and lists every user guide page without a card on the index of the user guide. ``python docs/build.py --release`` refuses to run until that list is empty.
 
 Publishing the documentation
 ----------------------------

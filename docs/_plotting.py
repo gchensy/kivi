@@ -1997,22 +1997,10 @@ def figure_lgd_ltv():
 
 
 README_FIGURES = {
-    "readme-features.svg": figure_transaction_features,
     "readme-woe.svg": figure_quickstart_woe,
-    "readme-iv.svg": figure_iv_ranking,
-    "readme-psi.svg": figure_psi_monitor,
     "readme-gains.svg": figure_gains,
-    "readme-vintage.svg": figure_vintage,
-    "readme-strategy.svg": figure_cutoff_curves,
-    "readme-reject.svg": figure_reject_factor,
     "readme-monitoring.svg": figure_monitoring_report,
-    "readme-lifetime.svg": figure_lifetime_term_structure,
-    "readme-capital.svg": figure_capital_risk_weights,
-    "readme-survival.svg": figure_survival_competing,
-    "readme-lgd.svg": figure_lgd_distribution,
-    "readme-lgd-ltv.svg": figure_lgd_ltv,
-    "readme-rules.svg": figure_rule_waterfall,
-    "readme-profit.svg": figure_profit_curves,
+    "readme-vintage.svg": figure_vintage,
 }
 
 
