@@ -80,7 +80,7 @@ Built for risk teams
       :link: user_guide/binning
       :link-type: doc
 
-      Fine and coarse classing, special values, ChiMerge, decision-tree, Best-KS and monotonic binning, optimal binning under limits on the share, the events and the WOE shape of every bin, binning of a continuous response such as an LGD, and grouped categories for logistic regression scorecards.
+      Fine and coarse classing, special values, ChiMerge, decision-tree, Best-KS and monotonic binning, optimal binning under limits on the share, the events and the WOE shape of every bin, binning of a continuous response such as an LGD, and grouped categories, including the adjacent levels of ordered ones, for logistic regression scorecards.
 
    .. grid-item-card:: WOE and IV
       :link: user_guide/woe_iv
@@ -146,7 +146,7 @@ Built for risk teams
       :link: user_guide/spec
       :link-type: doc
 
-      Review the bins of every variable in one table, fit a variable again or group its categories by hand, and save the binning and WOE of every variable as versioned JSON, so production groups new data exactly as development did.
+      Review the bins of every variable in one table, fit a variable again or group its categories by hand, choose the group of its missing values, and save the binning, the special codes and the WOE of every variable as versioned JSON, so production groups new data exactly as development did.
 
    .. grid-item-card:: Population stability
       :link: user_guide/psi

@@ -255,7 +255,7 @@ long_run_interval(
   - 每个等级一行，索引名为 `grade`。
   - 列为 `periods`、`estimate`（各期违约率的平均）、`se`（标准误）、`lower` 和 `upper`。`se`、`lower` 和 `upper` 与 `roc_auc_interval` 的列同名。
 - **算法：**
-  - 标准误用 Newey–West 估计，`lags` 是滞后期数。各期不重叠时取 0，这时就是 s/√T。按季取起点、看 12 个月的违约时，相邻的 4 期互相重叠，取 3。
+  - 标准误用 Newey–West 估计，`lags` 是滞后期数。各期不重叠时取 0，这时就是 s/√T。按季取起点、看 12 个月的违约时，相邻的 4 期互相重叠，取 3（审阅后更正：Bartlett 权重下这样仍然偏小，见第 5.1 节决定 14）。
   - 区间用自由度为 T − 1 的 t 分布。t 分位数由 `_stats.beta_quantile` 求得，不依赖 SciPy。
   - 区间是双侧的还是单侧的，见决定 12。
 - **特殊情况：**
@@ -355,7 +355,7 @@ long_run_interval(
 
 四个功能 PR 都经过独立审阅，审阅提出的修改由各自的作者完成，2026-11-30 依次合并：#131 `information_table`（6c7dc349）、#132 `ordinal_groups`（c824e194）、#133 `long_run_interval`（61f801b1）、#134 格式 3（56ef2f42）。实现时定下的口径：
 
-- **`information_table`：** 不加权时与 `woe_table` 逐位相同；加权时只到约 1e-12，因为 `_counts.shares` 的列求和顺序随数组的内存布局而变。不是类别的期间，权重总和为 0 时整行去掉。
+- **`information_table`：** 计数为整数、平滑为默认值时与 `woe_table` 逐位相同；权重不是整数或用了别的平滑值时只到约 1e-12，因为 `_counts.shares` 的列求和顺序随数组的内存布局而变。不是类别的期间，权重总和为 0 时整行去掉。
 - **`ordinal_groups`：**
   - 不是有序分类的输入（字符串、数字、无序分类）报 `ValueError`，不自动转换；
   - 所有行的权重都为 0 的水平，按没有观测处理（决定 11）；
@@ -365,6 +365,11 @@ long_run_interval(
   - `missing` 是 `BinningSpec` 的最后一个字段；
   - 每列的键依次为 `name`、`kind`、`edges`、`special`、`groups`、`missing`、`unseen`、`table`；
   - `ScorecardSpec` 仍是格式 1，内嵌的分箱规格可以是格式 3。
+
+集成 PR 与第 3 节的两处出入：
+
+- **教程按季度而不是按月给出 IV：** 一个月只有约 140 个违约，每月的 IV 跳动很大（`debt_to_income` 为 0.134、0.288、0.146），按季度约 430 个违约。
+- **`compatibility.rst` 中 `summary` 一行没有改写：** 这一行只列出列名，列名没有变化；`special_share` 和 `missing_share` 的含义写在 `summary` 的 docstring 和规格指南中。
 
 2026-11-30，用户采纳了审阅后的建议（“Yes, as recommended”）。其中两条改变了本稿的说法：
 
