@@ -5,7 +5,9 @@ recompute the examples shown in the pages and draw them; the pages call them
 from ``.. plot::`` directives. Chart labels use column and parameter names so
 that the same images serve the English and Chinese editions.
 
-``python docs/_plotting.py`` refreshes the README images in docs/_static.
+``python docs/_plotting.py`` refreshes the README images in docs/_static. The other
+readme-*.svg files there are frozen: the READMEs of kivi 1.11.0 and earlier, which PyPI
+keeps, link to them on master, so they stay although no README uses them now.
 """
 
 import warnings

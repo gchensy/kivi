@@ -32,12 +32,12 @@ derive point-in-time features, screen and bin the variables, fit and scale the m
 
 ## ✨ Highlights
 
-- 🏦 **The whole credit risk model.** Point-in-time features, binning and WOE, variable selection, reject inference, the scorecard and its calibration with a margin of conservatism, LGD and EAD, cut-offs and policy rules, monitoring, the ECB's validation tests, IRB capital, vintages and the IFRS 9 expected credit loss.
-- 📐 **Fit once, apply everywhere.** Edges, groupings, WOE tables, master scales and cut-offs are fitted on the development sample and applied unchanged to every later sample; `FeatureSpec`, `BinningSpec` and `ScorecardSpec` save them as versioned JSON for production.
+- 🏦 **The whole credit risk model.** Point-in-time features, binning and WOE, variable selection, reject inference, logistic and expert scorecards and their calibration with a margin of conservatism, LGD and EAD, cut-offs and policy rules, monitoring, the ECB's validation tests, IRB capital, vintages and the IFRS 9 expected credit loss.
+- 📐 **Fit once, apply everywhere.** Edges, groupings, WOE tables, master scales and cut-offs are fitted on the development sample and applied unchanged to every later sample. `FeatureSpec` saves the feature definitions, `BinningSpec` the edges, groupings and WOE tables, and `ScorecardSpec` the whole scorecard with its points, calibration and master scale, all as versioned JSON for production.
 - 🧩 **Nothing silently dropped.** Missing values, special codes such as `-1` and unseen categories get a group of their own or raise an error, and count tables keep the raw counts next to the smoothed shares.
-- ⚖️ **Sample weights throughout.** Integer weights count like repeated rows, in binning, the metrics, the model fits and the reports.
+- ⚖️ **Sample weights throughout.** Integer weights count like repeated rows, in binning, the metrics, the model fits and the reports; only quantile edges differ, because weighted quantiles do not interpolate.
 - 🐼 **Just pandas and NumPy at runtime.** matplotlib is needed only for the optional charts (`pip install "kivi[plot]"`); no Spark, no database drivers and no global random state.
-- 🧪 **Checked and documented.** CI compares the algorithms with scikit-learn, SciPy and statsmodels, and every example of the English and Chinese documentation runs as a test.
+- 🧪 **Checked and documented.** CI compares the re-implemented algorithms with scikit-learn, SciPy and statsmodels, reproduces published tables such as the risk weights of Annex 5 of Basel II, and runs every example of the English and Chinese documentation as a test.
 
 ## 📊 Gallery
 
@@ -64,7 +64,7 @@ derive point-in-time features, screen and bin the variables, fit and scale the m
   </tr>
 </table>
 
-`kivi.plotting` draws these and a dozen more charts straight from kivi's tables; see the [charts guide](https://gchensy.github.io/kivi/en/user_guide/plotting.html).
+`kivi.plotting` draws charts like these, and a dozen more, straight from kivi's tables; see the [charts guide](https://gchensy.github.io/kivi/en/user_guide/plotting.html).
 
 ## 🧭 How it works
 
