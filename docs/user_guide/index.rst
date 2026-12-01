@@ -32,7 +32,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: binning
       :link-type: doc
 
-      Quantile, uniform and custom edges, special values, merging fine bins, supervised binning by ChiMerge, decision trees, Best-KS and monotonic WOE, optimal binning under constraints on the share, the events and the WOE shape of every bin, the same binning of a continuous response such as an LGD, grouping the categories of categorical variables, and missing values.
+      Quantile, uniform and custom edges, special values, merging fine bins, supervised binning by ChiMerge, decision trees, Best-KS and monotonic WOE, optimal binning under constraints on the share, the events and the WOE shape of every bin, the same binning of a continuous response such as an LGD, grouping the categories of categorical variables and the adjacent levels of ordered ones, and missing values.
 
    .. grid-item-card:: Weight of evidence and information value
       :link: woe_iv
@@ -74,7 +74,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: calibration
       :link-type: doc
 
-      Prior correction, master scales built from PDs or fitted to default rates, tests of each grade's PD and of single PDs, the Brier decomposition, grade concentration, back-tests of LGDs and CCFs, Platt and isotonic recalibration, and calibration to a central tendency by a shift of the log odds or by quasi moment matching.
+      Prior correction, master scales built from PDs or fitted to default rates, tests of each grade's PD and of single PDs, the Brier decomposition, grade concentration, back-tests of LGDs and CCFs, Platt and isotonic recalibration, calibration to a central tendency by a shift of the log odds or by quasi moment matching, and the margin of conservatism of the long-run average default rate.
 
    .. grid-item-card:: LGD and EAD
       :link: lgd
@@ -98,7 +98,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: spec
       :link-type: doc
 
-      Bin a whole data frame at once, including category groupings fitted or set by hand, review the bins of every column in one table, fit columns again, and save the edges and WOE tables as versioned JSON for production scoring.
+      Bin a whole data frame at once, including category groupings fitted or set by hand, the special codes of categorical columns and a chosen group for missing values, review the bins of every column in one table, fit columns again, and save the edges and WOE tables as versioned JSON for production scoring.
 
    .. grid-item-card:: Population stability index
       :link: psi
@@ -110,7 +110,7 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
       :link: monitoring
       :link-type: doc
 
-      A per-period report of the population, the known outcomes, AUC, Gini, KS and PSI of a score, and the PSI of every variable by period.
+      A per-period report of the population, the known outcomes, AUC, Gini, KS and PSI of a score, and the PSI and the IV of every variable by period.
 
    .. grid-item-card:: Model validation
       :link: validation

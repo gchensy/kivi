@@ -32,18 +32,18 @@
 
 ## ✨ 特性
 
-- 🏦 **为风控团队打造。** 完整覆盖信用评分卡项目：由交易流水和还款历史计算的特征、单变量概况、分箱、变量筛选、拒绝推断、逻辑回归或基于两两比较的专家权重、分值刻度、模型评估、基于主标尺的校准和校准到长期平均违约率、清收 LGD 与 CCF、按预期损失和利润为截断点定价、政策规则、新规则的搜索及其决策瀑布表、部署与逐期监控、一年违约率以及监管机构对 PD、LGD 和 CCF 模型要求的验证检验、内部评级法资本要求，以及由还款计划构建的逾期面板、对已放款贷款的账龄（vintage）与滚动率分析、含提前还款的生存曲线和多种经济情景下的 IFRS 9 预期信用损失，转移矩阵也随经济变化。
-- 📐 **一次拟合，处处复用。** 分箱边界、类别分组、WOE 表、主标尺和截断点都在开发样本上拟合，之后原样用于后续样本。`bin_edges` 学习等频或等距边界，`chimerge_edges`、`tree_edges`、`ks_edges` 和 `monotonic_edges` 还会利用目标变量，`optimal_edges` 在每箱满足最小占比和最少事件数、WOE 符合指定形状的前提下找出信息值最大的分箱，`chimerge_groups` 则合并事件率相近的类别。边界两端延伸至无穷，之后的任何取值都能落入某个箱。`BinningSpec.summary` 用一张表检查每一列的分箱，包括 IV、WOE 趋势和最小的箱；`BinningSpec.replace_columns` 用以其他设置重新拟合的列，或通过 `fit_spec(groups=)` 手工设定分组映射的列，替换原来的列。
+- 🏦 **为风控团队打造。** 完整覆盖信用评分卡项目：由交易流水和还款历史计算的特征、单变量概况、分箱、变量筛选、拒绝推断、逻辑回归或基于两两比较的专家权重、分值刻度、模型评估、基于主标尺的校准、校准到长期平均违约率及其保守性边际、清收 LGD 与 CCF、按预期损失和利润为截断点定价、政策规则、新规则的搜索及其决策瀑布表、部署与逐期监控、一年违约率以及监管机构对 PD、LGD 和 CCF 模型要求的验证检验、内部评级法资本要求，以及由还款计划构建的逾期面板、对已放款贷款的账龄（vintage）与滚动率分析、含提前还款的生存曲线和多种经济情景下的 IFRS 9 预期信用损失，转移矩阵也随经济变化。
+- 📐 **一次拟合，处处复用。** 分箱边界、类别分组、WOE 表、主标尺和截断点都在开发样本上拟合，之后原样用于后续样本。`bin_edges` 学习等频或等距边界，`chimerge_edges`、`tree_edges`、`ks_edges` 和 `monotonic_edges` 还会利用目标变量，`optimal_edges` 在每箱满足最小占比和最少事件数、WOE 符合指定形状的前提下找出信息值最大的分箱，`chimerge_groups` 合并事件率相近的类别，`ordinal_groups` 则把有序分类变量（如收入段）的相邻水平合并成信息值最大的分组。边界两端延伸至无穷，之后的任何取值都能落入某个箱。`BinningSpec.summary` 用一张表检查每一列的分箱，包括 IV、WOE 趋势和最小的箱；`BinningSpec.replace_columns` 用以其他设置重新拟合的列，或通过 `fit_spec(groups=)` 手工设定分组映射的列，替换原来的列。
 - ⏱️ **天然时点正确。** `window_features` 按自然月或天数的窗口汇总交易等事件，窗口截止于每个观察时间（如申请日期）之前；`panel_features` 只读取该时间所在月之前的月末还款状态，因此之后发生的事件不会混入特征。
 - 🔍 **结果透明。** 各类表格返回每箱、每个等级、每个截断点或每个筛选步骤的原始计数、平滑后的占比和单项贡献，而不只是一个总数。
-- 📏 **看得见的不确定性。** `roc_auc_interval` 给出 AUC 和 Gini 的 DeLong 置信区间，`delong_test` 检验两个评分在同一样本上的排序能力是否相同。
+- 📏 **看得见的不确定性。** `roc_auc_interval` 给出 AUC 和 Gini 的 DeLong 置信区间，`delong_test` 检验两个评分在同一样本上的排序能力是否相同，`long_run_interval` 给出长期平均违约率的置信区间，其上界决定一般估计误差的保守性边际。
 - 🏛️ **按监管要求验证模型。** 提供欧洲央行内部评级法模型验证报告说明中的工具：`backtest_table` 用其 t 检验回测 LGD、ELBE 和 CCF，`generalized_auc` 衡量它们的排序能力，`migration_bandwidth` 和 `migration_test` 检查等级之间的迁移，`concentration_test` 检查等级的集中度；此外还有在 `default_rate_table` 按队列法统计的一年违约率上对各等级 PD 做的 Jeffreys 检验、Spiegelhalter 检验和 Brier 分数分解。
 - 💧 **由现金流计算 LGD 与 EAD。** `workout_lgd` 按违约日的折现率把每次清收的回收和费用换算为实际 LGD，`conversion_factor` 给出每个信用额度的实际 CCF，`lgd_table` 按违约笔数平均 LGD 并把负值记为 0，`variance_edges` 按 LGD 为驱动变量拟合分段，`fractional_regression` 对其建模，口径与 EBA 指引和中国 2023 年规则一致。
 - 💰 **利润与政策规则。** `cutoff_table` 汇总每个截断点所通过资产的收益、损失和利润，`expected_maximum_profit` 用评分最优截断点的利润衡量信用评分，算法与 R 包 EMP 和 empulse 一致。`rule_table` 给出每条政策规则的命中、事件率、提升度和独有命中，`rule_set_table` 给出规则集的决策瀑布表，在只有通过申请人才有结果时同样适用，`rule_candidates` 则在数值变量中搜索能构成高风险规则的阈值，`apply_rules` 把它们应用于任意样本。
 - 🧮 **按监管规则计算资本。** `capital_requirement` 计算巴塞尔框架和中国 2023 年规则的内部评级法风险权重函数，包括中小企业调整、金融机构乘数和期限调整，并能重现巴塞尔 II 附件 5 的 152 个风险权重。`conditional_pd` 和 `vasicek_fit` 基于其背后的单因子模型，`most_prudent_pd` 给出违约很少的组合的 PD 上界。
 - 💾 **生产环境可复现。** `FeatureSpec` 保存时间窗特征和还款行为特征的定义，`fit_spec` 一次对整个数据框分箱，`BinningSpec` 保存边界和 WOE 表，`ScorecardSpec` 保存含分值、校准和主标尺的完整评分卡，都是带版本号的 JSON，生产环境对新数据的计算、分组和评分与开发时完全一致。评分逐列相加，因此相同的申请人在任何计算机上都得到相同的评分。
-- 🧩 **不悄悄丢数据。** 缺失值、`-1` 这类特殊编码、只在一个样本中出现的类别，都会单独成组；拟合好的分组或 WOE 表不认识的类别会报错，除非明确指定它的归属。
-- ⚖️ **全面支持样本权重。** 分箱、WOE、PSI、评估指标、校准、验证检验、模型拟合、策略表和规则表、监控报告、vintage 表和违约率表、生存表、LGD 表和阶段汇总表都支持样本权重，整数权重相当于重复相应的行：计数、比率和系数都相同。只有分位数边界不同，因为加权分位数不做插值。
+- 🧩 **不悄悄丢数据。** 缺失值、`-1` 这类特殊编码、只在一个样本中出现的类别，都会单独成组，除非缺失值太少的列用 `fit_spec(missing=)` 指定由哪一组接收缺失值；拟合好的分组或 WOE 表不认识的类别会报错，除非明确指定它的归属。
+- ⚖️ **全面支持样本权重。** 分箱、WOE、PSI、评估指标、校准、验证检验、模型拟合、策略表和规则表、监控报告和逐期 IV、vintage 表和违约率表、生存表、LGD 表和阶段汇总表都支持样本权重，整数权重相当于重复相应的行：计数、比率和系数都相同。只有分位数边界不同，因为加权分位数不做插值。
 - 🧊 **平滑口径清楚。** 空单元格先按 `smoothing`（默认 0.5）替换再归一化，结果中的计数始终是实际观测数。
 - 📊 **由结果表直接出图。** `kivi.plotting` 用 matplotlib 直接根据 kivi 返回的表绘制 WOE、ROC、精确率-召回率、增益、评分分布、校准、截断点、利润、PSI、监控、vintage、生存曲线、转移矩阵、决策瀑布和 LGD 图表。
 - 🐼 **运行时只依赖 pandas 和 NumPy。** 只有可选的图表需要 matplotlib（`pip install "kivi[plot]"`）。核心不依赖 Spark 和数据库驱动，也不修改全局随机状态。
@@ -145,13 +145,13 @@
 | --- | --- | --- |
 | 计算特征 | `kivi.features` | `window_features`、`panel_features`、`FeatureSpec` |
 | 分析候选变量 | `kivi.univariate` | `profile_table` |
-| 分箱与编码 | `kivi.binning`、`kivi.woe` | `bin_edges`、`monotonic_edges`、`optimal_edges`、`chimerge_groups`、`woe_table`、`woe_trend`、`woe_transform` |
+| 分箱与编码 | `kivi.binning`、`kivi.woe` | `bin_edges`、`monotonic_edges`、`optimal_edges`、`chimerge_groups`、`ordinal_groups`、`woe_table`、`woe_trend`、`woe_transform` |
 | 筛选与拟合 | `kivi.selection`、`kivi.reject_inference` | `vif_filter`、`selection_path`、`stepwise`、`logistic_regression`、`fuzzy_augmentation` |
 | 刻度与评估 | `kivi.scorecard`、`kivi.metrics` | `points_table`、`roc_auc`、`roc_auc_interval`、`gains_table`、`expected_maximum_profit` |
-| 校准 | `kivi.calibration` | `master_scale`、`assign_grades`、`jeffreys_test`、`central_tendency_shift` |
+| 校准 | `kivi.calibration` | `master_scale`、`assign_grades`、`jeffreys_test`、`central_tendency_shift`、`long_run_interval` |
 | 估计 LGD 与 EAD | `kivi.lgd`、`kivi.binning` | `workout_lgd`、`conversion_factor`、`variance_edges`、`lgd_table`、`fractional_regression` |
 | 决策 | `kivi.strategy`、`kivi.rules` | `cutoff_table`、`confusion_table`、`swap_set`、`expected_loss_table`、`rule_candidates`、`apply_rules`、`rule_table`、`rule_set_table` |
-| 部署与监控 | `kivi.spec`、`kivi.scorecard`、`kivi.monitoring`、`kivi.stability` | `fit_spec`、`ScorecardSpec`、`monitoring_table`、`stability_table`、`csi_table` |
+| 部署与监控 | `kivi.spec`、`kivi.scorecard`、`kivi.monitoring`、`kivi.stability` | `fit_spec`、`ScorecardSpec`、`monitoring_table`、`stability_table`、`information_table`、`csi_table` |
 | 验证 | `kivi.calibration`、`kivi.metrics`、`kivi.vintage` | `default_rate_table`、`backtest_table`、`generalized_auc`、`migration_test`、`concentration_test` |
 | 计算资本 | `kivi.capital` | `capital_requirement`、`conditional_pd`、`vasicek_fit`、`most_prudent_pd` |
 | 跟踪贷款 | `kivi.vintage`、`kivi.lifetime` | `delinquency_panel`、`vintage_table`、`survival_table`、`transition_pd`、`conditional_matrix`、`expected_credit_loss`、`assign_stages` |
@@ -209,7 +209,7 @@ bin
 IV = 0.019, PSI = 0.0024
 ```
 
-类别变量无需边界，可直接传入标签，也可先用 `category_groups` 或 `chimerge_groups` 分组：
+类别变量无需边界，可直接传入标签，也可先用 `category_groups`、`chimerge_groups` 或（对有序的水平）`ordinal_groups` 分组：
 
 ```python
 jobs = woe_table(reference["job"], reference["target"])
@@ -232,7 +232,7 @@ print(f"IV(job) = {jobs['iv'].sum():.3f}")      # IV(job) = 0.137
 | [`kivi.binning.monotonic_edges`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.monotonic_edges) | 合并等频细分箱，直到 WOE 单调，并可限制每箱的最小占比 |
 | [`kivi.binning.optimal_edges`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.optimal_edges) | 在每箱的最小占比、最少事件数和非事件数，以及 WOE 单调上升、单调下降、U 形或倒 U 形的约束下，精确求出 IV 最大的等频细分箱合并方式 |
 | [`kivi.binning.variance_edges`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.variance_edges) | 按连续型响应（如实际 LGD 或 CCF）为驱动变量分箱，使各箱均值区分得最好：在每箱最小占比和箱均值趋势的约束下，精确求出箱内平方和最小的分箱 |
-| [`kivi.binning.category_groups`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.category_groups), [`kivi.binning.chimerge_groups`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.chimerge_groups), [`kivi.binning.group_categories`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.group_categories) | 类别变量的分组：合并稀有类别或事件率相近的类别，再把分组用于每个样本 |
+| [`kivi.binning.category_groups`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.category_groups), [`kivi.binning.chimerge_groups`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.chimerge_groups), [`kivi.binning.ordinal_groups`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.ordinal_groups), [`kivi.binning.group_categories`](https://gchensy.github.io/kivi/zh/api/binning.html#kivi.binning.group_categories) | 类别变量的分组：合并稀有类别、事件率相近的类别或有序分类变量的相邻水平，再把分组用于每个样本 |
 | [`kivi.woe.woe_table`](https://gchensy.github.io/kivi/zh/api/woe.html#kivi.woe.woe_table) | 每组的计数、占比、WOE 与 IV |
 | [`kivi.woe.woe_transform`](https://gchensy.github.io/kivi/zh/api/woe.html#kivi.woe.woe_transform) | 用开发样本的 WOE 替换每个分组，未见过的分组需明确处理方式 |
 | [`kivi.woe.woe_trend`](https://gchensy.github.io/kivi/zh/api/woe.html#kivi.woe.woe_trend) | 给出数值变量各箱 WOE 的趋势形状：单调上升、单调下降、U 形、倒 U 形、不规则或平坦 |
@@ -259,6 +259,7 @@ print(f"IV(job) = {jobs['iv'].sum():.3f}")      # IV(job) = 0.137
 | [`kivi.calibration.herfindahl_index`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.herfindahl_index), [`kivi.calibration.concentration_test`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.concentration_test) | 等级的集中度：赫芬达尔-赫希曼指数，以及欧洲央行的 HI 及其相对初始验证的检验 |
 | [`kivi.calibration.platt_fit`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.platt_fit), [`kivi.calibration.platt_predict`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.platt_predict), [`kivi.calibration.isotonic_fit`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.isotonic_fit), [`kivi.calibration.isotonic_predict`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.isotonic_predict) | 用 Platt 缩放或保序回归把分数重新校准为概率 |
 | [`kivi.calibration.central_tendency_shift`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.central_tendency_shift), [`kivi.calibration.quasi_moment_fit`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.quasi_moment_fit) | 把 PD 校准到中心趋势（如长期平均违约率）：平移其 log odds，或用准矩匹配按中心趋势和准确性比率拟合 logistic PD 曲线 |
+| [`kivi.calibration.long_run_interval`](https://gchensy.github.io/kivi/zh/api/calibration.html#kivi.calibration.long_run_interval) | 每个等级的长期平均违约率及其标准误和置信区间，区间上界决定一般估计误差的保守性边际 |
 | [`kivi.lgd.workout_lgd`](https://gchensy.github.io/kivi/zh/api/lgd.html#kivi.lgd.workout_lgd) | 由清收现金流计算每笔违约贷款的实际 LGD：按每笔贷款的利率折现到违约日，违约前的费用复利到违约日，结果不截断 |
 | [`kivi.lgd.conversion_factor`](https://gchensy.github.io/kivi/zh/api/lgd.html#kivi.lgd.conversion_factor) | 由参考日的额度和已提用金额计算每个信用额度的实际 CCF，满额使用的额度为 NaN |
 | [`kivi.lgd.lgd_table`](https://gchensy.github.io/kivi/zh/api/lgd.html#kivi.lgd.lgd_table), [`kivi.lgd.fractional_regression`](https://gchensy.github.io/kivi/zh/api/lgd.html#kivi.lgd.fractional_regression) | 按组汇总 LGD（按监管的平均方式把负值记为 0），以及对 0 到 1 之间的响应做分数 logit 回归并给出稳健标准误 |
@@ -267,10 +268,10 @@ print(f"IV(job) = {jobs['iv'].sum():.3f}")      # IV(job) = 0.137
 | [`kivi.rules.rule_candidates`](https://gchensy.github.io/kivi/zh/api/rules.html#kivi.rules.rule_candidates) | 用决策树或 Best-KS 的切点在数值变量中搜索单阈值政策规则，并给出每条规则的命中、事件率和提升度 |
 | [`kivi.rules.apply_rules`](https://gchensy.github.io/kivi/zh/api/rules.html#kivi.rules.apply_rules) | 把阈值规则（例如选定的候选规则）变成任意样本上的规则列，缺失值和特殊值不命中任何规则 |
 | [`kivi.rules.rule_table`](https://gchensy.github.io/kivi/zh/api/rules.html#kivi.rules.rule_table), [`kivi.rules.rule_set_table`](https://gchensy.github.io/kivi/zh/api/rules.html#kivi.rules.rule_set_table) | 每条政策规则的命中、事件率、提升度、召回率与独有命中，以及规则集的决策瀑布表和它留下的通过资产 |
-| [`kivi.spec.fit_spec`](https://gchensy.github.io/kivi/zh/api/spec.html#kivi.spec.fit_spec), [`kivi.spec.BinningSpec`](https://gchensy.github.io/kivi/zh/api/spec.html#kivi.spec.BinningSpec) | 对整个数据框分箱并做 WOE 编码，用一张表检查每一列的分箱，重新拟合某些列或手工设定其类别分组，并把分箱方案保存为带版本号的 JSON |
+| [`kivi.spec.fit_spec`](https://gchensy.github.io/kivi/zh/api/spec.html#kivi.spec.fit_spec), [`kivi.spec.BinningSpec`](https://gchensy.github.io/kivi/zh/api/spec.html#kivi.spec.BinningSpec) | 对整个数据框分箱并做 WOE 编码，记录类别列的特殊值和缺失值所并入的组，用一张表检查每一列的分箱，重新拟合某些列或手工设定其类别分组，并把分箱方案保存为带版本号的 JSON |
 | [`kivi.stability.psi_table`](https://gchensy.github.io/kivi/zh/api/stability.html#kivi.stability.psi_table) | 两个样本逐组的 PSI 贡献 |
 | [`kivi.stability.csi_table`](https://gchensy.github.io/kivi/zh/api/stability.html#kivi.stability.csi_table) | 特征稳定性指数（CSI）：各变量的分布变化让平均分移动了多少 |
-| [`kivi.monitoring.monitoring_table`](https://gchensy.github.io/kivi/zh/api/monitoring.html#kivi.monitoring.monitoring_table), [`kivi.monitoring.stability_table`](https://gchensy.github.io/kivi/zh/api/monitoring.html#kivi.monitoring.stability_table) | 每期一行：样本量、已知结果、AUC、Gini、KS 和评分的 PSI；以及各变量在每期的 PSI |
+| [`kivi.monitoring.monitoring_table`](https://gchensy.github.io/kivi/zh/api/monitoring.html#kivi.monitoring.monitoring_table), [`kivi.monitoring.stability_table`](https://gchensy.github.io/kivi/zh/api/monitoring.html#kivi.monitoring.stability_table), [`kivi.monitoring.information_table`](https://gchensy.github.io/kivi/zh/api/monitoring.html#kivi.monitoring.information_table) | 每期一行：样本量、已知结果、AUC、Gini、KS 和评分的 PSI；以及各变量在每期的 PSI 和 IV |
 | [`kivi.capital.asset_correlation`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.asset_correlation), [`kivi.capital.capital_requirement`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.capital_requirement) | 巴塞尔框架和中国 2023 年规则下内部评级法的资本要求，适用于公司、高波动性商业房地产、住房抵押、循环零售和其他零售敞口，包括中小企业、金融机构和期限调整 |
 | [`kivi.capital.conditional_pd`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.conditional_pd), [`kivi.capital.systematic_factor`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.systematic_factor), [`kivi.capital.vasicek_fit`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.vasicek_fit) | Vasicek 单因子模型：某种经济情景下的 PD、违约率所对应的系统因子，以及由一组违约率估计的长期 PD 和资产相关系数 |
 | [`kivi.capital.most_prudent_pd`](https://gchensy.github.io/kivi/zh/api/capital.html#kivi.capital.most_prudent_pd) | Pluto 和 Tasche 的最审慎估计：违约很少或没有违约的组合中各等级 PD 的上界，违约可相互独立或相关 |
@@ -355,6 +356,7 @@ print(f"IV(job) = {jobs['iv'].sum():.3f}")      # IV(job) = 0.137
 - ✅ 1.9：要求 Python 3.11 或更新版本，NumPy 1.24 和 pandas 2.0 仍受支持
 - ✅ 1.10：把完整的评分卡保存为带版本号的 JSON，包括分箱、分值、校准和主标尺，并逐列相加评分，使相同的申请人得到相同的评分；用 Belkin、Suchower 和 Forest 的单因子模型使转移矩阵随经济变化，由观察到的迁移估计每期的因子和资产相关系数，模拟的贷款面板也可以带经济周期；`vif_filter` 更快
 - ✅ 1.11：把阈值规则应用于任意样本，缺失值和特殊值不命中任何规则；用一张表检查分箱方案中每一列的分箱；手工设定类别分组，并用重新拟合的列替换原来的列；逐步回归可以指定每个模型都保留的变量并限制变量个数
+- ✅ 1.12：分箱方案记录类别列的特殊值，并把某一列的缺失值并入指定的组；有序分类变量相邻水平的 IV 最大分组；各变量的逐期 IV；以及用于保守性边际的长期平均违约率置信区间
 
 ## 🤝 参与贡献
 

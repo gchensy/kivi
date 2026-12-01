@@ -1,7 +1,7 @@
 Production and monitoring
 =========================
 
-From January 2025 the new scorecard decides the applications. This chapter saves the scorecard for the scoring system, scores a year of new applications, and follows the model month by month until a shift in the applicants shows up; :doc:`/user_guide/monitoring` and :doc:`/user_guide/psi` describe the measures.
+From January 2025 the new scorecard decides the applications. This chapter saves the scorecard for the scoring system, scores a year of new applications, follows the model month by month until a shift in the applicants shows up, and watches how well its characteristics separate the defaults; :doc:`/user_guide/monitoring` and :doc:`/user_guide/psi` describe the measures.
 
 .. dropdown:: Code from the previous chapters
 
@@ -163,3 +163,47 @@ bin
 -5.89
 
 The three lowest bins, the applicants with a vendor PD below 5.4%, lost about two thirds of their share, and through the vendor's PD alone the average score of December is 5.9 points lower. The model is not wrong: it scores the applicants it now sees. The shift is a change of the business, which the lender takes up with pricing and marketing rather than by refitting the scorecard. The outcomes of the last quarter will show whether the PDs still hold.
+
+Watch the characteristics
+-------------------------
+
+Where the outcomes are known, :func:`~kivi.monitoring.information_table` shows whether each characteristic still separates the defaults: the IV of every characteristic in every period, on the groups of the specification, with the WOE of that period. A month has about 140 defaults, too few for a steady IV, so count by quarter:
+
+>>> from kivi.monitoring import information_table
+>>> quarter = stream["month"].dt.asfreq("Q")
+>>> information_table(restored.binning.cut(stream), outcome, quarter).round(3).T
+period          2025Q1  2025Q2  2025Q3  2025Q4
+variable
+age              0.018   0.022   0.014     NaN
+income           0.022   0.037   0.046     NaN
+debt_to_income   0.138   0.061   0.062     NaN
+inquiries        0.035   0.076   0.066     NaN
+housing          0.009   0.007   0.002     NaN
+employment       0.032   0.032   0.017     NaN
+incumbent_pd     0.309   0.317   0.344     NaN
+
+The fourth quarter has no known outcomes yet, so its IVs stay missing until its loans reach the end of their outcome window. In the first three quarters the vendor's PD remains the strongest characteristic, at 0.31 to 0.34. The 0.138 of ``debt_to_income`` in the first quarter is an unusually high value that the next two quarters, at about 0.06, do not repeat; as for the Gini, a fall that lasts over several quarters would be the warning sign.
+
+Compare a quarter with the quarters before it, not with the IVs of the binning. Those come from the applicants that the vendor approved, and a scorecard lowers the IV of the characteristics it weighs among the applicants it approves: an applicant with a poor value of one of them is approved only with good values of the others. ``housing``, which the vendor's scorecard ignores and the new one weighs, has an IV below 0.01 among the applicants that the new cut-off approves, against this in the binning of the development sample:
+
+>>> print(f"{restored.binning.tables['housing']['iv'].sum():.3f}")
+0.110
+
+.. admonition:: Simulation check
+   :class: kivi-check
+
+   The simulation knows the outcome of every applicant, also of those that the vendor declined. Among the eligible applicants of the development months that the new cut-off would approve, the IVs of each quarter are of the same size as in 2025, ``housing`` included:
+
+   >>> chosen = reference[restored.grade(reference) <= "D"]
+   >>> information_table(
+   ...     restored.binning.cut(chosen), chosen["target"], chosen["month"].dt.asfreq("Q")
+   ... ).round(3).T
+   period          2024Q1  2024Q2  2024Q3
+   variable
+   age              0.037   0.039   0.014
+   income           0.034   0.033   0.028
+   debt_to_income   0.071   0.042   0.088
+   inquiries        0.027   0.069   0.047
+   housing          0.003   0.001   0.007
+   employment       0.015   0.022   0.016
+   incumbent_pd     0.327   0.343   0.357
