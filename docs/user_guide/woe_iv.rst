@@ -277,20 +277,17 @@ IV = 0.088, reached by 0 of 100 shuffles
 
 Fit the bins again on every shuffle, with the method and the options of the variable, because the optimism comes from the fit: fixed edges on shuffled targets show only the smaller bias of the approximation above.
 
-A validation sample measures the IV without the optimism of the fit. Fit the bins on the development sample, here with a :class:`~kivi.spec.BinningSpec`, group the validation sample with the same edges and compute its WOE table, ``woe_table(spec.cut(validation)[column], validation_target)``:
+A validation sample measures the IV without the optimism of the fit. Fit the bins on the development sample, here with a :class:`~kivi.spec.BinningSpec`, and group both samples with the same edges. :func:`~kivi.monitoring.information_table` then computes the IV of every variable in each sample, with the WOE of that sample, when the two samples are passed as two periods:
 
+>>> from kivi.monitoring import information_table
 >>> from kivi.spec import fit_spec
 >>> columns = ["age", "balance", "campaign", "day"]
 >>> spec = fit_spec(reference[columns], reference["target"], method="tree")
->>> validation = spec.cut(current)
->>> pd.DataFrame({
-...     "development": {column: spec.tables[column]["iv"].sum() for column in columns},
-...     "validation": {
-...         column: woe_table(validation[column], current["target"])["iv"].sum()
-...         for column in columns
-...     },
-... }).round(3)
-          development  validation
+>>> both = pd.concat([reference, current], ignore_index=True)
+>>> sample = np.repeat(["development", "validation"], [len(reference), len(current)])
+>>> information_table(spec.cut(both[columns]), both["target"], sample).T.round(3)
+period    development  validation
+variable
 age             0.105       0.272
 balance         0.158       0.065
 campaign        0.060       0.118

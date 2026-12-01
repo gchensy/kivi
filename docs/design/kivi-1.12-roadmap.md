@@ -24,7 +24,7 @@
 1.12 是次版本，按 `compatibility.rst` 的规定：
 
 - 只新增函数、关键字和一个格式版本，不新增依赖，最低版本不动；
-- 已有的结果都不变：类别列没有记录特殊值时，`special_share` 仍为 NaN（决定 4）。
+- 已有的结果基本不变：类别列没有记录特殊值时，`special_share` 仍为 NaN（决定 4）。例外是像 1.11 那样给归了组的类别列传 `special` 的调用：1.12 记录这些特殊值，`summary` 的结果和 JSON 的格式版本随之改变，以 `changed` 片段发布（集成 PR 更正，见第 5.1 节决定 13）。
 
 流程沿用 1.11：
 
@@ -39,7 +39,7 @@
 | 类别列的特殊值写入规格 | `fit_spec(special=)` 把有归组的类别列的每个特殊值单独成组，归组的拟合不考虑它们。但 `BinningSpec` 只接受数值列的特殊值（`__post_init__` 中的 `_entries(..., "numeric ")`），JSON 的类别列条目也没有 `special` 键。所以：(1) `summary()` 把这些组当作普通组，`special_share` 只能是 NaN；(2) 保存下来的规格不记录建模时哪些类别按特殊值处理，而数值列是记录的；(3) 没有归组的类别列传 `special` 会报错（“special names categorical columns without a grouping”）。银行数据的例子：`job`、`education` 和 `contact` 都以 `unknown` 为特殊值，用 `method="rare"` 拟合时，`job` 的 `min_bin_share` 是 `unknown` 组的 0.0084、`min_bin_events` 是 7，排除这一组后是 0.0509 和 38；`contact` 的 `unknown` 占 29.3% | 做，格式 3，见第 2.1 节 |
 | `BinningSpec.summary(special=)` | 不改格式，但要把传给 `fit_spec` 的同一个字典再传一次，传错不报错，`summary` 的结果就静默地错了。保存的规格仍不记录特殊值 | 不做，见决定 2 |
 | 缺失组太小时并入某个箱 | 规格里缺失值总是单独成组，WOE 由这一组自己的计数决定，`optimal_edges` 的 `min_bin_share` 和 `min_bin_events` 都管不到它，`summary()` 只报告 `missing_share`。实验：银行数据的 `balance` 随机缺失 1%（约 45 行、5 个事件），缺失与目标无关，真实 WOE 是 0；200 次中，缺失组 WOE 的标准差是 0.58，比 `balance` 各箱 WOE 的整个范围（−0.38 到 0.37）还宽。缺失 0.3% 时，24% 的样本中缺失组没有事件，WOE 只靠平滑。其他工具（见第 1.1 节）：都默认单独成组；scorecardpy 和 SAS 允许手工把缺失组并入一个箱，R 的 scorecard 在缺失率低于 `count_distr_limit` 时自动并入第一个箱，optbinning 在转换时默认给缺失组和特殊值组 WOE 0。kivi 现在只能在规格之外先 `fillna`，生产上要做同样的填充，而规格不记录这一步 | 做，手工指定，记入格式 3，见第 2.1 节 |
-| 有序类别只合并相邻等级 | `chimerge_groups` 按 WOE 排序后合并相邻的组，不看类别本身的顺序；`category_groups` 把所有稀有类别并成一个 `"other"`。实验：模拟一个 8 级的工作年限（3000 行，真实违约率随年限单调下降），`chimerge_groups` 在 200 个样本中有 38 个给出不相邻的组，例如把 `5-7y`、`10-15y`、`15y+` 并在一起，而把中间的 `7-10y` 与 `3-5y` 并成另一组。变通的做法是把类别换成整数编码，再用数值方法分箱，但这样规格里存的是编码上的切点：生产时要在规格之外做同样的编码，而且 `cat.codes` 把缺失值编为 −1，会静默落进最低的箱 | 做，见第 2.3 节 |
+| 有序类别只合并相邻等级 | `chimerge_groups` 按 WOE 排序后合并相邻的组，不看类别本身的顺序；`category_groups` 把所有稀有类别并成一个 `"other"`。实验：模拟一个 8 级的工作年限（3000 行，真实违约率随年限单调下降），`chimerge_groups` 在 200 个样本中有 38 个给出不相邻的组（本稿没有记录模拟所用的违约率；`ordinal-groups` 会话按同样的设置重跑，得到 51 个，见 #132），例如把 `5-7y`、`10-15y`、`15y+` 并在一起，而把中间的 `7-10y` 与 `3-5y` 并成另一组。变通的做法是把类别换成整数编码，再用数值方法分箱，但这样规格里存的是编码上的切点：生产时要在规格之外做同样的编码，而且 `cat.codes` 把缺失值编为 −1，会静默落进最低的箱 | 做，见第 2.3 节 |
 | `rule_candidates(include_missing=)` | 与 1.11 核对时相同：`profile_table` 的 `missing_lift` 给出每一列缺失值的风险，缺失规则写成 `frame[column].isna()` 即可 | 维持不做（1.11 决定 2） |
 | 按期的信息值 | 对分数，`monitoring` 有 `monitoring_table`（AUC、Gini、KS）；对变量只有 `stability_table`（PSI），变量的区分能力随时间怎样变化，没有对应的表。指南 `woe_iv.rst` 的“Information value after supervised binning”一节用字典推导，逐列求开发样本和验证样本的 IV；教程 `monitoring.rst` 只看每月的 PSI | 做，见第 2.2 节 |
 | IV 的置换检验 | `woe_iv.rst` 手写了 100 次打乱目标、重新拟合的循环 | 不做，见第 4 节 |
@@ -222,7 +222,7 @@ ordinal_groups(
   - 参数名沿用 `chimerge_groups`（`max_groups`、`min_group_share`）和 `optimal_edges`（`trend`，`min_bin_events` 改为 `min_group_events`），平局规则与 `optimal_edges` 相同。
 - **结果：**
   - 与 `chimerge_groups` 同形的字典（类别 → 组）。组名用 `", "` 连接组内的类别，与 `chimerge_groups` 相同。
-  - 字典包含类别中的全部等级，开发样本中没有出现的等级也在内：按顺序归入它前面最近的有观测的等级所在的组；如果它排在所有有观测的等级之前，就归入第一组（决定 9）。
+  - 字典包含类别中的全部等级，开发样本中没有出现的等级也在内：按顺序归入它前面最近的有观测的等级所在的组；如果它排在所有有观测的等级之前，就归入第一组（决定 11）。
 - **特殊值和缺失值：** 特殊值各自单独成组，不参与拟合，与 `chimerge_groups` 相同；缺失值不在字典中，由 `fit_spec` 和 `woe_table` 作为缺失组处理。
 - **用法：** 拟合时把分组传给 `fit_spec`：
 
@@ -255,7 +255,7 @@ long_run_interval(
   - 每个等级一行，索引名为 `grade`。
   - 列为 `periods`、`estimate`（各期违约率的平均）、`se`（标准误）、`lower` 和 `upper`。`se`、`lower` 和 `upper` 与 `roc_auc_interval` 的列同名。
 - **算法：**
-  - 标准误用 Newey–West 估计，`lags` 是滞后期数。各期不重叠时取 0，这时就是 s/√T。按季取起点、看 12 个月的违约时，相邻的 4 期互相重叠，取 3。
+  - 标准误用 Newey–West 估计，`lags` 是滞后期数。各期不重叠时取 0，这时就是 s/√T。按季取起点、看 12 个月的违约时，相邻的 4 期互相重叠，取 3（审阅后更正：Bartlett 权重下这样仍然偏小，见第 5.1 节决定 14）。
   - 区间用自由度为 T − 1 的 t 分布。t 分位数由 `_stats.beta_quantile` 求得，不依赖 SciPy。
   - 区间是双侧的还是单侧的，见决定 12。
 - **特殊情况：**
@@ -350,6 +350,33 @@ long_run_interval(
 | 10 | MoC | 2026-11-30 已定 | 指南一节加 `long_run_interval` 一个函数；A、B 两类和合计只在指南中说明，不写成函数 |
 | 11 | `ordinal_groups` 中没有观测的等级 | 2026-11-30 已定 | 归入它前面最近的有观测的等级所在的组，排在最前时归入第一组，并写进字典 |
 | 12 | `long_run_interval` 的区间 | 2026-11-30 已定 | 双侧，与 `roc_auc_interval` 一致，`level=0.9` 时 `upper` 是 95% 的单侧上界；指南写明要 90% 单侧上界时传 `level=0.8`。各期等权，不支持 EBA 第 81 段零售业务的加权平均 |
+
+### 5.1 实现与审阅中的决定
+
+四个功能 PR 都经过独立审阅，审阅提出的修改由各自的作者完成，2026-11-30 依次合并：#131 `information_table`（6c7dc349）、#132 `ordinal_groups`（c824e194）、#133 `long_run_interval`（61f801b1）、#134 格式 3（56ef2f42）。实现时定下的口径：
+
+- **`information_table`：** 计数为整数、平滑为默认值时与 `woe_table` 逐位相同；权重不是整数或用了别的平滑值时只到约 1e-12，因为 `_counts.shares` 的列求和顺序随数组的内存布局而变。不是类别的期间，权重总和为 0 时整行去掉。
+- **`ordinal_groups`：**
+  - 不是有序分类的输入（字符串、数字、无序分类）报 `ValueError`，不自动转换；
+  - 所有行的权重都为 0 的水平，按没有观测处理（决定 11）；
+  - 组的标签与 `chimerge_groups` 一样，列出组内的全部水平，没有观测的也在内。
+- **`long_run_interval`：** 区间截在 0 和 1 之间；只有一期的等级保留 `periods` 和 `estimate`，其余三列为 NaN。
+- **格式 3：**
+  - `missing` 是 `BinningSpec` 的最后一个字段；
+  - 每列的键依次为 `name`、`kind`、`edges`、`special`、`groups`、`missing`、`unseen`、`table`；
+  - `ScorecardSpec` 仍是格式 1，内嵌的分箱规格可以是格式 3。
+
+集成 PR 与第 3 节的两处出入：
+
+- **教程按季度而不是按月给出 IV：** 一个月只有约 140 个违约，每月的 IV 跳动很大（`debt_to_income` 为 0.134、0.288、0.146），按季度约 430 个违约。
+- **`compatibility.rst` 中 `summary` 一行没有改写：** 这一行只列出列名，列名没有变化；`special_share` 和 `missing_share` 的含义写在 `summary` 的 docstring 和规格指南中。
+
+2026-11-30，用户采纳了审阅后的建议（“Yes, as recommended”）。其中两条改变了本稿的说法：
+
+| # | 问题 | 决定 |
+| --- | --- | --- |
+| 13 | 1.11 式调用中类别列的特殊值 | 决定 4 说“已有的结果都不变”，这不对。1.11 中给归了组的类别列传 `special` 的调用，1.12 会记录这些特殊值：`summary` 把这几组排除在 `min_*` 之外并给出 `special_share`，JSON 写成格式 3，1.11 读不了。分组、表和编码都不变，从格式 1、2 的文件载入的规格也照旧。以 `changed` 片段发布 |
+| 14 | `long_run_interval` 的 `lags` | Bartlett 权重会打折重叠窗口带来的相关：滞后阶数等于重叠的期数时，标准误仍然偏小，MA(3) 的窗口即使序列很长也只有真值的约 0.83。文档不再说 `lags=3` 能处理季度重叠；指南改用不重叠的年度窗口，长的重叠序列要取远大于重叠的滞后阶数 |
 
 ## 6. 1.12 之后
 

@@ -48,7 +48,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       Dividing the values of a numeric variable into intervals, the bins, whose edges are fitted on a reference sample and then applied to every other sample. Scorecard development calls it classing: fine classing forms many small bins, and coarse classing merges them into a few that are large enough to be stable. A categorical variable is binned by grouping its categories instead; see :doc:`/user_guide/binning`.
 
    Binning specification
-      The edges, category groupings, special codes and WOE tables of every column of a model, fitted on the development sample and saved as versioned JSON, so that production data are grouped and encoded exactly as the development sample; see :doc:`/user_guide/spec`.
+      The edges, category groupings, special codes, groups of missing values and WOE tables of every column of a model, fitted on the development sample and saved as versioned JSON, so that production data are grouped and encoded exactly as the development sample; see :doc:`/user_guide/spec`.
 
    Brier decomposition
       The split of the Brier score of probabilities, by groups such as grades, into the reliability, how far the mean probability of each group lies from its event rate, the resolution, how far the event rates of the groups lie from the overall event rate, and the uncertainty, the variance of the outcomes. The Brier score is the reliability minus the resolution plus the uncertainty, plus two terms for probabilities that vary within a group; see :doc:`/user_guide/calibration`.
@@ -69,7 +69,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The unexpected loss of an exposure as a share of its EAD: the loss in the economy that is worse only once in a thousand years, minus the expected loss. Its risk weight is 12.5 K, and its risk-weighted assets are 12.5 K times the EAD; see :doc:`/user_guide/capital`.
 
    Category grouping
-      A mapping from each category of a categorical variable to a group, fitted on a reference sample by pooling rare categories or by merging categories with similar event rates, or set by hand with the ``groups`` of :func:`~kivi.spec.fit_spec`, and applied unchanged to every other sample; see :ref:`category-groups` and :ref:`spec-category-groups`.
+      A mapping from each category of a categorical variable to a group, fitted on a reference sample by pooling rare categories, by merging categories with similar event rates or by joining adjacent levels of an ordered categorical, or set by hand with the ``groups`` of :func:`~kivi.spec.fit_spec`, and applied unchanged to every other sample; see :ref:`category-groups`, :ref:`ordinal-groups` and :ref:`spec-category-groups`.
 
    Censoring
       Losing sight of an account before its outcome is known, as when the data end while a loan is still on book. A censored account counts among the accounts at risk up to its last period, and its later outcome stays unknown; see :doc:`/user_guide/lifetime`.
@@ -252,7 +252,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       The event rate of a group, such as a score band or the applicants that a policy rule hits, divided by the event rate of the whole sample. A lift above 1 marks a group that is riskier than average; see :doc:`/user_guide/metrics`.
 
    Long-run average default rate
-      The average of the one-year default rates over a historical observation period of at least five years that reflects the likely range of default rates, with good and bad years. The PDs of an IRB model are calibrated to it, and the lender adjusts it upwards where bad years are missing; see :doc:`/user_guide/vintage`.
+      The average of the one-year default rates over a historical observation period of at least five years that reflects the likely range of default rates, with good and bad years. The PDs of an IRB model are calibrated to it, and the lender adjusts it upwards where bad years are missing. The upper bound of its confidence interval sets the margin of conservatism for the general estimation error; see :doc:`/user_guide/vintage` and :ref:`margin-of-conservatism`.
 
    Long-run average LGD
       The default-weighted average LGD of all the defaults of a long period, each default counted once and negative LGDs counted as 0, with the open workouts included through an adjustment for their future recoveries. An LGD estimate may not fall below it; see :doc:`/user_guide/lgd`.
@@ -268,6 +268,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
 
    Low-default portfolio
       A portfolio with so few defaults, such as banks, sovereigns or large corporates, that its default rates cannot calibrate a PD. The most prudent estimate bounds its PDs instead; see :doc:`/user_guide/capital`.
+
+   Margin of conservatism (MoC)
+      An addition to a best estimate of a PD, LGD or conversion factor for the uncertainty that remains, as the EBA guidelines require. It sums three categories: A for deficiencies of the data and the methods, B for changes in underwriting, policies, the market or the law, and C for the general estimation error, which for a PD comes from the confidence interval of the long-run average default rate; see :ref:`margin-of-conservatism`.
 
    Marginal PD
       The probability, seen from the starting point, of a default in one given period. The marginal PDs of the periods up to a horizon add up to the cumulative PD; see :doc:`/user_guide/lifetime`.
@@ -465,7 +468,7 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
       A rank correlation of an ordered outcome with ordered estimates: of the pairs of observations in different estimated segments, the share that the outcome orders the same way minus the share that it orders the other way. It runs from -1 to 1, and the generalized AUC is Somers' D plus one, halved; see :doc:`/user_guide/metrics`.
 
    Special codes
-      Values that stand for a state rather than a measurement, such as -1 for "never contacted", 999 for "no record" or the label "unknown" of a categorical variable. Passed in ``special``, they are left out of the fit of the edges or of the grouping and each gets a group of its own; see :ref:`special-values`.
+      Values that stand for a state rather than a measurement, such as -1 for "never contacted", 999 for "no record" or the label "unknown" of a categorical variable. Passed in ``special``, they are left out of the fit of the edges or of the grouping and each gets a group of its own. :func:`~kivi.spec.fit_spec` records them for numeric and categorical columns, and :meth:`BinningSpec.summary <kivi.spec.BinningSpec.summary>` reports their groups apart; see :ref:`special-values`.
 
    Spiegelhalter test
       A test of the calibration of single probabilities, without groups: it standardizes the difference between the Brier score of the probabilities and the score that they would have if they were the true ones. For PDs below 1/2, a positive statistic means more defaults than the PDs predict and a negative one fewer; see :doc:`/user_guide/calibration`.

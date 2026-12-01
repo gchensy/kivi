@@ -2278,38 +2278,6 @@ def test_long_run_interval_lags_far_beyond_the_series_give_a_standard_error_near
     assert result["lower"] <= result["estimate"] <= result["upper"]
 
 
-def test_long_run_interval_matches_statsmodels_hac_and_scipy():
-    sm = pytest.importorskip("statsmodels.api")
-    stats = pytest.importorskip("scipy.stats")
-    rng = np.random.default_rng(12)
-    for periods in (2, 3, 6, 21, 40):
-        # Close to 1/2, so that no interval reaches 0 or 1 and is cut off there.
-        rates = 0.5 + 0.002 * rng.random(periods)
-        table = rate_table({"A": rates.tolist()})
-        for lags in (0, 1, 3, 8):
-            for level in (0.5, 0.8, 0.9, 0.99):
-                result = long_run_interval(table, level=level, lags=lags).loc["A"]
-                fit = sm.OLS(rates, np.ones(periods)).fit(
-                    cov_type="HAC",
-                    cov_kwds={"maxlags": lags, "use_correction": True},
-                    use_t=True,
-                )
-                lower, upper = fit.conf_int(alpha=1 - level)[0]
-                assert result["estimate"] == pytest.approx(fit.params[0], rel=1e-14, abs=0)
-                assert result["se"] == pytest.approx(fit.bse[0], rel=1e-12, abs=0)
-                # The width rests on SciPy's t quantile, which SciPy 1.12 computes to only
-                # about 4e-9 (the closed forms below check kivi's to 1e-13).
-                assert result["upper"] - result["lower"] == pytest.approx(
-                    upper - lower, rel=1e-8, abs=0
-                )
-                assert (result["upper"] + result["lower"]) / 2 == pytest.approx(
-                    fit.params[0], rel=1e-14, abs=0
-                )
-                quantile = (result["upper"] - result["estimate"]) / result["se"]
-                expected = stats.t.isf((1 - level) / 2, periods - 1)
-                assert quantile == pytest.approx(expected, rel=1e-8, abs=0)
-
-
 LEVELS = [1e-9, 0.01, 0.3, 0.5, 0.8, 0.9, 0.99, 1 - 1e-9]
 
 

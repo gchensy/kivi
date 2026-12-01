@@ -119,6 +119,8 @@ start   grade
 
 The loans already in default in December, the 90+ pool, belong to no grade, so their missing PD does not matter. The 30-59 pool defaults at 69.6% against a PD of 50%, which the test rejects at the 5% level; the other pools pass. The 413 loans of the ``current`` pool that left the book during 2025 without a default stay in N, as the report counts them.
 
+The report back-tests the PDs on the default rates of one year. The PDs themselves rest on the long-run average of these rates, and the ECB guide to internal models asks how precisely that average is known, for the margin of conservatism of the general estimation error. :ref:`margin-of-conservatism` computes its confidence interval with :func:`~kivi.calibration.long_run_interval` from the yearly rates of :func:`~kivi.vintage.default_rate_table`.
+
 Current AUC against the initial AUC
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

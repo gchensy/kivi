@@ -87,7 +87,7 @@ The chapters
       :link: monitoring
       :link-type: doc
 
-      Save the scorecard for production, score a year of new applications and find the cause of a shift. ``ScorecardSpec`` · ``monitoring_table`` · ``stability_table`` · ``psi_table`` · ``csi_table``
+      Save the scorecard for production, score a year of new applications, find the cause of a shift and watch the IV of the characteristics. ``ScorecardSpec`` · ``monitoring_table`` · ``stability_table`` · ``psi_table`` · ``csi_table`` · ``information_table``
 
    .. grid-item-card:: The loan book under IFRS 9
       :link: portfolio
