@@ -9,6 +9,7 @@ import pytest
 
 from kivi._stats import betainc, chi2_sf, gammaincc, normal_cdf, student_t_sf
 from kivi.calibration import (
+    _t_quantile,
     assign_grades,
     backtest_table,
     binomial_test,
@@ -23,6 +24,7 @@ from kivi.calibration import (
     isotonic_fit,
     isotonic_predict,
     jeffreys_test,
+    long_run_interval,
     master_scale,
     platt_fit,
     platt_predict,
@@ -30,9 +32,10 @@ from kivi.calibration import (
     quasi_moment_fit,
     spiegelhalter_test,
 )
-from kivi.datasets import load_bank
+from kivi.datasets import load_bank, make_loan_panel
 from kivi.metrics import brier_score, gini
 from kivi.selection import SeparationError
+from kivi.vintage import default_rate_table
 
 INF = np.inf
 
@@ -2180,3 +2183,403 @@ def test_quasi_moment_fit_rejects_a_rounded_central_tendency():
         "score, got 5e-324$",
     ):
         quasi_moment_fit([0, 1], central_tendency=5e-324, accuracy_ratio=0.1, weights=[0.25, 0.25])
+
+
+def rate_table(rates, starts=None):
+    """A table of default rates with a (start, grade) index, from a dict grade -> rates by year."""
+    rows = [
+        (start, grade, rate)
+        for grade, values in rates.items()
+        for start, rate in zip(starts or range(2010, 2010 + len(values)), values, strict=False)
+    ]
+    frame = pd.DataFrame(rows, columns=["start", "grade", "event_rate"])
+    return frame.set_index(["start", "grade"])
+
+
+def newey_west_variance(rates, lags):
+    """The squared standard error of the mean of the rates, in exact fractions."""
+    values = [Fraction(rate) for rate in rates]
+    count = len(values)
+    mean = sum(values) / count
+    deviations = [value - mean for value in values]
+    total = sum(deviation**2 for deviation in deviations)
+    for lag in range(1, min(lags, count - 1) + 1):
+        weight = 1 - Fraction(lag, lags + 1)
+        total += 2 * weight * sum(deviations[t] * deviations[t - lag] for t in range(lag, count))
+    return mean, total / (count * (count - 1))
+
+
+def test_long_run_interval_matches_the_hand_calculation():
+    # Two periods: Student's t with one degree of freedom is the Cauchy distribution, whose
+    # quantile at 0.75, for level 0.5, is tan(pi / 4) = 1. The standard error is 0.01.
+    two = long_run_interval(rate_table({"A": [0.02, 0.04]}), level=0.5)
+    assert two.loc["A", "periods"] == 2
+    assert two.loc["A", "estimate"] == pytest.approx(0.03, rel=1e-15, abs=0)
+    assert two.loc["A", "se"] == pytest.approx(0.01, rel=1e-14, abs=0)
+    assert two.loc["A", "lower"] == pytest.approx(0.02, rel=1e-14, abs=0)
+    assert two.loc["A", "upper"] == pytest.approx(0.04, rel=1e-14, abs=0)
+    # Three periods: the quantile of t with two degrees of freedom at p is
+    # (2p - 1) / sqrt(2p(1 - p)); deviations -0.02, -0.01 and 0.03 give s**2 = 0.0007.
+    three = long_run_interval(rate_table({"B": [0.05, 0.06, 0.10]}), level=0.9)
+    se = math.sqrt(0.0007 / 3)
+    quantile = 0.9 / math.sqrt(2 * 0.95 * 0.05)
+    assert three.loc["B", "estimate"] == pytest.approx(0.07, rel=1e-14, abs=0)
+    assert three.loc["B", "se"] == pytest.approx(se, rel=1e-13, abs=0)
+    assert three.loc["B", "lower"] == pytest.approx(0.07 - quantile * se, rel=1e-13, abs=0)
+    assert three.loc["B", "upper"] == pytest.approx(0.07 + quantile * se, rel=1e-13, abs=0)
+
+
+def test_long_run_interval_six_years_against_the_t_distribution():
+    rates = [0.004, 0.012, 0.0, 0.031, 0.008, 0.015]
+    result = long_run_interval(rate_table({"B": rates}), level=0.8).loc["B"]
+    mean = sum(rates) / 6
+    s = statistics.stdev(rates)
+    assert result["estimate"] == pytest.approx(mean, rel=1e-15, abs=0)
+    assert result["se"] == pytest.approx(s / math.sqrt(6), rel=1e-14, abs=0)
+    # The bound sits at the upper 10% point of t with 5 degrees of freedom, 1.4759 in tables.
+    quantile = (result["upper"] - result["estimate"]) / result["se"]
+    assert quantile == pytest.approx(1.4759, abs=5e-5)
+    assert student_t_sf(quantile, 5) == pytest.approx(0.1, rel=1e-12, abs=0)
+    assert result["estimate"] - result["lower"] == pytest.approx(
+        result["upper"] - result["estimate"], rel=1e-12, abs=0
+    )
+    # The 90% upper bound of the plan, from a mean of 0.0117.
+    assert round(result["upper"], 4) == 0.0182
+
+
+@pytest.mark.parametrize("lags", [1, 2, 3])
+def test_long_run_interval_newey_west_matches_exact_fractions(lags):
+    rates = [0.01, 0.03, 0.02, 0.06, 0.04, 0.05]
+    mean, variance = newey_west_variance(rates, lags)
+    result = long_run_interval(rate_table({"A": rates}), lags=lags).loc["A"]
+    assert result["estimate"] == pytest.approx(float(mean), rel=1e-15, abs=0)
+    assert result["se"] == pytest.approx(math.sqrt(variance), rel=1e-13, abs=0)
+
+
+def test_long_run_interval_lags_beyond_the_series_use_every_pair():
+    rates = [0.01, 0.03, 0.02, 0.06]
+    table = rate_table({"A": rates})
+    # Lags of 3 and more use every pair of the four rates, with weights that keep falling.
+    for lags in (3, 4, 50):
+        _, variance = newey_west_variance(rates, lags)
+        result = long_run_interval(table, lags=lags).loc["A"]
+        assert result["se"] == pytest.approx(math.sqrt(variance), rel=1e-12, abs=0)
+    # As the weights approach 1, the deviations, which add up to 0, cancel.
+    assert long_run_interval(table, lags=10**9).loc["A", "se"] < 1e-6
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_long_run_interval_lags_far_beyond_the_series_give_a_standard_error_near_zero(seed):
+    # The sum of the weighted products can round to just below 0; the standard error is then 0,
+    # not NaN with a warning (which pytest turns into an error).
+    rates = np.random.default_rng(seed).random(12).tolist()
+    result = long_run_interval(rate_table({"A": rates}), lags=10**18).loc["A"]
+    assert 0 <= result["se"] < 1e-6
+    assert result["lower"] <= result["estimate"] <= result["upper"]
+
+
+def test_long_run_interval_matches_statsmodels_hac_and_scipy():
+    sm = pytest.importorskip("statsmodels.api")
+    stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(12)
+    for periods in (2, 3, 6, 21, 40):
+        # Close to 1/2, so that no interval reaches 0 or 1 and is cut off there.
+        rates = 0.5 + 0.002 * rng.random(periods)
+        table = rate_table({"A": rates.tolist()})
+        for lags in (0, 1, 3, 8):
+            for level in (0.5, 0.8, 0.9, 0.99):
+                result = long_run_interval(table, level=level, lags=lags).loc["A"]
+                fit = sm.OLS(rates, np.ones(periods)).fit(
+                    cov_type="HAC",
+                    cov_kwds={"maxlags": lags, "use_correction": True},
+                    use_t=True,
+                )
+                lower, upper = fit.conf_int(alpha=1 - level)[0]
+                assert result["estimate"] == pytest.approx(fit.params[0], rel=1e-14, abs=0)
+                assert result["se"] == pytest.approx(fit.bse[0], rel=1e-12, abs=0)
+                # The width rests on SciPy's t quantile, which SciPy 1.12 computes to only
+                # about 4e-9 (the closed forms below check kivi's to 1e-13).
+                assert result["upper"] - result["lower"] == pytest.approx(
+                    upper - lower, rel=1e-8, abs=0
+                )
+                assert (result["upper"] + result["lower"]) / 2 == pytest.approx(
+                    fit.params[0], rel=1e-14, abs=0
+                )
+                quantile = (result["upper"] - result["estimate"]) / result["se"]
+                expected = stats.t.isf((1 - level) / 2, periods - 1)
+                assert quantile == pytest.approx(expected, rel=1e-8, abs=0)
+
+
+LEVELS = [1e-9, 0.01, 0.3, 0.5, 0.8, 0.9, 0.99, 1 - 1e-9]
+
+
+def t_quantile(rates_count, level):
+    """The quantile of t that long_run_interval uses for a grade with that many rates.
+
+    Taken from the private helper: (upper - estimate) / se loses the digits of a tiny quantile.
+    """
+    return float(_t_quantile(level, np.array([rates_count - 1]))[0])
+
+
+@pytest.mark.parametrize("level", LEVELS)
+def test_long_run_interval_t_quantile_has_the_closed_forms(level):
+    tail = 1 - level  # exact for the levels close to 1
+    # One degree of freedom, the Cauchy distribution: tan(pi * level / 2), which is
+    # cot(pi * tail / 2); each form keeps its digits on its side of 1/2.
+    cauchy = math.tan(math.pi * level / 2) if level < 0.5 else 1 / math.tan(math.pi * tail / 2)
+    assert t_quantile(2, level) == pytest.approx(cauchy, rel=1e-13, abs=0)
+    # Two degrees of freedom: level * sqrt(2 / (1 - level**2)).
+    assert t_quantile(3, level) == pytest.approx(
+        level * math.sqrt(2 / (tail * (1 + level))), rel=1e-13, abs=0
+    )
+    # Four degrees of freedom, for levels without cancellation in q - 1.
+    if 0.3 <= level < 1 - 1e-6:
+        alpha = tail * (1 + level)
+        q = math.cos(math.acos(math.sqrt(alpha)) / 3) / math.sqrt(alpha)
+        assert t_quantile(5, level) == pytest.approx(2 * math.sqrt(q - 1), rel=1e-13, abs=0)
+
+
+@pytest.mark.parametrize("level", LEVELS)
+@pytest.mark.parametrize("rates_count", [6, 11, 31, 102, 1001])
+def test_long_run_interval_t_quantile_inverts_the_t_distribution(rates_count, level):
+    quantile = t_quantile(rates_count, level)
+    tail = (1 - level) / 2
+    assert student_t_sf(quantile, rates_count - 1) == pytest.approx(tail, rel=1e-11, abs=0)
+    # The bounds of a grade lie that many standard errors from its mean.
+    if level >= 0.01:
+        rates = [0.5 + 0.001 * (k % 3) for k in range(rates_count)]
+        result = long_run_interval(rate_table({"A": rates}), level=level).loc["A"]
+        assert (result["upper"] - result["estimate"]) / result["se"] == pytest.approx(
+            quantile, rel=1e-9, abs=0
+        )
+
+
+def test_long_run_interval_does_not_depend_on_the_order_of_the_rows():
+    rng = np.random.default_rng(5)
+    rates = {grade: (0.01 * (k + 1) * rng.random(8)).tolist() for k, grade in enumerate("CAB")}
+    table = rate_table(rates)
+    expected = long_run_interval(table, lags=2)
+    assert expected.index.tolist() == ["A", "B", "C"]
+    shuffled = table.sample(frac=1, random_state=3)
+    pd.testing.assert_frame_equal(long_run_interval(shuffled, lags=2), expected)
+    swapped = table.swaplevel().sort_index(ascending=False)
+    pd.testing.assert_frame_equal(long_run_interval(swapped, lags=2), expected)
+    # Each grade gives the same row on its own.
+    for grade in "ABC":
+        alone = long_run_interval(table.xs(grade, level="grade", drop_level=False), lags=2)
+        pd.testing.assert_frame_equal(alone, expected.loc[[grade]])
+
+
+def test_long_run_interval_follows_default_rate_table():
+    panel = make_loan_panel(rng=0)
+    rates = default_rate_table(
+        panel["loan_id"], panel["month"], panel["status"], panel["status"] == "90+"
+    )
+    result = long_run_interval(rates, lags=3)
+    means = rates["event_rate"].groupby(level="grade", observed=True).mean()
+    counts = rates["event_rate"].groupby(level="grade", observed=True).size()
+    assert list(result.columns) == ["periods", "estimate", "se", "lower", "upper"]
+    assert result.index.name == "grade"
+    assert isinstance(result.index.dtype, pd.CategoricalDtype)
+    assert result.index.dtype == rates.index.levels[1].dtype
+    assert result.index.tolist() == ["current", "1-29", "30-59", "60-89"]
+    assert result["periods"].tolist() == counts.tolist()
+    assert result["periods"].dtype == np.int64
+    np.testing.assert_allclose(result["estimate"], means, rtol=1e-15, atol=0)
+    # 60-89 has three periods; the quarterly windows overlap, so their deviations count with
+    # three lags.
+    for grade in result.index:
+        series = rates["event_rate"].xs(grade, level="grade").tolist()
+        _, variance = newey_west_variance(series, 3)
+        assert result.loc[grade, "se"] == pytest.approx(math.sqrt(variance), rel=1e-12, abs=0)
+
+
+def test_long_run_interval_skips_missing_periods_and_gives_nan_for_one():
+    table = rate_table({"A": [0.01, 0.02, 0.04, 0.03], "B": [0.05]})
+    # Grade C misses 2011, so 2010 and 2012 are its neighbours.
+    gap = pd.DataFrame(
+        {"event_rate": [0.1, 0.3, 0.2]},
+        index=pd.MultiIndex.from_tuples(
+            [(2010, "C"), (2012, "C"), (2013, "C")], names=["start", "grade"]
+        ),
+    )
+    result = long_run_interval(pd.concat([table, gap]), lags=1)
+    assert result["periods"].tolist() == [4, 1, 3]
+    assert result.loc["B", "estimate"] == 0.05
+    assert result.loc["B", ["se", "lower", "upper"]].isna().all()
+    _, variance = newey_west_variance([0.1, 0.3, 0.2], 1)
+    assert result.loc["C", "se"] == pytest.approx(math.sqrt(variance), rel=1e-13, abs=0)
+
+
+def test_long_run_interval_without_defaults_collapses_to_a_point():
+    # Six rates of 0.1 and three of 0.7 average to 1e-17 and 1e-16 off the rate when summed as
+    # they are, which the shift by the first rate of each grade avoids.
+    assert sum([0.1] * 6) / 6 != 0.1
+    assert sum([0.7] * 3) / 3 != 0.7
+    table = rate_table(
+        {
+            "none": [0.0] * 8,
+            "flat": [0.1] * 5,
+            "six": [0.1] * 6,
+            "three": [0.7] * 3,
+            "some": [0.0, 0.0, 0.01],
+        }
+    )
+    result = long_run_interval(table, lags=2)
+    for grade, rate in (("none", 0.0), ("flat", 0.1), ("six", 0.1), ("three", 0.7)):
+        assert result.loc[grade, "se"] == 0
+        assert result.loc[grade, "estimate"] == rate
+        assert result.loc[grade, "lower"] == rate
+        assert result.loc[grade, "upper"] == rate
+    # The interval of the last grade reaches below 0 and is cut off there.
+    assert result.loc["some", "lower"] == 0
+    assert result.loc["some", "upper"] > result.loc["some", "estimate"] > 0
+
+
+def test_long_run_interval_cuts_the_interval_at_one():
+    result = long_run_interval(rate_table({"D": [0.9, 1.0, 0.95]}), level=0.99)
+    assert result.loc["D", "upper"] == 1
+    assert result.loc["D", "lower"] < result.loc["D", "estimate"]
+
+
+def test_long_run_interval_keeps_missing_and_interval_grades_and_the_input():
+    categories = pd.IntervalIndex.from_breaks([0, 0.1, 1])
+    grades = pd.Categorical.from_codes([-1, 0, 1, -1, 0, 1, 0], categories=categories)
+    table = pd.DataFrame(
+        {"event_rate": [0.5, 0.01, 0.2, 0.7, 0.03, 0.4, 0.02], "total": 100},
+        index=pd.MultiIndex.from_arrays(
+            [[2020, 2020, 2020, 2021, 2021, 2021, 2022], grades], names=["start", "grade"]
+        ),
+    )
+    before = table.copy()
+    result = long_run_interval(table)
+    # Compared column by column: comparing the indices would hash the intervals, which warns on
+    # NumPy < 2.2.
+    assert table["event_rate"].tolist() == before["event_rate"].tolist()
+    assert table.index.codes[1].tolist() == before.index.codes[1].tolist()
+    assert len(result) == 3
+    # The grade level of an index built from a categorical holds its categories.
+    assert result.index.dtype == table.index.levels[1].dtype
+    assert result.index.name == "grade"
+    assert result.index[0] == categories[0]
+    assert result.index[1] == categories[1]
+    assert pd.isna(result.index[2])
+    assert result["periods"].tolist() == [3, 2, 2]
+    assert result["estimate"].tolist() == pytest.approx([0.02, 0.3, 0.6], rel=1e-15, abs=0)
+
+
+def test_long_run_interval_with_integer_grades_and_a_missing_one():
+    index = pd.MultiIndex.from_product([[2020, 2021], [1, 2, np.nan]], names=["start", "grade"])
+    table = pd.DataFrame({"event_rate": [0.1, 0.2, 0.3, 0.15, 0.25, 0.35]}, index=index)
+    result = long_run_interval(table)
+    # A missing grade turns the integer labels into floats.
+    assert result.index.dtype == np.float64
+    assert result.index[:2].tolist() == [1.0, 2.0]
+    assert np.isnan(result.index[2])
+    assert result["estimate"].tolist() == pytest.approx([0.125, 0.225, 0.325], rel=1e-15, abs=0)
+    # Without a missing grade they stay integers.
+    whole = long_run_interval(table.loc[table.index.get_level_values("grade").notna()])
+    assert whole.index.dtype == np.int64
+    assert whole.index.tolist() == [1, 2]
+
+
+@pytest.mark.parametrize(
+    ("table", "options", "message"),
+    [
+        (
+            pd.Series([0.1], name="event_rate"),
+            {},
+            "^table must be a DataFrame such as default_rate_table returns, got Series$",
+        ),
+        (
+            pd.DataFrame({"event_rate": [0.1]}),
+            {},
+            r"^table must have an index of the two levels 'start' and 'grade', got \[None\]$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}).rename_axis(["start", "pool"]),
+            {},
+            "^table must have an index of the two levels 'start' and 'grade', got "
+            r"\['start', 'pool'\]$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}).rename(columns={"event_rate": "rate"}),
+            {},
+            "^table must have an 'event_rate' column$",
+        ),
+        (rate_table({"A": [0.1]}).iloc[:0], {}, "^table must have at least one row$"),
+        (
+            pd.concat([rate_table({"A": [0.1]})] * 2, axis=1),
+            {},
+            "^table must have one 'event_rate' column$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}).astype({"event_rate": bool}),
+            {},
+            "^event_rate must be real and numeric, got dtype bool$",
+        ),
+        (
+            rate_table({"A": [0.1, np.nan]}),
+            {},
+            "^event_rate must not have missing values, got 1$",
+        ),
+        (rate_table({"A": [0.1, 1.5]}), {}, "^event_rate must be between 0 and 1, got 1.5$"),
+        (rate_table({"A": [0.1, -0.1]}), {}, "^event_rate must be between 0 and 1, got -0.1$"),
+        (
+            rate_table({"A": [0.1, 0.2]}, starts=[2010, None]),
+            {},
+            "^start must not have missing values$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2, 0.3]}, starts=[2010, 2011, 2010]),
+            {},
+            "^table must have at most one row per start and grade, got two for grade 'A' at "
+            "start 2010$",
+        ),
+        (rate_table({"A": [0.1, 0.2]}), {"level": 0}, "^level must be strictly between 0 and "),
+        (rate_table({"A": [0.1, 0.2]}), {"level": 1}, "^level must be strictly between 0 and "),
+        (
+            rate_table({"A": [0.1, 0.2]}),
+            {"level": True},
+            "^level must be strictly between 0 and 1, got True$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}),
+            {"level": "0.9"},
+            "^level must be strictly between 0 and 1, got '0.9'$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}),
+            {"lags": -1},
+            "^lags must be a non-negative integer, got -1$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}),
+            {"lags": 1.0},
+            "^lags must be a non-negative integer, got 1.0$",
+        ),
+        (
+            rate_table({"A": [0.1, 0.2]}),
+            {"lags": True},
+            "^lags must be a non-negative integer, got True$",
+        ),
+    ],
+)
+def test_invalid_long_run_interval_inputs(table, options, message):
+    with pytest.raises(ValueError, match=message):
+        long_run_interval(table, **options)
+
+
+def test_long_run_interval_of_a_single_row():
+    result = long_run_interval(rate_table({"A": [0.25]}))
+    assert result["periods"].tolist() == [1]
+    assert result["estimate"].tolist() == [0.25]
+    assert result[["se", "lower", "upper"]].isna().all().all()
+
+
+def test_long_run_interval_takes_numpy_integers_and_floats():
+    table = rate_table({"A": [0.01, 0.03, 0.02, 0.06]})
+    expected = long_run_interval(table, level=0.8, lags=1)
+    pd.testing.assert_frame_equal(
+        long_run_interval(table, level=np.float32(0.8).item(), lags=np.int64(1)), expected
+    )

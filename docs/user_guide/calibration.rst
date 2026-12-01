@@ -1,9 +1,9 @@
 Calibration
 ===========
 
-A PD model is calibrated when its probabilities match the default rates that are later observed. Calibration is a separate question from ranking: a model can order applicants well and still predict default rates that are too low for the whole portfolio. :mod:`kivi.calibration` corrects probabilities for the sampling of the development data, builds a master scale, summarizes its grades and tests them, maps a score to probabilities with Platt scaling or isotonic regression, and brings the PDs to a long-run average default rate.
+A PD model is calibrated when its probabilities match the default rates that are later observed. Calibration is a separate question from ranking: a model can order applicants well and still predict default rates that are too low for the whole portfolio. :mod:`kivi.calibration` corrects probabilities for the sampling of the development data, builds a master scale, summarizes its grades and tests them, maps a score to probabilities with Platt scaling or isotonic regression, and brings the PDs to a long-run average default rate with a margin of conservatism.
 
-Calibration follows :doc:`metrics`, which measures the ranking, and comes before :doc:`lgd`, which estimates the other two risk parameters of the same loans, and the :doc:`credit strategy <strategy>`, which sets cut-offs on the calibrated PDs. :func:`~kivi.calibration.prior_correction` and :func:`~kivi.calibration.corrected_intercept` correct for the sampling; :func:`~kivi.calibration.master_scale`, :func:`~kivi.calibration.fit_grade_pd` and :func:`~kivi.calibration.assign_grades` build and apply a master scale; :func:`~kivi.calibration.calibration_table`, :func:`~kivi.calibration.binomial_test`, :func:`~kivi.calibration.jeffreys_test`, :func:`~kivi.calibration.hosmer_lemeshow`, :func:`~kivi.calibration.spiegelhalter_test`, :func:`~kivi.calibration.brier_decomposition`, :func:`~kivi.calibration.herfindahl_index` and :func:`~kivi.calibration.concentration_test` count and test the grades; :func:`~kivi.calibration.backtest_table` back-tests continuous estimates such as LGDs; :func:`~kivi.calibration.platt_fit`, :func:`~kivi.calibration.platt_predict`, :func:`~kivi.calibration.isotonic_fit` and :func:`~kivi.calibration.isotonic_predict` recalibrate a score; and :func:`~kivi.calibration.central_tendency_shift` and :func:`~kivi.calibration.quasi_moment_fit` calibrate PDs to a central tendency. :doc:`validation` collects the tests that the European Central Bank asks for in a validation report.
+Calibration follows :doc:`metrics`, which measures the ranking, and comes before :doc:`lgd`, which estimates the other two risk parameters of the same loans, and the :doc:`credit strategy <strategy>`, which sets cut-offs on the calibrated PDs. :func:`~kivi.calibration.prior_correction` and :func:`~kivi.calibration.corrected_intercept` correct for the sampling; :func:`~kivi.calibration.master_scale`, :func:`~kivi.calibration.fit_grade_pd` and :func:`~kivi.calibration.assign_grades` build and apply a master scale; :func:`~kivi.calibration.calibration_table`, :func:`~kivi.calibration.binomial_test`, :func:`~kivi.calibration.jeffreys_test`, :func:`~kivi.calibration.hosmer_lemeshow`, :func:`~kivi.calibration.spiegelhalter_test`, :func:`~kivi.calibration.brier_decomposition`, :func:`~kivi.calibration.herfindahl_index` and :func:`~kivi.calibration.concentration_test` count and test the grades; :func:`~kivi.calibration.backtest_table` back-tests continuous estimates such as LGDs; :func:`~kivi.calibration.platt_fit`, :func:`~kivi.calibration.platt_predict`, :func:`~kivi.calibration.isotonic_fit` and :func:`~kivi.calibration.isotonic_predict` recalibrate a score; and :func:`~kivi.calibration.central_tendency_shift` and :func:`~kivi.calibration.quasi_moment_fit` calibrate PDs to a central tendency, to which :func:`~kivi.calibration.long_run_interval` adds a margin of conservatism. :doc:`validation` collects the tests that the European Central Bank asks for in a validation report.
 
 Correcting for oversampling
 ---------------------------
@@ -498,7 +498,7 @@ The step function follows the development sample closely, so some bands are smal
 Calibrating to a central tendency
 ---------------------------------
 
-The PDs of an IRB model must correspond to the long-run average default rate, the average of the one-year default rates over a period with good and bad years that :func:`~kivi.vintage.default_rate_table` in :doc:`vintage` computes (EBA/GL/2017/16, section 5.3). A model developed on recent years predicts the default rate of those years instead, so its PDs are brought to the long-run level, the central tendency, on a calibration sample comparable to the current portfolio. Recalibrating to the event rate of a new sample is the same task with another target. Both methods below follow Tasche and keep the order of the obligors, as the guidelines require of a calibration within a calibration segment (paragraph 99), and both come before the margin of conservatism and the PD floors (paragraph 89).
+The PDs of an IRB model must correspond to the long-run average default rate, the average of the one-year default rates over a period with good and bad years that :func:`~kivi.vintage.default_rate_table` in :doc:`vintage` computes (EBA/GL/2017/16, section 5.3). A model developed on recent years predicts the default rate of those years instead, so its PDs are brought to the long-run level, the central tendency, on a calibration sample comparable to the current portfolio. Recalibrating to the event rate of a new sample is the same task with another target. Both methods below follow Tasche and keep the order of the obligors, as the guidelines require of a calibration within a calibration segment (paragraph 99), and both come before the :ref:`margin of conservatism <margin-of-conservatism>` and the PD floors (paragraph 89).
 
 Shifting the log odds
 ^^^^^^^^^^^^^^^^^^^^^
@@ -567,6 +567,153 @@ The PDs grow by a factor of about two from grade to grade, as the grid of the sc
 The curve is logistic in the score as given. For rating grades, Tasche also fits a robust variant, logistic in the normal quantile of the mid-distribution of the grades, the average of the share of obligors at or below a grade and the share below it, counted from the worst grade: of the survivors when the defaults are known and of the whole portfolio otherwise. Compute that quantile, for example with ``statistics.NormalDist().inv_cdf``, negate it so that it rises with the risk, and pass it as the score. On the S&P corporate ratings of 2009, this gives Tasche's published smoothed PDs to the printed precision in 15 of the 17 grades.
 
 For a fixed mean PD, the accuracy ratio rises with the slope, up to the accuracy ratio of the steepest curve, at which the riskiest scores have a PD of 1 and the rest 0. Ties keep that limit below 1, and a target at or above it raises an error that gives the limit. A target accuracy ratio from the development sample assumes that the discrimination of the model carries over: in Tasche's back-test on 26 years of rating agency data, keeping the accuracy ratio was the weakest of the four approaches he compared, and the accuracy ratio of the ratings moved against the default rate over the years. Nor may smoothing replace data: the guidelines rule out smoothed default rates or continuous PDs that make up for too few data or a weak ranking (paragraph 96), so test the calibrated PDs by grade against the default rates as described above.
+
+.. _margin-of-conservatism:
+
+Margin of conservatism
+----------------------
+
+A calibrated PD is a best estimate. The EBA guidelines add a margin of conservatism (MoC) to it for the uncertainty that remains, in three categories (paragraphs 36, 37 and 42): category A for deficiencies of the data and the methods, such as missing default triggers or outdated ratings in the history; category B for changes in underwriting standards, risk appetite, collection and recovery policies, the market or the legal environment; and category C for the general estimation error. The final MoC is the sum of the three. It is added to the best estimate after the calibration of the previous section and before the PD floors (paragraphs 45, 46 and 89), and with a master scale it is added to the PDs of the grades. The margin of category C must be positive, and those of categories A and B must not be negative (paragraph 47).
+
+Categories A and B are the lender's judgement of its own deficiencies, and kivi does not compute them. The ``exited`` column of :func:`~kivi.vintage.default_rate_table` is where one of them starts: paragraph 76 asks whether the loans that are repaid, sold or written off during the year bias the default rate, and if so, for an adjustment and a margin. The guidelines also ask for every deficiency and the method that quantifies its margin to be documented, and for the three categories to be reported apart (paragraphs 49 to 51).
+
+The general estimation error
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The margin of category C reflects the dispersion of the distribution of the estimator (paragraph 43(b)). For a PD, the European Central Bank takes that estimator to be the long-run average default rate of a grade, the mean of its one-year default rates, whose uncertainty comes from the sampling error of each year's rate and from the length of the series (ECB guide to internal models, paragraph 327(a)). :func:`~kivi.calibration.long_run_interval` gives the standard error of that mean and a confidence interval, and the margin is the distance from the estimate to the upper bound.
+
+The example takes eight years of the synthetic loan panel of :doc:`datasets`, with an economic cycle, and uses the delinquency buckets as the pools of retail loans, as :doc:`vintage` does. One start month a year, from December 2025 to December 2029, gives five non-overlapping windows:
+
+>>> from kivi.calibration import long_run_interval
+>>> from kivi.datasets import make_loan_panel
+>>> from kivi.vintage import default_rate_table
+>>> history = make_loan_panel(n_loans=20000, n_months=96, correlation=0.05, rng=0)
+>>> loans = (history["loan_id"], history["month"], history["status"], history["status"] == "90+")
+>>> yearly = default_rate_table(*loans, starts=[f"{year}-12" for year in range(2025, 2030)])
+>>> interval = long_run_interval(yearly)
+>>> interval.round(4)
+         periods  estimate      se   lower   upper
+grade
+current        5    0.0205  0.0032  0.0137  0.0273
+1-29           5    0.2235  0.0408  0.1366  0.3105
+30-59          5    0.6127  0.0646  0.4751  0.7504
+60-89          5    0.8776  0.0374  0.7978  0.9575
+
+``estimate`` is the mean of the five default rates of each pool and ``se`` its standard error :math:`s / \sqrt{T}`, with the standard deviation :math:`s` of the :math:`T` rates. The bounds lie :math:`t_{T-1} \cdot \mathrm{se}` away from the mean, with the quantile of Student's t distribution with :math:`T - 1` degrees of freedom, which a short series makes large: 2.13 for five years, against 1.64 for the normal distribution. The interval is two-sided at ``level``, so the upper bound of the default ``level=0.9`` is a one-sided 95% bound; pass ``level=0.8`` for a one-sided 90% bound.
+
+Add the margin to the best estimate of each pool, here the long-run average itself. The final PDs must keep the order of the pools (ECB guide, paragraph 325), which the cumulative maximum ensures, and the PD floor of 0.05% of :doc:`capital` comes last:
+
+>>> moc = interval["upper"] - interval["estimate"]
+>>> final_pd = np.maximum((interval["estimate"] + moc).cummax(), 0.0005)
+>>> pd.DataFrame({"estimate": interval["estimate"], "moc": moc, "final_pd": final_pd}).round(4)
+         estimate     moc  final_pd
+grade
+current    0.0205  0.0068    0.0273
+1-29       0.2235  0.0869    0.3105
+30-59      0.6127  0.1377    0.7504
+60-89      0.8776  0.0798    0.9575
+
+Margins of categories A and B, as Series by pool, are added in the same sum before the cumulative maximum. Here the final PDs rise from pool to pool anyway; a pool with few loans and a wide interval could otherwise end above the riskier pool next to it. The ``current`` pool, with about 5,000 loans a year, gets a margin of 0.68 percentage points, while the delinquent pools, with a few dozen loans a year, get margins of 8 to 14 points: the fewer the observations per grade and the shorter the series, the larger the margin, as the ECB expects.
+
+Grades with few or no defaults
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A grade without defaults has a default rate of 0 in every year. Its long-run average, standard error and interval are all 0, and so is its margin, which paragraph 47(a) rules out:
+
+>>> years = pd.MultiIndex.from_product([range(2025, 2030), ["AA"]], names=["start", "grade"])
+>>> long_run_interval(pd.DataFrame({"event_rate": 0.0}, index=years))
+       periods  estimate   se  lower  upper
+grade
+AA           5       0.0  0.0    0.0    0.0
+
+:func:`~kivi.capital.most_prudent_pd` of :doc:`capital` bounds the PD of such a grade instead, from the number of its obligors. Take a grade of 400 obligors a year, without a default in five years, and bound its PD at the same 95%:
+
+>>> from kivi.capital import most_prudent_pd
+>>> bounds = {
+...     "independent": most_prudent_pd([0], [2000], level=0.95),
+...     "one_factor": most_prudent_pd([0], [2000], level=0.95, correlation=0.12),
+... }
+>>> {name: round(float(bound[0]), 4) for name, bound in bounds.items()}
+{'independent': 0.0015, 'one_factor': 0.0065}
+
+Both pool the 2,000 obligor-years of the five years. Without a correlation they are 2,000 independent trials, and the bound is 0.15%. With the asset correlation of 0.12 that Pluto and Tasche take from the Basel corporate formula, the obligors share one factor of the economy in all five years, and the bound is 0.65%. Factors that differ from year to year, independent or moving together, give a bound between the two, so the second bound is the prudent one.
+
+The bound of independent trials is too small for any grade, because it ignores the swings of the default rate that the economy causes from year to year. In the ``current`` pool above, the 24,488 loan-years and 507 defaults of the five years, pooled into one binomial sample, give an upper bound only a quarter of the margin of the interval above the pooled rate:
+
+>>> current = yearly.xs("current", level="grade")
+>>> defaults, loan_years = current["event"].sum(), current["total"].sum()
+>>> pooled = most_prudent_pd([defaults], [loan_years], level=0.95)[0]
+>>> print(f"rate {defaults / loan_years:.4f}, pooled margin {pooled - defaults / loan_years:.4f}")
+rate 0.0207, pooled margin 0.0016
+
+With so many loans, the binomial noise of a year's rate is small, and the variation that the interval measures comes from the economy, which the pooled bound leaves out.
+
+Dependence between years
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+The default rates of different years are not independent when their windows overlap or when the economy moves slowly, and the ECB asks for that dependence to be dealt with (paragraph 327(a)). A one-year window that starts every quarter shares nine months with the next window, so neighbouring rates move together, and their mean varies more than :math:`s / \sqrt{T}` suggests. ``lags`` gives the Newey-West standard error, which adds the covariances of rates up to that many periods apart with weights that fall linearly. Quarterly starts of one-year windows overlap with the next three; compare three lags with none and with the yearly windows:
+
+>>> quarterly = default_rate_table(*loans, starts=pd.period_range("2025-12", "2029-12", freq="Q"))
+>>> pd.DataFrame({
+...     "yearly": interval["se"],
+...     "quarterly": long_run_interval(quarterly)["se"],
+...     "quarterly_lags_3": long_run_interval(quarterly, lags=3)["se"],
+... }).round(4)
+         yearly  quarterly  quarterly_lags_3
+grade
+current  0.0032     0.0012            0.0013
+1-29     0.0408     0.0177            0.0176
+30-59    0.0646     0.0374            0.0273
+60-89    0.0374     0.0246            0.0158
+
+The 17 quarterly windows cover the same five years as the yearly ones and hold little more information, yet without lags their standard errors are between 38% and 66% of the yearly ones. Three lags do not close the gap, and would not on any length of series: the falling weights discount the overlap. If every quarter contributes alike, rates one, two and three quarters apart are correlated by 3/4, 1/2 and 1/4, which makes the variance of their mean four times that of independent rates, while weights of 3/4, 1/2 and 1/4 recover 2.75 of the four, a standard error of about 0.83 of the true one. On a few years, the estimated covariances are also noisy and biased downwards, because the deviations from the mean add up to 0; in the three delinquent pools, whose rates swing with the binomial noise of a few dozen loans, they are even negative and lower the standard error. Compute the margin from non-overlapping windows, one start a year, also where the long-run average itself is taken over quarterly windows. On a long series of overlapping windows, pass ``lags`` well above the overlap.
+
+Rates that move together because the economy does are harder to see in five points. A sensitivity check simulates the mean of five years under the one-factor model of :doc:`capital`, with a factor of the economy that follows an AR(1) process from year to year. :func:`~kivi.capital.vasicek_fit` estimates the long-run PD and the asset correlation of the ``current`` pool, :func:`~kivi.capital.conditional_pd` gives the PD of each simulated year, and the 95% quantile of the simulated means, less the long-run PD, is the margin:
+
+>>> from kivi.capital import conditional_pd, vasicek_fit
+>>> vasicek_pd, rho = vasicek_fit(current["event_rate"])
+>>> obligors = current["total"].to_numpy()
+>>> rng = np.random.default_rng(0)
+>>> def simulated_margin(phi, paths=20000):
+...     shocks = rng.standard_normal((paths, len(obligors)))
+...     factor = shocks.copy()
+...     for year in range(1, len(obligors)):
+...         factor[:, year] = phi * factor[:, year - 1] + np.sqrt(1 - phi**2) * shocks[:, year]
+...     conditional = conditional_pd(vasicek_pd, correlation=rho, factor=factor)
+...     means = (rng.binomial(obligors, conditional) / obligors).mean(axis=1)
+...     return np.quantile(means, 0.95) - vasicek_pd
+>>> print(f"independent {simulated_margin(0.0):.4f}, phi 0.5 {simulated_margin(0.5):.4f}")
+independent 0.0058, phi 0.5 0.0086
+
+With independent years, the simulated margin of 0.0058 is close to the 0.0068 of the interval. If a year's factor carries half of the previous year's, the margin grows to 0.0086, half as much again, because a run of good or bad years moves the whole mean. Five rates cannot tell how persistent the economy is, so take the persistence from a longer economic series, and where it is material, raise the margin to that of the simulation.
+
+Reviewing the margin
+^^^^^^^^^^^^^^^^^^^^
+
+PD estimates are reviewed at least once a year (ECB guide, paragraph 328). Back-test the best estimates, not the final PDs, against the default rates of the new year, as the ECB compares the average PD before the MoC with the default rates at the level of the calibration segment when it tests the calibration (paragraph 246). Here the new year starts in December 2030, and :func:`~kivi.calibration.jeffreys_test` of the section on testing each grade tests each pool:
+
+>>> latest = default_rate_table(*loans, starts=["2030-12"])
+>>> new_year = latest.droplevel("start")
+>>> jeffreys_test(new_year["event"], new_year["total"], interval["estimate"]).round(3)
+grade
+current    1.000
+1-29       0.745
+30-59      0.815
+60-89      0.326
+dtype: float64
+
+No pool defaults significantly more often than its best estimate predicts. The margin of category C must also remain appropriate after the most recent data are included (paragraph 51(c)), so compute the interval again with the new year:
+
+>>> updated = long_run_interval(pd.concat([yearly, latest]))
+>>> pd.DataFrame({"moc": moc, "updated_moc": updated["upper"] - updated["estimate"]}).round(4)
+            moc  updated_moc
+grade
+current  0.0068       0.0060
+1-29     0.0869       0.0683
+30-59    0.1377       0.1095
+60-89    0.0798       0.0627
+
+A sixth year narrows every interval here: the t quantile falls from 2.13 to 2.02, and the standard errors fall with the longer series. The margins of categories A and B are reviewed with their deficiencies and fall away once those are remedied (paragraph 51(a)).
 
 Sample weights
 --------------
