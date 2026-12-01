@@ -20,13 +20,14 @@ inverts the incomplete beta function by a safeguarded Newton method, and the biv
 normal distribution function integrates Plackett's identity by Gauss-Legendre quadrature
 as A. Genz (2004) does.
 
-Known limits against SciPy, which ``tests/test_reference.py`` checks: ``betainc`` at
-extreme arguments is about 1e-9 relative, and ``gammaincc`` reaches about 4e-10 relative at
-``a = 1e5``. ``student_t_sf`` stays within about 4e-13 for ``t`` from 1e-8 to 40 and 1.5 to
-1e9 degrees of freedom. ``beta_quantile`` solves SciPy's ``betainc`` to about 1e-12 relative
-for shapes up to 1e4 (1e-10 up to 1e6), and ``bivariate_normal_cdf`` keeps about 1e-14
-relative for ``rho >= 0`` and probabilities above 1e-10. The t quantile built on
-``beta_quantile`` in ``calibration`` states its own accuracy.
+Known limits against SciPy, which ``tests/test_reference.py`` checks on its grids:
+``betainc`` at extreme arguments is about 1e-9 relative, and ``gammaincc``, tested up to
+``a=5000``, was measured once at about 4e-10 relative at ``a=1e5``. ``student_t_sf`` stays
+within about 4e-13 for ``t`` from 1e-8 to 40 and 1.5 to 1e9 degrees of freedom.
+``beta_quantile`` solves SciPy's ``betainc`` to about 1e-12 relative for shapes up to 1e4
+(1e-10 up to 1e6), and ``bivariate_normal_cdf`` keeps about 1e-14 relative for ``rho >= 0``
+and probabilities above 1e-10. The t quantile built on ``beta_quantile`` in ``calibration``
+states its own accuracy.
 """
 
 import math
