@@ -206,6 +206,9 @@ The terms of credit risk modeling as the guides and the docstrings use them. Eac
    Gains table
       A table of score bands from the riskiest to the safest, with the event rate and lift of each band and the cumulative shares of events and non-events; see :doc:`/user_guide/metrics`.
 
+   General estimation error
+      The uncertainty that an estimate keeps because it rests on a limited sample, category C of the margin of conservatism. Its margin reflects the dispersion of the estimator: for a PD, it is the distance from the long-run average default rate of a grade to the upper bound of the confidence interval of that average, which widens with fewer observations per grade and a shorter series; see :ref:`margin-of-conservatism`.
+
    Generalized AUC (gAUC)
       The AUC extended to ordered outcomes that are not binary, such as realized LGDs cut into segments: of two observations in different estimated segments, the probability that the one estimated higher also realized more, with ties counting as one half. It is Somers' D plus one, halved; see :doc:`/user_guide/metrics`.
 

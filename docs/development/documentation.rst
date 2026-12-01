@@ -128,7 +128,7 @@ Names and links
 API reference
 -------------
 
-* :doc:`/api` lists the conventions, the compatibility page, the glossary and then the module pages in the order of the user guide, and ends with a glob for the pages that are not integrated yet. ``api/datasets`` comes last through the glob, so that the glob always matches a page.
+* :doc:`/api` lists the conventions, the compatibility page, the glossary and then the module pages in the order of the user guide, and ends with a glob for the pages that are not integrated yet. ``api/datasets`` comes last through the glob, so that the glob always matches a page. Its toctree is hidden; the ``api-summary`` directive of ``docs/_api_summary.py`` shows the functions and classes of each module instead, under the title of its page, by repeating the ``autosummary`` table of every module page in the order of the toctree, so the index never needs editing for a new function.
 * A module page starts with its title, a ``module`` directive, which gives ``:mod:`` links their target, and an introduction: one or two sentences on what the module is for, with links to its main functions, and a sentence that links to its topic guide. The entries follow. For example:
 
   .. code-block:: rst

@@ -24,7 +24,7 @@ if SearchChinese.js_stemmer_rawcode == "english-stemmer.js":
 warnings.filterwarnings("error", module=r"(<string>|_plotting|_diagrams|_tutorial|__main__)$")
 
 # Lets the plot directives import docs/_plotting.py, docs/_diagrams.py and
-# docs/_tutorial.py, and loads docs/_fragments.py.
+# docs/_tutorial.py, and loads docs/_fragments.py and docs/_api_summary.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 project = "kivi"
@@ -43,6 +43,7 @@ extensions = [
     "sphinx_design",
     "matplotlib.sphinxext.plot_directive",
     "_fragments",
+    "_api_summary",
 ]
 numpydoc_show_class_members = False
 # The numpydoc Parameters section documents the types; npt.ArrayLike would expand to a long union.
