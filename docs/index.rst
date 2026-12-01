@@ -221,6 +221,36 @@ How it works
 
       ``delinquency_panel`` builds the monthly delinquency of the approved loans from their repayment schedules and payments, and ``vintage_table`` and ``transition_matrix`` follow it. ``convert_pd``, ``transition_pd`` and ``survival_table`` turn the vintage curves, the transition matrices and the durations of the loans into PD term structures, ``conditional_pd`` and ``conditional_matrix`` shift them to economic scenarios, and ``expected_credit_loss`` and ``assign_stages`` give the IFRS 9 loss allowance.
 
+Design principles
+-----------------
+
+.. grid:: 1 1 3 3
+   :gutter: 3
+
+   .. grid-item-card:: Fit once, apply everywhere
+
+      Edges, groupings, WOE tables, master scales and cut-offs are fitted on the development sample and applied unchanged to every later sample. ``FeatureSpec`` saves the feature definitions, ``BinningSpec`` the edges, groupings and WOE tables, and ``ScorecardSpec`` the whole scorecard with its points, calibration and master scale, as versioned JSON, so production computes, groups and scores new data exactly as development did; see :doc:`api/compatibility`.
+
+   .. grid-item-card:: Nothing silently dropped
+
+      Missing values, special codes such as ``-1`` and categories seen in only one sample get a group of their own, and a category that a fitted table does not know raises an error unless ``unseen`` says where it belongs; see :doc:`api/conventions`. Count tables keep the raw counts next to the smoothed shares, as the glossary entry :term:`Smoothing` describes.
+
+   .. grid-item-card:: Sample weights throughout
+
+      Binning, WOE, PSI, the metrics, calibration, the validation tests, the model fits, the strategy, rule and monitoring tables, and the vintage, survival and LGD tables take frequency weights, and integer weights count like repeated rows, except in quantile edges, because weighted quantiles do not interpolate; see :ref:`sample-weights`.
+
+   .. grid-item-card:: Point-in-time features
+
+      By default, window and panel features use only what was known before each observation time, so no later event leaks into a feature.
+
+   .. grid-item-card:: Identical scores everywhere
+
+      Scores are summed column by column, so identical applicants get identical scores on every computer, and every random step draws from its own generator, given by ``rng``, never from NumPy's global state, so a seed reproduces it.
+
+   .. grid-item-card:: Checked against reference libraries
+
+      kivi needs only pandas and NumPy at runtime, and matplotlib for the optional charts. CI compares the re-implemented algorithms with scikit-learn, SciPy and statsmodels, reproduces published tables such as the risk weights of Annex 5 of Basel II, and runs every example of the English and Chinese documentation; see :ref:`testing`.
+
 Documentation
 -------------
 

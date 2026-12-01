@@ -5,7 +5,9 @@ recompute the examples shown in the pages and draw them; the pages call them
 from ``.. plot::`` directives. Chart labels use column and parameter names so
 that the same images serve the English and Chinese editions.
 
-``python docs/_plotting.py`` refreshes the README images in docs/_static.
+``python docs/_plotting.py`` refreshes the README images in docs/_static. The other
+readme-*.svg files there are frozen: the READMEs of kivi 1.11.0 and earlier, which PyPI
+keeps, link to them on master, so they stay although no README uses them now.
 """
 
 import warnings
@@ -1997,22 +1999,10 @@ def figure_lgd_ltv():
 
 
 README_FIGURES = {
-    "readme-features.svg": figure_transaction_features,
     "readme-woe.svg": figure_quickstart_woe,
-    "readme-iv.svg": figure_iv_ranking,
-    "readme-psi.svg": figure_psi_monitor,
     "readme-gains.svg": figure_gains,
-    "readme-vintage.svg": figure_vintage,
-    "readme-strategy.svg": figure_cutoff_curves,
-    "readme-reject.svg": figure_reject_factor,
     "readme-monitoring.svg": figure_monitoring_report,
-    "readme-lifetime.svg": figure_lifetime_term_structure,
-    "readme-capital.svg": figure_capital_risk_weights,
-    "readme-survival.svg": figure_survival_competing,
-    "readme-lgd.svg": figure_lgd_distribution,
-    "readme-lgd-ltv.svg": figure_lgd_ltv,
-    "readme-rules.svg": figure_rule_waterfall,
-    "readme-profit.svg": figure_profit_curves,
+    "readme-vintage.svg": figure_vintage,
 }
 
 

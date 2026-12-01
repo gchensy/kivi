@@ -30,6 +30,18 @@ ruff checks the code against the rules in ``pyproject.toml`` and formats it. The
 
 The doctest builder runs every example in these pages and in the docstrings. The HTML build writes English and simplified Chinese editions under docs/_build/html. API signatures come from the installed package.
 
+.. _testing:
+
+How kivi is tested
+------------------
+
+kivi re-implements its algorithms on NumPy and pandas instead of wrapping other libraries, so its tests compare them with independent references:
+
+* ``tests/test_reference.py`` compares the decision-tree splits, the isotonic and Platt calibrations, the logistic fits, the DeLong variance, the t-tests and Somers' D of the validation tests, the survival curves, the quantiles and integrals of the capital functions, the robust standard errors of the fractional logit and quasi moment matching with scikit-learn, SciPy and statsmodels, on live calls in every CI run.
+* Libraries that are no test dependency are represented by values that they computed: the expected maximum profit of empulse, the optimal binning of optbinning, and incomplete beta functions and binomial tails from mpmath.
+* Published tables are reproduced: the 152 risk weights of Annex 5 of Basel II, and the most prudent estimates of Pluto and Tasche and of Tasche (2013).
+* The tests assert raw counts, shares and values calculated by hand, and check that integer weights give the results of repeated rows. Every example of the English and Chinese documentation runs as a doctest. CI runs the tests on the oldest NumPy and pandas versions that kivi supports and on the newest Python, and requires a branch coverage of 99%.
+
 Pull requests
 -------------
 
