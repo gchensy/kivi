@@ -130,6 +130,9 @@ def weighted_quantile(
 ) -> np.ndarray:
     """Weighted quantiles by the inverted CDF, as NumPy's ``method="inverted_cdf"``.
 
+    Implemented here because ``np.quantile`` has no ``weights`` before NumPy 2.0, and kivi
+    supports NumPy 1.24.
+
     A probability within a relative 1e-10 of a step of the CDF selects that
     step, so rounding in ``probabilities`` (``np.linspace(0, 1, 6)[3]`` is
     0.6000000000000001) neither skips a value nor depends on the weight scale.
