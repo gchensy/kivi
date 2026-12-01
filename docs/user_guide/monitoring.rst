@@ -1,7 +1,7 @@
 Model monitoring
 ================
 
-A model in use is checked every month or quarter: does it still see the population that it was developed on, and does it still rank the outcomes as it did? :func:`~kivi.monitoring.monitoring_table` answers both questions for a score in one table, with one row per period: the number of observations, the events among the known outcomes, the AUC, Gini and KS, and the PSI of the score against a reference sample. :func:`~kivi.monitoring.stability_table` gives the PSI of every variable of the model in every period, to find the variables behind a shift.
+A model in use is checked every month or quarter: does it still see the population that it was developed on, and does it still rank the outcomes as it did? :func:`~kivi.monitoring.monitoring_table` answers both questions for a score in one table, with one row per period: the number of observations, the events among the known outcomes, the AUC, Gini and KS, and the PSI of the score against a reference sample. :func:`~kivi.monitoring.stability_table` gives the PSI of every variable of the model in every period, to find the variables behind a shift, and :func:`~kivi.monitoring.information_table` their information value, to see whether each variable still separates the outcomes.
 
 Monitoring repeats the measures of :doc:`metrics` and of the :doc:`population stability index <psi>` period by period, once the model is in production with its :doc:`binning specification <spec>`. :doc:`validation` then reviews the model once a year, as supervisors ask of internal rating models, and :doc:`vintage` follows the loans that the model approves.
 
@@ -152,7 +152,7 @@ Read each column against the development sample rather than against a fixed numb
 
 The PSI of the score follows the conventions of :doc:`psi`: below 0.1 a small shift, from 0.1 to 0.25 a moderate one and above 0.25 a large one. A shift of the score asks which variables moved and whether the event rate moves with them. In a small period the PSI and the discrimination mostly reflect sampling noise, so read them together with ``total`` and ``known``, and set a minimum size before a value raises an alert.
 
-The two functions of this page keep every category of a categorical period as a row, also one without observations, whose counts are 0 and whose other columns are NaN, so that the monthly reports of different samples line up even when a month has no applications. :func:`~kivi.vintage.vintage_table` and :func:`~kivi.calibration.calibration_table` leave such categories out, so join their tables to these by period label rather than by position. Periods that are not categorical are the distinct values that occur, sorted.
+The three functions of this page keep every category of a categorical period as a row, also one without observations, whose counts are 0 and whose other entries are NaN, so that the monthly reports of different samples line up even when a month has no applications. :func:`~kivi.vintage.vintage_table` and :func:`~kivi.calibration.calibration_table` leave such categories out, so join their tables to these by period label rather than by position. Periods that are not categorical are the distinct values that occur, sorted.
 
 Variable stability
 ------------------
@@ -209,17 +209,46 @@ self_employed            0.148          0.221  0.030
 
 The share of permanent employees has fallen from 65% to 49%. Whether the new mix defaults as the score expects shows only when its outcomes are known; follow the event rate of the last quarter closely as they arrive.
 
+Variable information value
+--------------------------
+
+:func:`~kivi.monitoring.information_table` takes the same groups, the outcomes and the periods, and gives the information value of each variable on the known outcomes of each period. The groups stay those of the specification, while the WOE of each group is estimated again in every period, as :func:`~kivi.woe.woe_table` would on the period alone. By quarter:
+
+>>> from kivi.monitoring import information_table
+>>> quarter = applications["month"].dt.asfreq("Q")
+>>> information_table(spec.cut(applications[features]), outcome, quarter).round(3)
+variable    age  income  debt_to_income  inquiries  housing  employment
+period
+2025Q1    0.027   0.027           0.136      0.034    0.126       0.014
+2025Q2    0.033   0.018           0.032      0.072    0.022       0.021
+2025Q3    0.023   0.057           0.030      0.069    0.075       0.001
+2025Q4      NaN     NaN             NaN        NaN      NaN         NaN
+
+The outcomes are known only for approved applications, so compare the quarters with the approved applications of the development sample, as the Gini coefficient above. A single label makes them one period:
+
+>>> information_table(
+...     spec.cut(approved[features]), approved["target"], ["development"] * len(approved)
+... ).round(3)
+variable       age  income  debt_to_income  inquiries  housing  employment
+period
+development  0.022   0.029           0.055      0.046    0.043       0.034
+
+Apart from ``housing``, which the incumbent score ignores, these values are lower than the IV of the specification, such as 0.180 for ``debt_to_income`` on all development applications: the cut-off and the policy rules have removed the riskiest applicants and with them much of what separates the outcomes. The simulated applications keep the link between the variables and the outcomes fixed, so the differences between the quarters are sampling variation, with about 400 events a quarter: ``debt_to_income`` has about 0.03 in the second and third quarters, and its 0.136 in the first is an unusually high draw. Read the IV of a variable over several periods, and look into a variable whose IV stays below its development value period after period rather than one low value. The last quarter has no known outcomes yet, and its IV is NaN.
+
+The IV does not show the direction of a change: a group whose WOE changes sign still adds to it. Compare the WOE tables of the periods for the direction, and pass the development and a validation sample as two periods to compare the IV that the bins show on new data with that of the sample they were fitted on, as :ref:`development-iv` does.
+
 Missing values
 --------------
 
 * A missing target is an outcome that is not known yet. Most functions raise an error for a missing label, as :doc:`/api/conventions` describes; :func:`~kivi.monitoring.monitoring_table` reads it as an unknown outcome, as :func:`~kivi.strategy.swap_set` does. It counts in ``total`` but not in ``known``, ``event``, ``event_rate`` or the discrimination, so pass the outcomes that are not yet observed as missing values rather than as 0. A period without both classes among its known outcomes, such as the last quarter above, gets NaN discrimination instead of an error.
 * A missing score or a missing period raises an error: a missing score has no band and no rank, and an observation without a period has no row.
 * In :func:`~kivi.monitoring.stability_table`, a missing value is a group of its own, as in :func:`~kivi.stability.psi_table`, and groups observed in only one of the two samples are included.
+* :func:`~kivi.monitoring.information_table` reads a missing target as an unknown outcome too, and a missing value of a variable as a group of its own, as in :func:`~kivi.woe.woe_table`. A period without both classes among its known outcomes gets NaN.
 
 Sample weights
 --------------
 
-Both functions take ``weights``, one non-negative weight per observation, and ``reference_weights`` for a reference sample passed as ``reference_score`` or ``reference_groups``; a reference period takes its weights from ``weights``. Counts become sums of weights, as :doc:`/api/conventions` describes for every function, and the discrimination and the PSI are weighted. On the same band edges, integer weights give the same table as repeating rows. An integer ``bins`` fits the edges by weighted quantiles, as :func:`~kivi.binning.bin_edges` does, so its edges can differ from those of the repeated rows.
+The three functions take ``weights``, one non-negative weight per observation, and the first two also ``reference_weights`` for a reference sample passed as ``reference_score`` or ``reference_groups``; a reference period takes its weights from ``weights``. Counts become sums of weights, as :doc:`/api/conventions` describes for every function, and the discrimination, the PSI and the information value are weighted. On the same band edges, integer weights give the same table as repeating rows. An integer ``bins`` fits the edges by weighted quantiles, as :func:`~kivi.binning.bin_edges` does, so its edges can differ from those of the repeated rows.
 
 Monitoring samples often keep every event but only some of the non-events. Below, every application with an event or an unknown outcome is kept, but only a quarter of the known non-events, which get a weight of 4:
 
