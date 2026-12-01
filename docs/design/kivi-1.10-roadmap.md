@@ -392,7 +392,7 @@ matrix_factor(counts, matrix, *, correlation, default_state=None)
 | 拆长函数（草稿：`rule_candidates`、`delinquency_panel`、`default_rate_table`、`fit_spec`） | 只改结构、不改行为，而这些文件正是 1.11 各会话要改的。只在已经拥有该文件的功能 PR 里顺带做 |
 | `_best_binning` 的 `trend="any"` 快速分支（草稿） | `optimal_edges` 用 20 到 300 个初始箱也只要 7 到 116 ms；另写一条路径要完全复现现有的平局规则，风险大于收益 |
 | `chimerge_groups` 的堆实现（草稿） | 3,000 个类别只要 125 ms，等有上万个类别的实际需求再做 |
-| 保守性调整（MoC）的量化 | EBA/GL/2017/16 第 4.4.4 节把量化方法留给机构自己决定。其中统计部分（一般估计误差）已有 `roc_auc_interval`、`jeffreys_test` 和 `most_prudent_pd` 等区间可用，以后可以写成指南的一节 |
+| 保守性调整（MoC）的量化 | EBA/GL/2017/16 第 4.4.4 节把量化方法留给机构自己决定。其中统计部分（一般估计误差）已有 `roc_auc_interval`、`jeffreys_test` 和 `most_prudent_pd` 等区间可用，以后可以写成指南的一节。（2026-11-30 更正：应为第 4.4.3 节；这三个函数都不给出长期平均违约率的区间，见 `kivi-1.12-roadmap.md` 第 1.2 节） |
 
 ## 8. 维持不做
 
