@@ -7,7 +7,7 @@ In credit scoring, binning is the classing step of scorecard development: a cont
 
 Binning follows the :doc:`univariate profile <univariate>`, which ranks the candidates by a quick binning, and comes before the :doc:`weight of evidence <woe_iv>`, which measures and encodes the groups. ``bin_edges`` chooses the edges from the values alone; :func:`~kivi.binning.chimerge_edges`, :func:`~kivi.binning.tree_edges`, :func:`~kivi.binning.ks_edges`, :func:`~kivi.binning.monotonic_edges` and :func:`~kivi.binning.optimal_edges` also use the target, :func:`~kivi.binning.variance_edges` uses a continuous response such as a realized LGD, and :func:`~kivi.binning.cut` groups a sample, with a group of its own for each special code.
 
-Categorical variables are grouped in the same two steps: :func:`~kivi.binning.category_groups` pools rare categories, :func:`~kivi.binning.chimerge_groups` merges categories with similar event rates, and :func:`~kivi.binning.group_categories` applies the grouping to a sample.
+Categorical variables are grouped in the same two steps: :func:`~kivi.binning.category_groups` pools rare categories, :func:`~kivi.binning.chimerge_groups` merges categories with similar event rates, :func:`~kivi.binning.ordinal_groups` merges adjacent levels of an ordered categorical, and :func:`~kivi.binning.group_categories` applies the grouping to a sample.
 
 Quantile and uniform edges
 --------------------------
@@ -471,7 +471,7 @@ unknown            0.373    0.849
 retired            0.602    1.265
 student            0.955    0.395
 
-Grouping categories follows the same two steps as binning. :func:`~kivi.binning.category_groups` and :func:`~kivi.binning.chimerge_groups` fit a grouping on the reference sample and return it as a dict from category to group, which can be reviewed, edited and saved like an array of edges. :func:`~kivi.binning.group_categories` applies it to every sample, as :func:`~kivi.binning.cut` applies edges.
+Grouping categories follows the same two steps as binning. :func:`~kivi.binning.category_groups`, :func:`~kivi.binning.chimerge_groups` and :func:`~kivi.binning.ordinal_groups` fit a grouping on the reference sample and return it as a dict from category to group, which can be reviewed, edited and saved like an array of edges. :func:`~kivi.binning.group_categories` applies it to every sample, as :func:`~kivi.binning.cut` applies edges.
 
 Pooling rare categories
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -547,6 +547,63 @@ chimerge_groups       3         0.118       0.141
 'other, success'
 >>> chimerge_groups(reference["poutcome"], target, min_group_share=0)["success"]
 'success'
+
+.. _ordinal-groups:
+
+Ordered categories
+^^^^^^^^^^^^^^^^^^
+
+Some categorical variables have an order: bands of employment length, of income or of the number of past delinquencies. Their groups should join neighbouring levels, so that each group reads as a range and its WOE can be explained. :func:`~kivi.binning.chimerge_groups` sorts the categories by their WOE and ignores their order, so noise can join levels that are not neighbours. The simulated employment length below has eight levels, and its event rate falls from 16% below one year to 6% above fifteen years:
+
+>>> levels = ["<1y", "1-2y", "2-3y", "3-5y", "5-7y", "7-10y", "10-15y", "15y+"]
+>>> rng = np.random.default_rng(11)
+>>> level = rng.choice(8, size=3000, p=[0.10, 0.12, 0.12, 0.16, 0.14, 0.14, 0.12, 0.10])
+>>> rate = np.array([0.16, 0.14, 0.12, 0.10, 0.085, 0.075, 0.065, 0.06])
+>>> tenure = pd.Series(pd.Categorical.from_codes(level, levels, ordered=True))
+>>> defaulted = pd.Series((rng.random(3000) < rate[level]).astype(int))
+>>> for group in dict.fromkeys(chimerge_groups(tenure, defaulted).values()):
+...     print(group)
+10-15y, 7-10y
+15y+, 5-7y, 3-5y
+<1y, 2-3y, 1-2y
+
+The 279 customers above fifteen years default more often in this sample than those of 7 to 15 years, so ChiMerge puts them with the customers of 3 to 7 years and leaves the levels in between in another group. :func:`~kivi.binning.ordinal_groups` takes an ordered categorical and joins adjacent levels only. Each level is a fine bin, and of all the ways to join neighbours, it returns the one with the largest information value that meets the constraints of :func:`~kivi.binning.optimal_edges`: at most ``max_groups`` groups, at least ``min_group_share`` of the reference and ``min_group_events`` events and non-events in each, and a WOE that follows ``trend``, by default the better of the two monotonic trends:
+
+>>> from kivi.binning import ordinal_groups
+>>> by_order = ordinal_groups(tenure, defaulted)
+>>> by_level = woe_table(group_categories(tenure, by_order), defaulted)
+>>> by_level[["total", "event_rate", "woe"]].round(3)
+                     total  event_rate    woe
+bin
+<1y, 1-2y              670       0.142  0.481
+2-3y                   365       0.123  0.320
+3-5y                   493       0.089 -0.041
+5-7y                   427       0.084 -0.104
+7-10y, 10-15y, 15y+   1045       0.056 -0.553
+
+In 200 samples drawn in the same way, ``chimerge_groups`` joins levels that are not neighbours in 51 and ``ordinal_groups`` in none. Binning the integer codes of the levels with ``optimal_edges``, with ``initial_bins`` at least the number of levels in the reference, groups those levels in the same way, but it is no substitute:
+
+* the edges describe codes that every later sample must reproduce outside the specification;
+* ``Series.cat.codes`` turns a missing value into -1, which falls silently into the lowest bin;
+* a level that the reference lacks, lying between two groups, falls into the later one, because the bins are closed on the right, while ``ordinal_groups`` puts it in the group before it.
+
+A level that the reference lacks still gets a group: it joins the group of the nearest observed level before it, or the first group if no observed level comes before it, so a later sample needs no ``unseen``. The grouping is a dict like the others, so :func:`~kivi.spec.fit_spec` takes it in ``groups``. Fitted without the customers above fifteen years, the specification gives that level the WOE of ``10-15y``:
+
+>>> from kivi.spec import fit_spec
+>>> early = tenure != "15y+"
+>>> grouping = ordinal_groups(tenure[early], defaulted[early])
+>>> grouping["15y+"]
+'10-15y, 15y+'
+>>> spec = fit_spec(
+...     pd.DataFrame({"tenure": tenure[early]}),
+...     defaulted[early],
+...     groups={"tenure": grouping},
+... )
+>>> later = pd.DataFrame({"tenure": pd.Categorical(["15y+", "<1y"], categories=levels, ordered=True)})
+>>> spec.cut(later)["tenure"].tolist()
+['10-15y, 15y+', '<1y, 1-2y']
+>>> spec.woe_transform(later)["tenure"].round(3).tolist()
+[-0.782, 0.456]
 
 Applying the groups
 ^^^^^^^^^^^^^^^^^^^
@@ -630,7 +687,7 @@ Fitted on the contacted customers alone, the WOE falls steadily: the more recent
 Special values in category groups
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-:func:`~kivi.binning.category_groups` and :func:`~kivi.binning.chimerge_groups` take ``special`` as well, for a label such as ``"unknown"`` that should never share a group. The codes are matched by equality, left out of the fit with their labels, and placed first in the grouping, each mapped to itself, so that :func:`~kivi.binning.group_categories` needs no ``special`` argument. A code that the reference lacks is still in the grouping, and its group has no row in :func:`~kivi.woe.woe_table`. ``max_groups``, ``min_share`` and ``min_group_share`` count only the other categories:
+:func:`~kivi.binning.category_groups`, :func:`~kivi.binning.chimerge_groups` and :func:`~kivi.binning.ordinal_groups` take ``special`` as well, for a label such as ``"unknown"`` that should never share a group. The codes are matched by equality, left out of the fit with their labels, and placed first in the grouping, each mapped to itself, so that :func:`~kivi.binning.group_categories` needs no ``special`` argument. A code that the reference lacks is still in the grouping, and its group has no row in :func:`~kivi.woe.woe_table`. ``max_groups``, ``min_share``, ``min_group_share`` and ``min_group_events`` leave the codes out, and ``ordinal_groups`` joins the levels on either side of a code as if the code were not there:
 
 >>> with_unknown = chimerge_groups(job, target, special=["unknown"])
 >>> by_unknown = woe_table(group_categories(job, with_unknown), target)
@@ -663,18 +720,18 @@ array([-inf,   3.,  inf])
 
 Observations with zero weight are left out; the supervised methods leave out their labels too. ``min_bin_share`` is then a share of the total weight, and the ``min_bin_events`` of :func:`~kivi.binning.optimal_edges` a sum of weights, so integer weights give the same edges as repeated rows. :doc:`woe_iv` shows the same weights in :func:`~kivi.woe.woe_table`.
 
-:func:`~kivi.binning.category_groups` and :func:`~kivi.binning.chimerge_groups` take ``weights`` as well. Shares, counts and the chi-square statistic then use sums of weights, so integer weights give the same grouping as repeated rows. A category whose rows all have zero weight is left out of the grouping, and :func:`~kivi.binning.group_categories` treats it as unseen.
+:func:`~kivi.binning.category_groups`, :func:`~kivi.binning.chimerge_groups` and :func:`~kivi.binning.ordinal_groups` take ``weights`` as well. Shares, counts, the chi-square statistic and the information value then use sums of weights, so integer weights give the same grouping as repeated rows. A category whose rows all have zero weight is left out of the fit; :func:`~kivi.binning.group_categories` treats it as unseen in the groupings of ``category_groups`` and ``chimerge_groups``, while ``ordinal_groups`` gives it the group of the level before it, as it does for a level that the reference lacks.
 
 Limits
 ------
 
 The information value of supervised bins on the sample that they were fitted on is optimistic. The edges are chosen to separate that sample, so even a variable unrelated to the target shows an IV above the usual threshold of 0.02. Screen variables by their IV on a validation sample, or by a permutation test, as :ref:`development-iv` shows.
 
-:func:`~kivi.binning.optimal_edges` and :func:`~kivi.binning.variance_edges` are exact over the merges of their fine bins, but never try an edge between two fine edges. Their time grows with the cube of ``initial_bins`` and their memory with the square, to a fraction of a second and a few megabytes for 200 fine bins, and a few seconds and about 50 megabytes for 1000. The share of the variance that the bins of ``variance_edges`` explain on the sample that they were fitted on is optimistic for the same reason as the information value.
+:func:`~kivi.binning.optimal_edges` and :func:`~kivi.binning.variance_edges` are exact over the merges of their fine bins, but never try an edge between two fine edges. Their time grows with the cube of ``initial_bins`` and their memory with the square, to a fraction of a second and a few megabytes for 200 fine bins, and a few seconds and about 50 megabytes for 1000. :func:`~kivi.binning.ordinal_groups` has one fine bin per level, so it is exact, and the number of levels takes the place of ``initial_bins``. The share of the variance that the bins of ``variance_edges`` explain on the sample that they were fitted on is optimistic for the same reason as the information value.
 
 :func:`~kivi.binning.chimerge_groups` merges one pair of groups at a time, so its time grows with the square of the number of categories: a few seconds for 20,000 categories. For a variable with that many labels, such as a postcode, pool the rarest ones with :func:`~kivi.binning.category_groups` first, group the pooled labels with ``chimerge_groups``, and combine the two dicts as ``{category: groups[pooled[category]] for category in pooled}``.
 
-A grouping is fitted on the categories of the reference sample only. It cannot tell where a new category belongs; :func:`~kivi.binning.group_categories` raises an error for it or sends it to the group named in ``unseen``, and the right group is a business decision.
+A grouping is fitted on the categories of the reference sample only. Only the levels of an ordered categorical have a place before any data arrive; for other variables, the grouping cannot tell where a new category belongs: :func:`~kivi.binning.group_categories` raises an error for it or sends it to the group named in ``unseen``, and the right group is a business decision.
 
 Errors and warnings
 -------------------
@@ -721,7 +778,7 @@ Invalid input
 
 :func:`~kivi.binning.variance_edges` raises ``ValueError`` for the same problems with the values and the options, and when ``response`` is not a real number on every row, being missing, infinite, boolean or text, or does not match ``values`` in length or, for two Series, in index.
 
-:func:`~kivi.binning.category_groups` and :func:`~kivi.binning.chimerge_groups` raise ``ValueError`` for the same problems with the values and the target and for an option outside its range. :func:`~kivi.binning.category_groups` also raises it when ``rare_label`` is the label of a category that is not rare, and :func:`~kivi.binning.chimerge_groups` when the label of a merged group would be the label of another group, which can only happen when labels contain ``", "``.
+:func:`~kivi.binning.category_groups`, :func:`~kivi.binning.chimerge_groups` and :func:`~kivi.binning.ordinal_groups` raise ``ValueError`` for the same problems with the values and the target and for an option outside its range. :func:`~kivi.binning.category_groups` also raises it when ``rare_label`` is the label of a category that is not rare, :func:`~kivi.binning.chimerge_groups` and :func:`~kivi.binning.ordinal_groups` when the label of a merged group would be the label of another group, which can only happen when labels contain ``", "``, and :func:`~kivi.binning.ordinal_groups` when the values are not an ordered categorical or ``min_group_events`` exceeds the events or the non-events of the fitted values.
 
 Unseen categories
 ^^^^^^^^^^^^^^^^^
