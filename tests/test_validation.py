@@ -597,6 +597,9 @@ SMOOTHED = {
     "stability_table": lambda smoothing: monitoring.stability_table(
         pd.DataFrame({"g": GROUPS}), PERIOD, reference_period="p1", smoothing=smoothing
     ),
+    "information_table": lambda smoothing: monitoring.information_table(
+        pd.DataFrame({"g": GROUPS}), TARGET, PERIOD, smoothing=smoothing
+    ),
 }
 
 
