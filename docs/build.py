@@ -25,6 +25,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import _api_summary
 import _fragments
 from babel.messages.pofile import read_po, write_po
 
@@ -241,7 +242,11 @@ def public_api() -> dict[str, list[str]]:
 
 
 def check_api_pages(modules: dict[str, list[str]]) -> None:
-    """Stop unless docs/api/<module>.rst documents every public name of the module."""
+    """Stop unless docs/api/<module>.rst documents and summarizes every public name.
+
+    Each name needs an ``auto*`` entry and a row in the page's ``autosummary`` table, which
+    the index of the API reference repeats.
+    """
     problems = []
     for module, names in modules.items():
         page = docs / "api" / f"{module}.rst"
@@ -258,10 +263,23 @@ def check_api_pages(modules: dict[str, list[str]]) -> None:
             for name in names
             if name not in documented
         ]
+        try:
+            summary = _api_summary.module_page(page)
+        except ValueError as error:
+            problems.append(str(error))
+            continue
+        if summary is None:
+            problems.append(f"docs/api/{module}.rst has no module directive")
+            continue
+        problems += [
+            f"docs/api/{module}.rst has no autosummary row for {name}"
+            for name in names
+            if name not in summary[2]
+        ]
     if problems:
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
-        sys.exit(f"{len(problems)} public names without an API entry.")
+        sys.exit(f"{len(problems)} public names without an API entry or autosummary row.")
 
 
 def entry_point_gaps() -> list[str]:

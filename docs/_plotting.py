@@ -38,6 +38,7 @@ from kivi.calibration import (
     calibration_table,
     concentration_test,
     fit_grade_pd,
+    long_run_interval,
     master_scale,
     prior_correction,
 )
@@ -1362,6 +1363,39 @@ def default_rate_bars(portfolio: pd.DataFrame):
     return fig
 
 
+def interval_panels(yearly: pd.DataFrame, interval: pd.DataFrame):
+    """The one-year default rates of each grade with their long-run average and its interval.
+
+    ``yearly`` is a default_rate_table with one start per year and ``interval`` its
+    long_run_interval; the title of each panel gives the margin, ``upper - estimate``.
+    """
+    rows = -(-len(interval) // 2)
+    fig, axes = plt.subplots(rows, 2, figsize=(8, 2.7 * rows), squeeze=False)
+    for ax, (grade, row) in zip(axes.flat, interval.iterrows(), strict=False):
+        rate = yearly.xs(grade, level="grade")["event_rate"]
+        x = np.arange(len(rate))
+        ax.axhspan(
+            row["lower"], row["upper"], color=AMBER, alpha=0.18, linewidth=0, label="lower, upper"
+        )
+        ax.axhline(row["estimate"], color=AMBER, linestyle="--", linewidth=1.6, label="estimate")
+        ax.axhline(row["upper"], color=AMBER, linewidth=1.2)
+        ax.plot(x, rate, color=BLUE, marker="o", linewidth=1, label="event_rate")
+        ax.set_title(f"{grade}: upper - estimate = {row['upper'] - row['estimate']:.2%}")
+        ax.set_xticks(x, [str(start) for start in rate.index], fontsize=8.5)
+        ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=1))
+        ax.margins(x=0.08, y=0.12)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("event_rate")
+    for ax in axes[-1]:
+        ax.set_xlabel("start")
+    for ax in axes.flat[len(interval) :]:
+        ax.set_visible(False)
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=3)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    return fig
+
+
 # Recipes for the documentation pages ---------------------------------------
 
 
@@ -1732,6 +1766,13 @@ def figure_concentration():
     counts.index.name = "grade"
     hi = pd.Series({column: concentration_test(counts[column])["hi"] for column in counts})
     return grade_shares(counts, hi)
+
+
+def figure_long_run_interval():
+    history = make_loan_panel(n_loans=20000, n_months=96, correlation=0.05, rng=0)
+    loans = (history["loan_id"], history["month"], history["status"], history["status"] == "90+")
+    yearly = default_rate_table(*loans, starts=[f"{year}-12" for year in range(2025, 2030)])
+    return interval_panels(yearly, long_run_interval(yearly))
 
 
 def _strategy_scores():

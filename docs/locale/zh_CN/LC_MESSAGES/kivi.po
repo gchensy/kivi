@@ -22,45 +22,61 @@ msgid ""
 ":doc:`api/conventions` describes the rules that every function follows for its arguments, results"
 " and errors, :doc:`api/compatibility` what a release may change and how it announces the change, "
 "and :doc:`api/glossary` defines the terms of the guides. Each of the other pages documents one "
-"module, in the order of the user guide."
+"module, in the order of the user guide; the sections below list the functions and classes of each"
+" module, with the first line of their documentation."
 msgstr ""
 "请从各自所在的模块导入函数，例如 ``from kivi.woe import woe_table`` 。 :doc:`api/conventions` "
 "说明所有函数在参数、结果和错误方面共同遵守的规则， :doc:`api/compatibility` 说明一个版本可以改变什么以及如何预告这些改变， :doc:`api/glossary` "
-"给出各篇指南所用术语的定义。其余每一页对应一个模块，按用户指南的顺序排列。"
+"给出各篇指南所用术语的定义。其余每一页对应一个模块，按用户指南的顺序排列；下面各节列出每个模块的函数和类，以及各自文档的第一行。"
+
+msgid "Time-window features"
+msgstr "时间窗特征"
+
+msgid ""
+":py:obj:`window_features <kivi.features.window_features>`\\ \\(events\\, observations\\, \\*\\, "
+"id\\, ...\\)"
+msgstr ""
+":py:obj:`window_features <kivi.features.window_features>`\\ \\(events\\, observations\\, \\*\\, "
+"id\\, ...\\)"
+
+msgid "Aggregate the events of each entity over windows before an observation time."
+msgstr "在观察时间之前的窗口内聚合每个主体的事件。"
+
+msgid ""
+":py:obj:`panel_features <kivi.features.panel_features>`\\ \\(panel\\, observations\\, \\*\\, "
+"id\\, ...\\)"
+msgstr ""
+":py:obj:`panel_features <kivi.features.panel_features>`\\ \\(panel\\, observations\\, \\*\\, "
+"id\\, ...\\)"
+
+msgid "Summarize the monthly repayment status of each entity before an observation time."
+msgstr "汇总每个主体在观察时间之前的月度还款状态。"
+
+msgid ""
+":py:obj:`FeatureSpec <kivi.features.FeatureSpec>`\\ \\(id\\, observation\\_time\\[\\, events\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`FeatureSpec <kivi.features.FeatureSpec>`\\ \\(id\\, observation\\_time\\[\\, events\\, "
+"...\\]\\)"
+
+msgid "Definitions of time-window features, to compute them the same way again."
+msgstr "时间窗特征的定义，用于以相同的方式再次计算。"
+
+msgid "Univariate profile"
+msgstr "单变量概况"
+
+msgid ""
+":py:obj:`profile_table <kivi.univariate.profile_table>`\\ \\(frame\\[\\, target\\, columns\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`profile_table <kivi.univariate.profile_table>`\\ \\(frame\\[\\, target\\, columns\\, "
+"...\\]\\)"
+
+msgid "Summarize each column of a data frame in one row."
+msgstr "用一行概括数据框的每一列。"
 
 msgid "Binning"
 msgstr "分箱"
-
-msgid ""
-"Fit bin edges on a reference sample and group every sample with the same edges. "
-":func:`~kivi.binning.bin_edges` fits quantile or uniform edges from the values alone; "
-":func:`~kivi.binning.chimerge_edges`, :func:`~kivi.binning.tree_edges`, "
-":func:`~kivi.binning.ks_edges` and :func:`~kivi.binning.monotonic_edges` also use a binary "
-"target, and :func:`~kivi.binning.optimal_edges` finds the binning with the largest information "
-"value under constraints on the size, the events and the trend of the bins. "
-":func:`~kivi.binning.variance_edges` does the same for a continuous response, such as a realized "
-"LGD, by the variance that the bins explain. :func:`~kivi.binning.cut` groups a sample and gives "
-"each special code a group of its own."
-msgstr ""
-"在基准样本上拟合分箱边界，并用同一组边界对每个样本分组。 :func:`~kivi.binning.bin_edges` 只根据取值拟合等频或等距边界； "
-":func:`~kivi.binning.chimerge_edges` 、 :func:`~kivi.binning.tree_edges` 、 "
-":func:`~kivi.binning.ks_edges` 和 :func:`~kivi.binning.monotonic_edges` 还会用到二元目标变量； "
-":func:`~kivi.binning.optimal_edges` 则在箱的大小、事件数和趋势的约束下，找出信息值最大的分箱。 "
-":func:`~kivi.binning.variance_edges` 对连续型响应（例如实际 LGD）做同样的事，标准是各箱所解释的方差。 :func:`~kivi.binning.cut`"
-" 对样本分组，并让每个特殊值单独成组。"
-
-msgid ""
-"For categorical variables, :func:`~kivi.binning.category_groups` pools rare categories, "
-":func:`~kivi.binning.chimerge_groups` merges categories with similar event rates and "
-":func:`~kivi.binning.ordinal_groups` adjacent levels of an ordered categorical; "
-":func:`~kivi.binning.group_categories` applies the resulting dict to a sample."
-msgstr ""
-"对类别变量， :func:`~kivi.binning.category_groups` 归并稀有类别， :func:`~kivi.binning.chimerge_groups` "
-"合并事件率相近的类别， :func:`~kivi.binning.ordinal_groups` 合并有序分类变量的相邻水平； "
-":func:`~kivi.binning.group_categories` 把得到的 dict 应用到样本上。"
-
-msgid "See :doc:`/user_guide/binning` for examples and how to choose the edges."
-msgstr "示例以及如何选择边界，见 :doc:`/user_guide/binning` 。"
 
 msgid ""
 ":py:obj:`bin_edges <kivi.binning.bin_edges>`\\ \\(values\\[\\, bins\\, method\\, special\\, "
@@ -177,6 +193,1099 @@ msgstr ""
 
 msgid "Assign category labels to the groups of a fitted grouping."
 msgstr "按已拟合的分组映射，把类别标签分配到各组。"
+
+msgid "Weight of evidence and information value"
+msgstr "证据权重与信息值"
+
+msgid ":py:obj:`woe_table <kivi.woe.woe_table>`\\ \\(groups\\, target\\, \\*\\[\\, smoothing\\, ...\\]\\)"
+msgstr ":py:obj:`woe_table <kivi.woe.woe_table>`\\ \\(groups\\, target\\, \\*\\[\\, smoothing\\, ...\\]\\)"
+
+msgid "Compute weight of evidence and information value for observed groups."
+msgstr "按观察到的分组计算证据权重（WOE）和信息值（IV）。"
+
+msgid ":py:obj:`woe_transform <kivi.woe.woe_transform>`\\ \\(groups\\, table\\, \\*\\[\\, unseen\\]\\)"
+msgstr ":py:obj:`woe_transform <kivi.woe.woe_transform>`\\ \\(groups\\, table\\, \\*\\[\\, unseen\\]\\)"
+
+msgid "Replace each group with its weight of evidence."
+msgstr "将每个分组替换为其证据权重（WOE）。"
+
+msgid ":py:obj:`woe <kivi.woe.woe>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`woe <kivi.woe.woe>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Compute the weight of evidence of each group from its counts."
+msgstr "根据每组的计数计算其证据权重（WOE）。"
+
+msgid ":py:obj:`iv <kivi.woe.iv>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`iv <kivi.woe.iv>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Compute the information value from counts per group."
+msgstr "根据每组的计数计算信息值（IV）。"
+
+msgid ":py:obj:`woe_trend <kivi.woe.woe_trend>`\\ \\(table\\)"
+msgstr ":py:obj:`woe_trend <kivi.woe.woe_trend>`\\ \\(table\\)"
+
+msgid "Name the shape of the WOE over the bins of a numeric variable."
+msgstr "给出数值变量各箱 WOE 的趋势形状。"
+
+msgid "Variable selection"
+msgstr "变量筛选"
+
+msgid ""
+":py:obj:`correlation_filter <kivi.selection.correlation_filter>`\\ \\(X\\, \\*\\[\\, method\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`correlation_filter <kivi.selection.correlation_filter>`\\ \\(X\\, \\*\\[\\, method\\, "
+"...\\]\\)"
+
+msgid "Drop one variable of each strongly correlated pair."
+msgstr "对每一对强相关的变量，剔除其中一个。"
+
+msgid ":py:obj:`vif <kivi.selection.vif>`\\ \\(X\\)"
+msgstr ":py:obj:`vif <kivi.selection.vif>`\\ \\(X\\)"
+
+msgid "Compute the variance inflation factor of each variable."
+msgstr "计算每个变量的方差膨胀因子。"
+
+msgid ":py:obj:`vif_filter <kivi.selection.vif_filter>`\\ \\(X\\, \\*\\[\\, threshold\\, priority\\]\\)"
+msgstr ":py:obj:`vif_filter <kivi.selection.vif_filter>`\\ \\(X\\, \\*\\[\\, threshold\\, priority\\]\\)"
+
+msgid "Drop the variable with the largest VIF until no VIF exceeds a threshold."
+msgstr "反复剔除 VIF 最大的变量，直到没有 VIF 超过阈值。"
+
+msgid ""
+":py:obj:`logistic_regression <kivi.selection.logistic_regression>`\\ \\(X\\, target\\, \\*\\[\\, "
+"weights\\]\\)"
+msgstr ""
+":py:obj:`logistic_regression <kivi.selection.logistic_regression>`\\ \\(X\\, target\\, \\*\\[\\, "
+"weights\\]\\)"
+
+msgid "Fit a logistic regression and test each coefficient."
+msgstr "拟合逻辑回归并检验每个系数。"
+
+msgid ""
+":py:obj:`stepwise <kivi.selection.stepwise>`\\ \\(X\\, target\\, \\*\\[\\, p\\_enter\\, "
+"p\\_remove\\, ...\\]\\)"
+msgstr ""
+":py:obj:`stepwise <kivi.selection.stepwise>`\\ \\(X\\, target\\, \\*\\[\\, p\\_enter\\, "
+"p\\_remove\\, ...\\]\\)"
+
+msgid "Select variables for a logistic regression by their p-values."
+msgstr "按 p 值为逻辑回归筛选变量。"
+
+msgid ""
+":py:obj:`selection_path <kivi.selection.selection_path>`\\ \\(X\\, target\\, \\*\\[\\, order\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`selection_path <kivi.selection.selection_path>`\\ \\(X\\, target\\, \\*\\[\\, order\\, "
+"...\\]\\)"
+
+msgid "Fit a logistic regression on each leading part of an order of variables."
+msgstr "按给定顺序，依次用前 1 个、前 2 个……变量拟合逻辑回归。"
+
+msgid ":py:obj:`SeparationError <kivi.selection.SeparationError>`"
+msgstr ":py:obj:`SeparationError <kivi.selection.SeparationError>`"
+
+msgid "The classes are separated, so the logistic regression has no estimates."
+msgstr "两类被完全分开，因此逻辑回归没有估计值。"
+
+msgid "Reject inference"
+msgstr "拒绝推断"
+
+msgid ""
+":py:obj:`fuzzy_augmentation <kivi.reject_inference.fuzzy_augmentation>`\\ \\(probability\\, "
+"\\*\\[\\, factor\\]\\)"
+msgstr ""
+":py:obj:`fuzzy_augmentation <kivi.reject_inference.fuzzy_augmentation>`\\ \\(probability\\, "
+"\\*\\[\\, factor\\]\\)"
+
+msgid "Split each rejected applicant into a bad and a good row with fractional weights."
+msgstr "把每个拒绝申请人拆成带小数权重的一行坏样本和一行好样本。"
+
+msgid ""
+":py:obj:`parceling <kivi.reject_inference.parceling>`\\ \\(score\\, target\\, reject\\_score\\, "
+"\\*\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`parceling <kivi.reject_inference.parceling>`\\ \\(score\\, target\\, reject\\_score\\, "
+"\\*\\[\\, ...\\]\\)"
+
+msgid "Label rejected applicants bad or good at the bad rate of their score band."
+msgstr "按所在评分段的坏账率把拒绝申请人标记为坏或好。"
+
+msgid ""
+":py:obj:`reweighting <kivi.reject_inference.reweighting>`\\ \\(score\\, reject\\_score\\, "
+"\\*\\[\\, bins\\]\\)"
+msgstr ""
+":py:obj:`reweighting <kivi.reject_inference.reweighting>`\\ \\(score\\, reject\\_score\\, "
+"\\*\\[\\, bins\\]\\)"
+
+msgid "Weight accepted applicants to stand in for the rejected applicants of their score band."
+msgstr "给获批申请人加权，使其代表同一评分段的拒绝申请人。"
+
+msgid "Scorecard"
+msgstr "评分卡"
+
+msgid ""
+":py:obj:`score_scaling <kivi.scorecard.score_scaling>`\\ \\(\\*\\, pdo\\, base\\_score\\, "
+"base\\_odds\\)"
+msgstr ""
+":py:obj:`score_scaling <kivi.scorecard.score_scaling>`\\ \\(\\*\\, pdo\\, base\\_score\\, "
+"base\\_odds\\)"
+
+msgid "Return the factor and offset that turn log odds into a score."
+msgstr "返回把对数几率转换为分数的因子（factor）和偏移量（offset）。"
+
+msgid ""
+":py:obj:`pd_to_score <kivi.scorecard.pd_to_score>`\\ \\(probability\\, \\*\\, pdo\\, "
+"base\\_score\\, ...\\)"
+msgstr ""
+":py:obj:`pd_to_score <kivi.scorecard.pd_to_score>`\\ \\(probability\\, \\*\\, pdo\\, "
+"base\\_score\\, ...\\)"
+
+msgid "Convert event probabilities to scorecard scores."
+msgstr "把事件概率转换为评分卡分数。"
+
+msgid ""
+":py:obj:`score_to_pd <kivi.scorecard.score_to_pd>`\\ \\(score\\, \\*\\, pdo\\, base\\_score\\, "
+"base\\_odds\\)"
+msgstr ""
+":py:obj:`score_to_pd <kivi.scorecard.score_to_pd>`\\ \\(score\\, \\*\\, pdo\\, base\\_score\\, "
+"base\\_odds\\)"
+
+msgid "Convert scorecard scores to event probabilities."
+msgstr "把评分卡分数转换为事件概率。"
+
+msgid ":py:obj:`points_table <kivi.scorecard.points_table>`\\ \\(tables\\, coefficients\\, ...\\)"
+msgstr ":py:obj:`points_table <kivi.scorecard.points_table>`\\ \\(tables\\, coefficients\\, ...\\)"
+
+msgid "Turn a logistic regression on WOE values into points for each group."
+msgstr "把基于 WOE 的逻辑回归转换为每个分组的分值。"
+
+msgid ""
+":py:obj:`woe_to_points <kivi.scorecard.woe_to_points>`\\ \\(woe\\, coefficients\\, intercept\\, "
+"...\\)"
+msgstr ""
+":py:obj:`woe_to_points <kivi.scorecard.woe_to_points>`\\ \\(woe\\, coefficients\\, intercept\\, "
+"...\\)"
+
+msgid "Give each applicant the points of each variable from its WOE values."
+msgstr "根据 WOE 值给出每个申请人在各变量上的分值。"
+
+msgid ""
+":py:obj:`reason_codes <kivi.scorecard.reason_codes>`\\ \\(points\\, table\\, \\*\\[\\, top\\, "
+"atol\\, ...\\]\\)"
+msgstr ""
+":py:obj:`reason_codes <kivi.scorecard.reason_codes>`\\ \\(points\\, table\\, \\*\\[\\, top\\, "
+"atol\\, ...\\]\\)"
+
+msgid "Name the variables that cost each applicant the most points."
+msgstr "列出让每个申请人失分最多的变量。"
+
+msgid ""
+":py:obj:`ScorecardSpec <kivi.scorecard.ScorecardSpec>`\\ \\(binning\\, table\\, \\*\\, pdo\\, "
+"...\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`ScorecardSpec <kivi.scorecard.ScorecardSpec>`\\ \\(binning\\, table\\, \\*\\, pdo\\, "
+"...\\[\\, ...\\]\\)"
+
+msgid "A whole scorecard, to score, calibrate and grade any sample the same way."
+msgstr "完整的评分卡，用同样的方式为任意样本评分、校准和分级。"
+
+msgid "Expert scorecards"
+msgstr "专家评分卡"
+
+msgid ":py:obj:`ahp_weights <kivi.expert.ahp_weights>`\\ \\(matrix\\, \\*\\[\\, method\\, rtol\\]\\)"
+msgstr ":py:obj:`ahp_weights <kivi.expert.ahp_weights>`\\ \\(matrix\\, \\*\\[\\, method\\, rtol\\]\\)"
+
+msgid "Weigh factors from a pairwise comparison matrix, as the analytic hierarchy process does."
+msgstr "像层次分析法那样，根据两两比较矩阵确定各因子的权重。"
+
+msgid ":py:obj:`ahp_consistency <kivi.expert.ahp_consistency>`\\ \\(matrix\\, \\*\\[\\, rtol\\]\\)"
+msgstr ":py:obj:`ahp_consistency <kivi.expert.ahp_consistency>`\\ \\(matrix\\, \\*\\[\\, rtol\\]\\)"
+
+msgid "Measure how consistent the judgments of a pairwise comparison matrix are."
+msgstr "度量两两比较矩阵中各项判断的一致程度。"
+
+msgid ":py:obj:`combine_weights <kivi.expert.combine_weights>`\\ \\(parent\\, children\\)"
+msgstr ":py:obj:`combine_weights <kivi.expert.combine_weights>`\\ \\(parent\\, children\\)"
+
+msgid "Combine the weights of factors and of their sub-factors into global weights."
+msgstr "把因子及其子因子的权重合成为全局权重。"
+
+msgid "Model performance"
+msgstr "模型表现"
+
+msgid ":py:obj:`roc_auc <kivi.metrics.roc_auc>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+msgstr ":py:obj:`roc_auc <kivi.metrics.roc_auc>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+
+msgid "Compute the area under the ROC curve of a score."
+msgstr "计算评分的 ROC 曲线下面积。"
+
+msgid ":py:obj:`gini <kivi.metrics.gini>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+msgstr ":py:obj:`gini <kivi.metrics.gini>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+
+msgid "Compute the Gini coefficient of a score."
+msgstr "计算评分的 Gini 系数。"
+
+msgid ":py:obj:`ks <kivi.metrics.ks>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+msgstr ":py:obj:`ks <kivi.metrics.ks>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+
+msgid "Compute the Kolmogorov-Smirnov statistic of a score."
+msgstr "计算评分的 Kolmogorov-Smirnov 统计量。"
+
+msgid ":py:obj:`roc_table <kivi.metrics.roc_table>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+msgstr ":py:obj:`roc_table <kivi.metrics.roc_table>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+
+msgid "Tabulate the ROC curve of a score, with one row per distinct score."
+msgstr "列出评分的 ROC 曲线，每个不同的评分一行。"
+
+msgid ""
+":py:obj:`roc_auc_interval <kivi.metrics.roc_auc_interval>`\\ \\(score\\, target\\, \\*\\[\\, "
+"level\\, ...\\]\\)"
+msgstr ""
+":py:obj:`roc_auc_interval <kivi.metrics.roc_auc_interval>`\\ \\(score\\, target\\, \\*\\[\\, "
+"level\\, ...\\]\\)"
+
+msgid "Estimate the standard error and a confidence interval of the AUC."
+msgstr "估计 AUC 的标准误和置信区间。"
+
+msgid ""
+":py:obj:`delong_test <kivi.metrics.delong_test>`\\ \\(current\\, new\\, target\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`delong_test <kivi.metrics.delong_test>`\\ \\(current\\, new\\, target\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Test whether two scores of the same observations have the same AUC."
+msgstr "检验同一批观测的两个评分的 AUC 是否相同。"
+
+msgid ""
+":py:obj:`generalized_auc <kivi.metrics.generalized_auc>`\\ \\(estimated\\, realized\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`generalized_auc <kivi.metrics.generalized_auc>`\\ \\(estimated\\, realized\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Measure how well estimated segments rank realized ones, with a standard error."
+msgstr "衡量估计分段对实际分段的排序能力，并给出标准误。"
+
+msgid ""
+":py:obj:`gains_table <kivi.metrics.gains_table>`\\ \\(score\\, target\\, \\*\\[\\, bins\\, "
+"weights\\]\\)"
+msgstr ""
+":py:obj:`gains_table <kivi.metrics.gains_table>`\\ \\(score\\, target\\, \\*\\[\\, bins\\, "
+"weights\\]\\)"
+
+msgid "Summarize events by score band, from the highest scores to the lowest."
+msgstr "按评分段汇总事件，从最高评分到最低评分排列。"
+
+msgid ""
+":py:obj:`brier_score <kivi.metrics.brier_score>`\\ \\(probability\\, target\\, \\*\\[\\, "
+"weights\\]\\)"
+msgstr ""
+":py:obj:`brier_score <kivi.metrics.brier_score>`\\ \\(probability\\, target\\, \\*\\[\\, "
+"weights\\]\\)"
+
+msgid "Compute the Brier score of predicted event probabilities."
+msgstr "计算预测事件概率的 Brier 分数。"
+
+msgid ""
+":py:obj:`expected_maximum_profit <kivi.metrics.expected_maximum_profit>`\\ \\(score\\, target\\, "
+"\\*\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`expected_maximum_profit <kivi.metrics.expected_maximum_profit>`\\ \\(score\\, target\\, "
+"\\*\\[\\, ...\\]\\)"
+
+msgid "Compute the expected maximum profit of a credit score."
+msgstr "计算信用评分的期望最大利润。"
+
+msgid "Calibration"
+msgstr "校准"
+
+msgid ":py:obj:`prior_correction <kivi.calibration.prior_correction>`\\ \\(probability\\, \\*\\, ...\\)"
+msgstr ":py:obj:`prior_correction <kivi.calibration.prior_correction>`\\ \\(probability\\, \\*\\, ...\\)"
+
+msgid "Correct event probabilities for a development sample with another event rate."
+msgstr "当开发样本的事件率与总体不同时，校正事件概率。"
+
+msgid ""
+":py:obj:`corrected_intercept <kivi.calibration.corrected_intercept>`\\ \\(intercept\\, \\*\\, "
+"...\\)"
+msgstr ""
+":py:obj:`corrected_intercept <kivi.calibration.corrected_intercept>`\\ \\(intercept\\, \\*\\, "
+"...\\)"
+
+msgid "Correct a logistic intercept for a development sample with another event rate."
+msgstr "当开发样本的事件率与总体不同时，校正逻辑回归的截距。"
+
+msgid ""
+":py:obj:`central_tendency_shift <kivi.calibration.central_tendency_shift>`\\ \\(probability\\, "
+"\\*\\, ...\\)"
+msgstr ""
+":py:obj:`central_tendency_shift <kivi.calibration.central_tendency_shift>`\\ \\(probability\\, "
+"\\*\\, ...\\)"
+
+msgid "Find the shift of the log odds that brings the mean PD to a central tendency."
+msgstr "求出 log odds 的平移量，使平均 PD 等于中心趋势。"
+
+msgid ""
+":py:obj:`quasi_moment_fit <kivi.calibration.quasi_moment_fit>`\\ \\(score\\, \\*\\, "
+"central\\_tendency\\, ...\\)"
+msgstr ""
+":py:obj:`quasi_moment_fit <kivi.calibration.quasi_moment_fit>`\\ \\(score\\, \\*\\, "
+"central\\_tendency\\, ...\\)"
+
+msgid "Fit a logistic PD curve to a central tendency and an accuracy ratio."
+msgstr "按中心趋势和准确性比率拟合 logistic PD 曲线。"
+
+msgid ""
+":py:obj:`long_run_interval <kivi.calibration.long_run_interval>`\\ \\(table\\, \\*\\[\\, level\\,"
+" lags\\]\\)"
+msgstr ""
+":py:obj:`long_run_interval <kivi.calibration.long_run_interval>`\\ \\(table\\, \\*\\[\\, level\\,"
+" lags\\]\\)"
+
+msgid "Estimate the long-run average default rate of each grade with a confidence interval."
+msgstr "估计每个等级的长期平均违约率及其置信区间。"
+
+msgid ""
+":py:obj:`calibration_table <kivi.calibration.calibration_table>`\\ \\(groups\\, target\\, "
+"probability\\, \\*\\)"
+msgstr ""
+":py:obj:`calibration_table <kivi.calibration.calibration_table>`\\ \\(groups\\, target\\, "
+"probability\\, \\*\\)"
+
+msgid "Compare the predicted and observed event rates of each group."
+msgstr "比较每组的预测事件率与实际观测事件率。"
+
+msgid ":py:obj:`binomial_test <kivi.calibration.binomial_test>`\\ \\(event\\, total\\, probability\\)"
+msgstr ":py:obj:`binomial_test <kivi.calibration.binomial_test>`\\ \\(event\\, total\\, probability\\)"
+
+msgid "Test whether each grade has more events than its probability predicts."
+msgstr "检验每个等级的事件数是否多于其概率所预测的数量。"
+
+msgid ":py:obj:`jeffreys_test <kivi.calibration.jeffreys_test>`\\ \\(event\\, total\\, probability\\)"
+msgstr ":py:obj:`jeffreys_test <kivi.calibration.jeffreys_test>`\\ \\(event\\, total\\, probability\\)"
+
+msgid "Test each grade's probability against its event rate with the Jeffreys prior."
+msgstr "基于 Jeffreys 先验，检验每个等级的概率是否与其事件率相符。"
+
+msgid ""
+":py:obj:`hosmer_lemeshow <kivi.calibration.hosmer_lemeshow>`\\ \\(event\\, total\\, "
+"probability\\, \\*\\)"
+msgstr ""
+":py:obj:`hosmer_lemeshow <kivi.calibration.hosmer_lemeshow>`\\ \\(event\\, total\\, "
+"probability\\, \\*\\)"
+
+msgid "Test the calibration of all groups at once with the Hosmer-Lemeshow statistic."
+msgstr "用 Hosmer-Lemeshow 统计量一次检验所有分组的校准情况。"
+
+msgid ""
+":py:obj:`spiegelhalter_test <kivi.calibration.spiegelhalter_test>`\\ \\(probability\\, target\\, "
+"\\*\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`spiegelhalter_test <kivi.calibration.spiegelhalter_test>`\\ \\(probability\\, target\\, "
+"\\*\\[\\, ...\\]\\)"
+
+msgid "Test the calibration of individual probabilities with Spiegelhalter's z statistic."
+msgstr "用 Spiegelhalter 的 z 统计量检验单个概率的校准情况。"
+
+msgid ""
+":py:obj:`brier_decomposition <kivi.calibration.brier_decomposition>`\\ \\(groups\\, target\\, "
+"...\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`brier_decomposition <kivi.calibration.brier_decomposition>`\\ \\(groups\\, target\\, "
+"...\\[\\, ...\\]\\)"
+
+msgid "Split the Brier score into reliability, resolution, uncertainty and two within-group terms."
+msgstr "把 Brier 分数分解为可靠性、分辨力、不确定性和两个组内项。"
+
+msgid ""
+":py:obj:`herfindahl_index <kivi.calibration.herfindahl_index>`\\ \\(counts\\, \\*\\[\\, "
+"normalize\\]\\)"
+msgstr ""
+":py:obj:`herfindahl_index <kivi.calibration.herfindahl_index>`\\ \\(counts\\, \\*\\[\\, "
+"normalize\\]\\)"
+
+msgid "Measure how concentrated a portfolio is across grades."
+msgstr "衡量资产组合在各等级间的集中程度。"
+
+msgid ""
+":py:obj:`concentration_test <kivi.calibration.concentration_test>`\\ \\(counts\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`concentration_test <kivi.calibration.concentration_test>`\\ \\(counts\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Test whether the grades of a rating scale are more concentrated than at development."
+msgstr "检验评级标尺的各等级是否比开发时更集中。"
+
+msgid ""
+":py:obj:`backtest_table <kivi.calibration.backtest_table>`\\ \\(groups\\, realized\\, "
+"estimated\\, \\*\\)"
+msgstr ""
+":py:obj:`backtest_table <kivi.calibration.backtest_table>`\\ \\(groups\\, realized\\, "
+"estimated\\, \\*\\)"
+
+msgid "Back-test continuous estimates, such as LGDs or CCFs, against realized values."
+msgstr "用实际值回测 LGD、CCF 等连续型估计值。"
+
+msgid ""
+":py:obj:`master_scale <kivi.calibration.master_scale>`\\ \\(probability\\, \\*\\[\\, boundary\\, "
+"labels\\]\\)"
+msgstr ""
+":py:obj:`master_scale <kivi.calibration.master_scale>`\\ \\(probability\\, \\*\\[\\, boundary\\, "
+"labels\\]\\)"
+
+msgid "Build a master scale from the PD of each grade."
+msgstr "根据每个等级的 PD 构建主标尺。"
+
+msgid ""
+":py:obj:`fit_grade_pd <kivi.calibration.fit_grade_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
+"smoothing\\]\\)"
+msgstr ""
+":py:obj:`fit_grade_pd <kivi.calibration.fit_grade_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
+"smoothing\\]\\)"
+
+msgid "Fit the PD of each grade to observed default rates, log-linear in the grade."
+msgstr "按观测违约率拟合每个等级的 PD，其对数与等级呈线性关系。"
+
+msgid ":py:obj:`assign_grades <kivi.calibration.assign_grades>`\\ \\(probability\\, scale\\)"
+msgstr ":py:obj:`assign_grades <kivi.calibration.assign_grades>`\\ \\(probability\\, scale\\)"
+
+msgid "Give each predicted PD the grade of a master scale."
+msgstr "为每个预测 PD 指定主标尺上的等级。"
+
+msgid ":py:obj:`platt_fit <kivi.calibration.platt_fit>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+msgstr ":py:obj:`platt_fit <kivi.calibration.platt_fit>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
+
+msgid "Fit Platt scaling, a logistic curve from a score to event probabilities."
+msgstr "拟合 Platt 缩放，即从评分到事件概率的逻辑曲线。"
+
+msgid ":py:obj:`platt_predict <kivi.calibration.platt_predict>`\\ \\(score\\, slope\\, intercept\\)"
+msgstr ":py:obj:`platt_predict <kivi.calibration.platt_predict>`\\ \\(score\\, slope\\, intercept\\)"
+
+msgid "Turn scores into event probabilities with a fitted Platt scaling."
+msgstr "用拟合好的 Platt 缩放把评分转换为事件概率。"
+
+msgid ""
+":py:obj:`isotonic_fit <kivi.calibration.isotonic_fit>`\\ \\(score\\, target\\, \\*\\[\\, "
+"weights\\, ...\\]\\)"
+msgstr ""
+":py:obj:`isotonic_fit <kivi.calibration.isotonic_fit>`\\ \\(score\\, target\\, \\*\\[\\, "
+"weights\\, ...\\]\\)"
+
+msgid "Fit an isotonic calibration, a step function from a score to event probabilities."
+msgstr "拟合保序校准，即从评分到事件概率的阶梯函数。"
+
+msgid ""
+":py:obj:`isotonic_predict <kivi.calibration.isotonic_predict>`\\ \\(score\\, edges\\, "
+"probability\\)"
+msgstr ""
+":py:obj:`isotonic_predict <kivi.calibration.isotonic_predict>`\\ \\(score\\, edges\\, "
+"probability\\)"
+
+msgid "Give each score the probability of its band from an isotonic calibration."
+msgstr "按保序校准，给每个评分赋予其所在分段的概率。"
+
+msgid "LGD and EAD"
+msgstr "LGD 与 EAD"
+
+msgid ":py:obj:`workout_lgd <kivi.lgd.workout_lgd>`\\ \\(loan\\, default\\_date\\, ead\\, ...\\)"
+msgstr ":py:obj:`workout_lgd <kivi.lgd.workout_lgd>`\\ \\(loan\\, default\\_date\\, ead\\, ...\\)"
+
+msgid "Compute the realized LGD of defaulted loans from their workout cash flows."
+msgstr "由清收现金流计算违约贷款的实际 LGD。"
+
+msgid ":py:obj:`conversion_factor <kivi.lgd.conversion_factor>`\\ \\(ead\\, drawn\\, limit\\)"
+msgstr ":py:obj:`conversion_factor <kivi.lgd.conversion_factor>`\\ \\(ead\\, drawn\\, limit\\)"
+
+msgid "Compute the realized credit conversion factor of each credit line."
+msgstr "计算每个授信额度的实际信用转换系数。"
+
+msgid ":py:obj:`lgd_table <kivi.lgd.lgd_table>`\\ \\(groups\\, lgd\\, \\*\\[\\, floor\\, weights\\]\\)"
+msgstr ":py:obj:`lgd_table <kivi.lgd.lgd_table>`\\ \\(groups\\, lgd\\, \\*\\[\\, floor\\, weights\\]\\)"
+
+msgid "Summarize realized LGDs by group."
+msgstr "按分组汇总实际 LGD。"
+
+msgid ""
+":py:obj:`fractional_regression <kivi.lgd.fractional_regression>`\\ \\(X\\, response\\, \\*\\[\\, "
+"weights\\]\\)"
+msgstr ""
+":py:obj:`fractional_regression <kivi.lgd.fractional_regression>`\\ \\(X\\, response\\, \\*\\[\\, "
+"weights\\]\\)"
+
+msgid "Fit a fractional logit regression of a response between 0 and 1."
+msgstr "对取值在 0 到 1 之间的响应拟合分数 logit 回归。"
+
+msgid "Credit strategy"
+msgstr "信贷策略"
+
+msgid ""
+":py:obj:`cutoff_table <kivi.strategy.cutoff_table>`\\ \\(score\\, target\\, \\*\\[\\, cutoffs\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`cutoff_table <kivi.strategy.cutoff_table>`\\ \\(score\\, target\\, \\*\\[\\, cutoffs\\, "
+"...\\]\\)"
+
+msgid "Summarize the approved book and the rejected events at each cut-off."
+msgstr "汇总每个截断点下通过客群的情况及被拒绝的事件。"
+
+msgid ""
+":py:obj:`confusion_table <kivi.strategy.confusion_table>`\\ \\(score\\, target\\, \\*\\[\\, "
+"cutoffs\\, ...\\]\\)"
+msgstr ""
+":py:obj:`confusion_table <kivi.strategy.confusion_table>`\\ \\(score\\, target\\, \\*\\[\\, "
+"cutoffs\\, ...\\]\\)"
+
+msgid "Count the declined events and non-events at each cut-off, with precision, recall and F1."
+msgstr "统计每个截断点下被拒绝的事件和非事件，并给出精确率、召回率和 F1。"
+
+msgid ":py:obj:`swap_set <kivi.strategy.swap_set>`\\ \\(current\\, new\\[\\, target\\, weights\\]\\)"
+msgstr ":py:obj:`swap_set <kivi.strategy.swap_set>`\\ \\(current\\, new\\[\\, target\\, weights\\]\\)"
+
+msgid "Compare the decisions of a current and a new score at their cut-offs."
+msgstr "在各自的截断点上比较现行评分与新评分的审批决策。"
+
+msgid ":py:obj:`expected_loss <kivi.strategy.expected_loss>`\\ \\(probability\\, lgd\\, ead\\)"
+msgstr ":py:obj:`expected_loss <kivi.strategy.expected_loss>`\\ \\(probability\\, lgd\\, ead\\)"
+
+msgid "Compute the expected loss of each exposure from its PD, LGD and EAD."
+msgstr "根据 PD、LGD 和 EAD 计算每笔敞口的预期损失。"
+
+msgid ""
+":py:obj:`expected_loss_table <kivi.strategy.expected_loss_table>`\\ \\(groups\\, probability\\, "
+"...\\)"
+msgstr ""
+":py:obj:`expected_loss_table <kivi.strategy.expected_loss_table>`\\ \\(groups\\, probability\\, "
+"...\\)"
+
+msgid "Summarize exposure and expected loss by grade or other group."
+msgstr "按等级或其他分组汇总敞口和预期损失。"
+
+msgid "Policy rules"
+msgstr "政策规则"
+
+msgid ""
+":py:obj:`rule_candidates <kivi.rules.rule_candidates>`\\ \\(frame\\, target\\, \\*\\[\\, "
+"columns\\, ...\\]\\)"
+msgstr ""
+":py:obj:`rule_candidates <kivi.rules.rule_candidates>`\\ \\(frame\\, target\\, \\*\\[\\, "
+"columns\\, ...\\]\\)"
+
+msgid "Search each numeric column for thresholds that make a risky policy rule."
+msgstr "在每个数值列中搜索能构成高风险政策规则的阈值。"
+
+msgid ":py:obj:`apply_rules <kivi.rules.apply_rules>`\\ \\(frame\\, rules\\, \\*\\[\\, special\\]\\)"
+msgstr ":py:obj:`apply_rules <kivi.rules.apply_rules>`\\ \\(frame\\, rules\\, \\*\\[\\, special\\]\\)"
+
+msgid "Turn threshold rules, such as the candidates of `rule_candidates`, into rule columns."
+msgstr "把阈值规则（例如 `rule_candidates` 的候选规则）变成规则列。"
+
+msgid ":py:obj:`rule_table <kivi.rules.rule_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
+msgstr ":py:obj:`rule_table <kivi.rules.rule_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
+
+msgid "Count the hits of each rule, those it alone hits and, with a target, their events."
+msgstr "统计每条规则的命中数、只被它命中的样本，以及给出目标时其中的事件数。"
+
+msgid ":py:obj:`rule_set_table <kivi.rules.rule_set_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
+msgstr ":py:obj:`rule_set_table <kivi.rules.rule_set_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
+
+msgid "Apply the rules in order and summarize what each adds and what they leave approved."
+msgstr "按顺序执行规则，汇总每条规则新增的命中和规则执行后仍然通过的客群。"
+
+msgid "Binning specifications"
+msgstr "分箱方案"
+
+msgid ":py:obj:`fit_spec <kivi.spec.fit_spec>`\\ \\(frame\\, target\\, \\*\\[\\, columns\\, ...\\]\\)"
+msgstr ":py:obj:`fit_spec <kivi.spec.fit_spec>`\\ \\(frame\\, target\\, \\*\\[\\, columns\\, ...\\]\\)"
+
+msgid "Fit the binning and WOE of every column of a development sample."
+msgstr "在开发样本上拟合每一列的分箱和 WOE。"
+
+msgid ":py:obj:`BinningSpec <kivi.spec.BinningSpec>`\\ \\(kinds\\, edges\\, special\\, tables\\, ...\\)"
+msgstr ":py:obj:`BinningSpec <kivi.spec.BinningSpec>`\\ \\(kinds\\, edges\\, special\\, tables\\, ...\\)"
+
+msgid "Binning and WOE encoding of every column, fitted on a development sample."
+msgstr "在开发样本上拟合的、每一列的分箱和 WOE 编码。"
+
+msgid "Population stability index"
+msgstr "群体稳定性指标"
+
+msgid ":py:obj:`psi_table <kivi.stability.psi_table>`\\ \\(reference\\, current\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`psi_table <kivi.stability.psi_table>`\\ \\(reference\\, current\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Compare two samples using their population stability index."
+msgstr "通过群体稳定性指标（PSI）比较两个样本的分布。"
+
+msgid ""
+":py:obj:`psi <kivi.stability.psi>`\\ \\(reference\\_counts\\, current\\_counts\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`psi <kivi.stability.psi>`\\ \\(reference\\_counts\\, current\\_counts\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Compute the population stability index from counts per group."
+msgstr "根据每组的计数计算群体稳定性指标（PSI）。"
+
+msgid ""
+":py:obj:`csi_table <kivi.stability.csi_table>`\\ \\(reference\\, current\\, points\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`csi_table <kivi.stability.csi_table>`\\ \\(reference\\, current\\, points\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Measure how much a variable's shift moves the average score."
+msgstr "衡量变量分布的变化使平均分数移动了多少。"
+
+msgid "Model monitoring"
+msgstr "模型监控"
+
+msgid ""
+":py:obj:`monitoring_table <kivi.monitoring.monitoring_table>`\\ \\(score\\, period\\[\\, "
+"target\\, ...\\]\\)"
+msgstr ""
+":py:obj:`monitoring_table <kivi.monitoring.monitoring_table>`\\ \\(score\\, period\\[\\, "
+"target\\, ...\\]\\)"
+
+msgid "Monitor the population, event rate, discrimination and stability of a score."
+msgstr "监控评分的样本量、事件率、区分能力和稳定性。"
+
+msgid ""
+":py:obj:`stability_table <kivi.monitoring.stability_table>`\\ \\(groups\\, period\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`stability_table <kivi.monitoring.stability_table>`\\ \\(groups\\, period\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Monitor the population stability of grouped variables over time."
+msgstr "按期监控已分组变量的群体稳定性。"
+
+msgid ""
+":py:obj:`information_table <kivi.monitoring.information_table>`\\ \\(groups\\, target\\, "
+"period\\, \\*\\)"
+msgstr ""
+":py:obj:`information_table <kivi.monitoring.information_table>`\\ \\(groups\\, target\\, "
+"period\\, \\*\\)"
+
+msgid "Monitor the information value of grouped variables over time."
+msgstr "按期监控已分组变量的信息值。"
+
+msgid "Regulatory capital"
+msgstr "监管资本"
+
+msgid ""
+":py:obj:`asset_correlation <kivi.capital.asset_correlation>`\\ \\(probability\\, \\*\\, "
+"asset\\_class\\)"
+msgstr ""
+":py:obj:`asset_correlation <kivi.capital.asset_correlation>`\\ \\(probability\\, \\*\\, "
+"asset\\_class\\)"
+
+msgid "Compute the asset correlation of the IRB risk-weight function."
+msgstr "计算内部评级法风险权重函数中的资产相关系数。"
+
+msgid ""
+":py:obj:`capital_requirement <kivi.capital.capital_requirement>`\\ \\(probability\\, lgd\\, "
+"\\*\\, ...\\)"
+msgstr ""
+":py:obj:`capital_requirement <kivi.capital.capital_requirement>`\\ \\(probability\\, lgd\\, "
+"\\*\\, ...\\)"
+
+msgid "Compute the capital requirement K of the IRB approach, as a share of the exposure."
+msgstr "计算内部评级法的资本要求 K，以占敞口的比例表示。"
+
+msgid ":py:obj:`conditional_pd <kivi.capital.conditional_pd>`\\ \\(probability\\, \\*\\, correlation\\)"
+msgstr ":py:obj:`conditional_pd <kivi.capital.conditional_pd>`\\ \\(probability\\, \\*\\, correlation\\)"
+
+msgid "Compute the PD of the one-factor model given the state of the economy."
+msgstr "计算单因子模型在给定经济状态下的 PD。"
+
+msgid ""
+":py:obj:`systematic_factor <kivi.capital.systematic_factor>`\\ \\(default\\_rate\\, "
+"probability\\, ...\\)"
+msgstr ""
+":py:obj:`systematic_factor <kivi.capital.systematic_factor>`\\ \\(default\\_rate\\, "
+"probability\\, ...\\)"
+
+msgid "Compute the systematic factor that an observed default rate implies."
+msgstr "计算观察到的违约率所对应的系统因子。"
+
+msgid ":py:obj:`vasicek_fit <kivi.capital.vasicek_fit>`\\ \\(default\\_rate\\)"
+msgstr ":py:obj:`vasicek_fit <kivi.capital.vasicek_fit>`\\ \\(default\\_rate\\)"
+
+msgid "Estimate the long-run PD and the asset correlation from a series of default rates."
+msgstr "由一段违约率序列估计长期 PD 和资产相关系数。"
+
+msgid ""
+":py:obj:`most_prudent_pd <kivi.capital.most_prudent_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
+"level\\, ...\\]\\)"
+msgstr ""
+":py:obj:`most_prudent_pd <kivi.capital.most_prudent_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
+"level\\, ...\\]\\)"
+
+msgid "Compute the most prudent upper bounds of Pluto and Tasche for the PD of each grade."
+msgstr "计算 Pluto 和 Tasche 的最审慎估计：每个等级 PD 的上界。"
+
+msgid "Vintage and roll-rate analysis"
+msgstr "Vintage 与滚动率分析"
+
+msgid ""
+":py:obj:`delinquency_panel <kivi.vintage.delinquency_panel>`\\ \\(loan\\, due\\_date\\, ...\\[\\,"
+" ...\\]\\)"
+msgstr ""
+":py:obj:`delinquency_panel <kivi.vintage.delinquency_panel>`\\ \\(loan\\, due\\_date\\, ...\\[\\,"
+" ...\\]\\)"
+
+msgid "Build a monthly delinquency panel from instalment schedules and payments."
+msgstr "根据还款计划和还款记录构建月度逾期面板。"
+
+msgid ""
+":py:obj:`vintage_table <kivi.vintage.vintage_table>`\\ \\(loan\\, cohort\\, month\\_on\\_book\\, "
+"...\\)"
+msgstr ""
+":py:obj:`vintage_table <kivi.vintage.vintage_table>`\\ \\(loan\\, cohort\\, month\\_on\\_book\\, "
+"...\\)"
+
+msgid "Tabulate the cumulative bad rate of each cohort by month on book."
+msgstr "按账龄列出每个批次的累计坏账率。"
+
+msgid ""
+":py:obj:`default_rate_table <kivi.vintage.default_rate_table>`\\ \\(loan\\, month\\, grade\\, "
+"...\\)"
+msgstr ""
+":py:obj:`default_rate_table <kivi.vintage.default_rate_table>`\\ \\(loan\\, month\\, grade\\, "
+"...\\)"
+
+msgid "Tabulate the one-year default rate of each grade by the cohort approach."
+msgstr "按队列法统计每个等级的一年违约率。"
+
+msgid ""
+":py:obj:`transition_matrix <kivi.vintage.transition_matrix>`\\ \\(before\\, after\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`transition_matrix <kivi.vintage.transition_matrix>`\\ \\(before\\, after\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Count the movements of entities between two states."
+msgstr "统计对象在两个状态之间的迁移次数。"
+
+msgid ""
+":py:obj:`roll_rates <kivi.vintage.roll_rates>`\\ \\(before\\, after\\, \\*\\[\\, states\\, "
+"weights\\]\\)"
+msgstr ""
+":py:obj:`roll_rates <kivi.vintage.roll_rates>`\\ \\(before\\, after\\, \\*\\[\\, states\\, "
+"weights\\]\\)"
+
+msgid "Compute the share of each state's entities that rolled to the next state."
+msgstr "计算每个状态中滚动到下一状态的对象所占的比例。"
+
+msgid ""
+":py:obj:`migration_bandwidth <kivi.vintage.migration_bandwidth>`\\ \\(before\\, after\\, \\*\\, "
+"grades\\)"
+msgstr ""
+":py:obj:`migration_bandwidth <kivi.vintage.migration_bandwidth>`\\ \\(before\\, after\\, \\*\\, "
+"grades\\)"
+
+msgid "Measure how far customers migrate between rating grades, upwards and downwards."
+msgstr "衡量客户在评级等级之间向上和向下迁移的幅度。"
+
+msgid ""
+":py:obj:`migration_test <kivi.vintage.migration_test>`\\ \\(before\\, after\\, \\*\\, "
+"grades\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`migration_test <kivi.vintage.migration_test>`\\ \\(before\\, after\\, \\*\\, "
+"grades\\[\\, ...\\]\\)"
+
+msgid "Test whether the migration frequencies fall away from the diagonal of the matrix."
+msgstr "检验迁移频率是否随着远离矩阵对角线而下降。"
+
+msgid "Lifetime PD and expected credit loss"
+msgstr "存续期 PD 与预期信用损失"
+
+msgid ":py:obj:`convert_pd <kivi.lifetime.convert_pd>`\\ \\(probability\\, \\*\\, kind\\, to\\)"
+msgstr ":py:obj:`convert_pd <kivi.lifetime.convert_pd>`\\ \\(probability\\, \\*\\, kind\\, to\\)"
+
+msgid "Convert a PD term structure between cumulative, marginal and conditional PDs."
+msgstr "在累计、边际和条件 PD 之间转换 PD 期限结构。"
+
+msgid ""
+":py:obj:`transition_pd <kivi.lifetime.transition_pd>`\\ \\(matrix\\, \\*\\, horizons\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`transition_pd <kivi.lifetime.transition_pd>`\\ \\(matrix\\, \\*\\, horizons\\[\\, "
+"...\\]\\)"
+
+msgid "Project the cumulative PD of each state from a transition matrix."
+msgstr "由转移矩阵推算每个状态的累计 PD。"
+
+msgid ""
+":py:obj:`conditional_matrix <kivi.lifetime.conditional_matrix>`\\ \\(matrix\\, \\*\\, "
+"correlation\\, ...\\)"
+msgstr ""
+":py:obj:`conditional_matrix <kivi.lifetime.conditional_matrix>`\\ \\(matrix\\, \\*\\, "
+"correlation\\, ...\\)"
+
+msgid "Shift a transition matrix to the state of the economy in a one-factor model."
+msgstr "在单因子模型中把转移矩阵移到给定的经济状况。"
+
+msgid ""
+":py:obj:`matrix_factor <kivi.lifetime.matrix_factor>`\\ \\(counts\\, matrix\\, \\*\\, "
+"correlation\\)"
+msgstr ""
+":py:obj:`matrix_factor <kivi.lifetime.matrix_factor>`\\ \\(counts\\, matrix\\, \\*\\, "
+"correlation\\)"
+
+msgid "Estimate the systematic factor of a period from its movements between states."
+msgstr "由一期在各状态之间的迁移估计该期的系统因子。"
+
+msgid ""
+":py:obj:`matrix_correlation <kivi.lifetime.matrix_correlation>`\\ \\(counts\\, matrix\\, "
+"\\*\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`matrix_correlation <kivi.lifetime.matrix_correlation>`\\ \\(counts\\, matrix\\, "
+"\\*\\[\\, ...\\]\\)"
+
+msgid "Estimate the asset correlation from the movements of several periods."
+msgstr "由多期的迁移估计资产相关系数。"
+
+msgid ""
+":py:obj:`survival_table <kivi.lifetime.survival_table>`\\ \\(duration\\, event\\, \\*\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`survival_table <kivi.lifetime.survival_table>`\\ \\(duration\\, event\\, \\*\\[\\, "
+"...\\]\\)"
+
+msgid "Estimate a cumulative PD term structure from censored and truncated accounts."
+msgstr "由存在删失和截断的账户估计累计 PD 期限结构。"
+
+msgid ""
+":py:obj:`expected_credit_loss <kivi.lifetime.expected_credit_loss>`\\ \\(probability\\, lgd\\, "
+"ead\\, ...\\)"
+msgstr ""
+":py:obj:`expected_credit_loss <kivi.lifetime.expected_credit_loss>`\\ \\(probability\\, lgd\\, "
+"ead\\, ...\\)"
+
+msgid "Compute the 12-month or lifetime expected credit loss of each account."
+msgstr "计算每个账户的 12 个月或整个存续期预期信用损失。"
+
+msgid ":py:obj:`significant_increase <kivi.lifetime.significant_increase>`\\ \\(probability\\, ...\\)"
+msgstr ":py:obj:`significant_increase <kivi.lifetime.significant_increase>`\\ \\(probability\\, ...\\)"
+
+msgid "Flag a significant increase in credit risk since initial recognition."
+msgstr "标记自初始确认以来信用风险是否显著增加。"
+
+msgid ":py:obj:`assign_stages <kivi.lifetime.assign_stages>`\\ \\(significant\\_increase\\[\\, ...\\]\\)"
+msgstr ":py:obj:`assign_stages <kivi.lifetime.assign_stages>`\\ \\(significant\\_increase\\[\\, ...\\]\\)"
+
+msgid "Allocate exposures to the three stages of IFRS 9."
+msgstr "把敞口划分到 IFRS 9 的三个阶段。"
+
+msgid ""
+":py:obj:`stage_table <kivi.lifetime.stage_table>`\\ \\(stage\\, exposure\\, allowance\\, "
+"\\*\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`stage_table <kivi.lifetime.stage_table>`\\ \\(stage\\, exposure\\, allowance\\, "
+"\\*\\[\\, ...\\]\\)"
+
+msgid "Summarize the exposure and the expected credit loss of each stage."
+msgstr "汇总每个阶段的敞口和预期信用损失。"
+
+msgid "Charts"
+msgstr "图表"
+
+msgid ":py:obj:`woe_chart <kivi.plotting.woe_chart>`\\ \\(table\\, \\*\\[\\, line\\, ax\\]\\)"
+msgstr ":py:obj:`woe_chart <kivi.plotting.woe_chart>`\\ \\(table\\, \\*\\[\\, line\\, ax\\]\\)"
+
+msgid "Draw the population share of each group with its event rate or WOE."
+msgstr "绘制每个分组的样本占比，以及其事件率或 WOE。"
+
+msgid ":py:obj:`correlation_chart <kivi.plotting.correlation_chart>`\\ \\(matrix\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`correlation_chart <kivi.plotting.correlation_chart>`\\ \\(matrix\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw a correlation matrix as a heatmap with the value in each cell."
+msgstr "把相关系数矩阵绘制成热力图，并在每个单元格中标出数值。"
+
+msgid ":py:obj:`roc_chart <kivi.plotting.roc_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
+msgstr ":py:obj:`roc_chart <kivi.plotting.roc_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
+
+msgid "Draw the ROC curve, with the largest gap between the two rates marked."
+msgstr "绘制 ROC 曲线，并标出两个比率之间的最大差距。"
+
+msgid ""
+":py:obj:`precision_recall_chart <kivi.plotting.precision_recall_chart>`\\ \\(table\\, \\*\\[\\, "
+"label\\, ax\\]\\)"
+msgstr ""
+":py:obj:`precision_recall_chart <kivi.plotting.precision_recall_chart>`\\ \\(table\\, \\*\\[\\, "
+"label\\, ax\\]\\)"
+
+msgid "Draw the precision against the recall of every threshold of a score."
+msgstr "绘制评分每个阈值下的精确率相对于召回率的变化。"
+
+msgid ":py:obj:`gains_chart <kivi.plotting.gains_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
+msgstr ":py:obj:`gains_chart <kivi.plotting.gains_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
+
+msgid "Draw the cumulative shares of events and non-events by score band."
+msgstr "按评分段绘制事件与非事件的累计占比。"
+
+msgid ":py:obj:`distribution_chart <kivi.plotting.distribution_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`distribution_chart <kivi.plotting.distribution_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw the share of all non-events and of all events in each group side by side."
+msgstr "并排绘制每个分组占全部非事件和占全部事件的比例。"
+
+msgid ""
+":py:obj:`calibration_chart <kivi.plotting.calibration_chart>`\\ \\(table\\, \\*\\[\\, label\\, "
+"ax\\]\\)"
+msgstr ""
+":py:obj:`calibration_chart <kivi.plotting.calibration_chart>`\\ \\(table\\, \\*\\[\\, label\\, "
+"ax\\]\\)"
+
+msgid "Draw the observed event rate of each group against its mean predicted PD."
+msgstr "绘制每个分组的观测事件率与其平均预测 PD 的对比。"
+
+msgid ":py:obj:`cutoff_chart <kivi.plotting.cutoff_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
+msgstr ":py:obj:`cutoff_chart <kivi.plotting.cutoff_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
+
+msgid "Draw the event rate of the approved book against the approval rate."
+msgstr "绘制通过客群的事件率随通过率的变化。"
+
+msgid ":py:obj:`psi_chart <kivi.plotting.psi_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`psi_chart <kivi.plotting.psi_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw the reference and the current share of each group side by side."
+msgstr "并排绘制每个分组的基准占比和当前占比。"
+
+msgid ""
+":py:obj:`monitoring_chart <kivi.plotting.monitoring_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
+"kind\\, ...\\]\\)"
+msgstr ""
+":py:obj:`monitoring_chart <kivi.plotting.monitoring_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
+"kind\\, ...\\]\\)"
+
+msgid "Draw one column of a monitoring report period by period."
+msgstr "逐期绘制监控报告中的一列。"
+
+msgid ":py:obj:`vintage_chart <kivi.plotting.vintage_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`vintage_chart <kivi.plotting.vintage_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw one curve per cohort of its cumulative bad rate by month on book."
+msgstr "为每个批次绘制一条按账龄变化的累计坏账率曲线。"
+
+msgid ""
+":py:obj:`survival_chart <kivi.plotting.survival_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
+"label\\, ax\\]\\)"
+msgstr ""
+":py:obj:`survival_chart <kivi.plotting.survival_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
+"label\\, ax\\]\\)"
+
+msgid "Draw the cumulative PD or the survival curve of a survival table as steps."
+msgstr "把生存表的累计 PD 或生存曲线绘制成阶梯线。"
+
+msgid ":py:obj:`transition_chart <kivi.plotting.transition_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`transition_chart <kivi.plotting.transition_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw a transition matrix as a heatmap with the value in each cell."
+msgstr "把迁移矩阵绘制成热力图，并在每个单元格中标出数值。"
+
+msgid ":py:obj:`rule_set_chart <kivi.plotting.rule_set_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`rule_set_chart <kivi.plotting.rule_set_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw the share of the book that each rule declines and the approval rate left."
+msgstr "绘制每条规则拒绝的客群占比，以及该规则之后剩余的通过率。"
+
+msgid ":py:obj:`profit_chart <kivi.plotting.profit_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
+msgstr ":py:obj:`profit_chart <kivi.plotting.profit_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
+
+msgid "Draw the profit against the approval rate and mark the best cut-off."
+msgstr "绘制利润随通过率的变化，并标出利润最高的截断点。"
+
+msgid ":py:obj:`lgd_chart <kivi.plotting.lgd_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+msgstr ":py:obj:`lgd_chart <kivi.plotting.lgd_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
+
+msgid "Draw the mean LGD of each group with its shares of zero and full losses."
+msgstr "绘制每个分组的平均 LGD，以及零损失和全额损失的占比。"
+
+msgid "Example data"
+msgstr "示例数据"
+
+msgid ":py:obj:`load_bank <kivi.datasets.load_bank>`\\ \\(\\)"
+msgstr ":py:obj:`load_bank <kivi.datasets.load_bank>`\\ \\(\\)"
+
+msgid "Load 4,521 observations from UCI Bank Marketing."
+msgstr "读取 UCI Bank Marketing 的 4,521 条营销记录。"
+
+msgid ""
+":py:obj:`make_loan_panel <kivi.datasets.make_loan_panel>`\\ \\(\\*\\[\\, n\\_loans\\, "
+"n\\_months\\, ...\\]\\)"
+msgstr ""
+":py:obj:`make_loan_panel <kivi.datasets.make_loan_panel>`\\ \\(\\*\\[\\, n\\_loans\\, "
+"n\\_months\\, ...\\]\\)"
+
+msgid "Generate a synthetic monthly panel of instalment loans."
+msgstr "生成分期贷款的合成月度面板数据。"
+
+msgid ""
+":py:obj:`make_applications <kivi.datasets.make_applications>`\\ \\(\\*\\[\\, n\\_applicants\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`make_applications <kivi.datasets.make_applications>`\\ \\(\\*\\[\\, n\\_applicants\\, "
+"...\\]\\)"
+
+msgid "Generate synthetic loan applications with an approval decision."
+msgstr "生成带审批决策的合成贷款申请数据。"
+
+msgid ""
+":py:obj:`make_transactions <kivi.datasets.make_transactions>`\\ \\(applications\\, \\*\\, "
+"...\\[\\, ...\\]\\)"
+msgstr ""
+":py:obj:`make_transactions <kivi.datasets.make_transactions>`\\ \\(applications\\, \\*\\, "
+"...\\[\\, ...\\]\\)"
+
+msgid "Generate synthetic account transactions before the application dates."
+msgstr "生成申请日期之前的合成账户交易流水。"
+
+msgid ":py:obj:`make_defaults <kivi.datasets.make_defaults>`\\ \\(\\*\\[\\, n\\_defaults\\, rng\\]\\)"
+msgstr ":py:obj:`make_defaults <kivi.datasets.make_defaults>`\\ \\(\\*\\[\\, n\\_defaults\\, rng\\]\\)"
+
+msgid "Generate synthetic defaulted loans with their exposures and workouts."
+msgstr "生成带违约风险敞口和清收信息的合成违约贷款。"
+
+msgid ":py:obj:`make_recoveries <kivi.datasets.make_recoveries>`\\ \\(defaults\\, \\*\\[\\, rng\\]\\)"
+msgstr ":py:obj:`make_recoveries <kivi.datasets.make_recoveries>`\\ \\(defaults\\, \\*\\[\\, rng\\]\\)"
+
+msgid "Generate synthetic cash flows of the workouts of defaulted loans."
+msgstr "生成违约贷款清收过程的合成现金流。"
+
+msgid ""
+"Fit bin edges on a reference sample and group every sample with the same edges. "
+":func:`~kivi.binning.bin_edges` fits quantile or uniform edges from the values alone; "
+":func:`~kivi.binning.chimerge_edges`, :func:`~kivi.binning.tree_edges`, "
+":func:`~kivi.binning.ks_edges` and :func:`~kivi.binning.monotonic_edges` also use a binary "
+"target, and :func:`~kivi.binning.optimal_edges` finds the binning with the largest information "
+"value under constraints on the size, the events and the trend of the bins. "
+":func:`~kivi.binning.variance_edges` does the same for a continuous response, such as a realized "
+"LGD, by the variance that the bins explain. :func:`~kivi.binning.cut` groups a sample and gives "
+"each special code a group of its own."
+msgstr ""
+"在基准样本上拟合分箱边界，并用同一组边界对每个样本分组。 :func:`~kivi.binning.bin_edges` 只根据取值拟合等频或等距边界； "
+":func:`~kivi.binning.chimerge_edges` 、 :func:`~kivi.binning.tree_edges` 、 "
+":func:`~kivi.binning.ks_edges` 和 :func:`~kivi.binning.monotonic_edges` 还会用到二元目标变量； "
+":func:`~kivi.binning.optimal_edges` 则在箱的大小、事件数和趋势的约束下，找出信息值最大的分箱。 "
+":func:`~kivi.binning.variance_edges` 对连续型响应（例如实际 LGD）做同样的事，标准是各箱所解释的方差。 :func:`~kivi.binning.cut`"
+" 对样本分组，并让每个特殊值单独成组。"
+
+msgid ""
+"For categorical variables, :func:`~kivi.binning.category_groups` pools rare categories, "
+":func:`~kivi.binning.chimerge_groups` merges categories with similar event rates and "
+":func:`~kivi.binning.ordinal_groups` adjacent levels of an ordered categorical; "
+":func:`~kivi.binning.group_categories` applies the resulting dict to a sample."
+msgstr ""
+"对类别变量， :func:`~kivi.binning.category_groups` 归并稀有类别， :func:`~kivi.binning.chimerge_groups` "
+"合并事件率相近的类别， :func:`~kivi.binning.ordinal_groups` 合并有序分类变量的相邻水平； "
+":func:`~kivi.binning.group_categories` 把得到的 dict 应用到样本上。"
+
+msgid "See :doc:`/user_guide/binning` for examples and how to choose the edges."
+msgstr "示例以及如何选择边界，见 :doc:`/user_guide/binning` 。"
 
 msgid ""
 "The edges are fitted once and then applied with ``pandas.cut`` to the reference and to every "
@@ -1441,9 +2550,6 @@ msgstr ""
 msgid "A category that the grouping does not know raises an error unless `unseen` names a group for it:"
 msgstr "分组映射中没有的类别会引发错误，除非 `unseen` 为它指定了一个组："
 
-msgid "Calibration"
-msgstr "校准"
-
 msgid ""
 "Check and correct predicted probabilities. :func:`~kivi.calibration.prior_correction` and "
 ":func:`~kivi.calibration.corrected_intercept` correct them for the sampling of the development "
@@ -1476,192 +2582,6 @@ msgid ""
 "See :doc:`/user_guide/calibration` for examples on the bundled data, and "
 ":doc:`/user_guide/validation` for the tests of a validation report."
 msgstr "基于内置数据的示例见 :doc:`/user_guide/calibration` ，验证报告中的各项检验见 :doc:`/user_guide/validation` 。"
-
-msgid ":py:obj:`prior_correction <kivi.calibration.prior_correction>`\\ \\(probability\\, \\*\\, ...\\)"
-msgstr ":py:obj:`prior_correction <kivi.calibration.prior_correction>`\\ \\(probability\\, \\*\\, ...\\)"
-
-msgid "Correct event probabilities for a development sample with another event rate."
-msgstr "当开发样本的事件率与总体不同时，校正事件概率。"
-
-msgid ""
-":py:obj:`corrected_intercept <kivi.calibration.corrected_intercept>`\\ \\(intercept\\, \\*\\, "
-"...\\)"
-msgstr ""
-":py:obj:`corrected_intercept <kivi.calibration.corrected_intercept>`\\ \\(intercept\\, \\*\\, "
-"...\\)"
-
-msgid "Correct a logistic intercept for a development sample with another event rate."
-msgstr "当开发样本的事件率与总体不同时，校正逻辑回归的截距。"
-
-msgid ""
-":py:obj:`central_tendency_shift <kivi.calibration.central_tendency_shift>`\\ \\(probability\\, "
-"\\*\\, ...\\)"
-msgstr ""
-":py:obj:`central_tendency_shift <kivi.calibration.central_tendency_shift>`\\ \\(probability\\, "
-"\\*\\, ...\\)"
-
-msgid "Find the shift of the log odds that brings the mean PD to a central tendency."
-msgstr "求出 log odds 的平移量，使平均 PD 等于中心趋势。"
-
-msgid ""
-":py:obj:`quasi_moment_fit <kivi.calibration.quasi_moment_fit>`\\ \\(score\\, \\*\\, "
-"central\\_tendency\\, ...\\)"
-msgstr ""
-":py:obj:`quasi_moment_fit <kivi.calibration.quasi_moment_fit>`\\ \\(score\\, \\*\\, "
-"central\\_tendency\\, ...\\)"
-
-msgid "Fit a logistic PD curve to a central tendency and an accuracy ratio."
-msgstr "按中心趋势和准确性比率拟合 logistic PD 曲线。"
-
-msgid ""
-":py:obj:`long_run_interval <kivi.calibration.long_run_interval>`\\ \\(table\\, \\*\\[\\, level\\,"
-" lags\\]\\)"
-msgstr ""
-":py:obj:`long_run_interval <kivi.calibration.long_run_interval>`\\ \\(table\\, \\*\\[\\, level\\,"
-" lags\\]\\)"
-
-msgid "Estimate the long-run average default rate of each grade with a confidence interval."
-msgstr "估计每个等级的长期平均违约率及其置信区间。"
-
-msgid ""
-":py:obj:`calibration_table <kivi.calibration.calibration_table>`\\ \\(groups\\, target\\, "
-"probability\\, \\*\\)"
-msgstr ""
-":py:obj:`calibration_table <kivi.calibration.calibration_table>`\\ \\(groups\\, target\\, "
-"probability\\, \\*\\)"
-
-msgid "Compare the predicted and observed event rates of each group."
-msgstr "比较每组的预测事件率与实际观测事件率。"
-
-msgid ":py:obj:`binomial_test <kivi.calibration.binomial_test>`\\ \\(event\\, total\\, probability\\)"
-msgstr ":py:obj:`binomial_test <kivi.calibration.binomial_test>`\\ \\(event\\, total\\, probability\\)"
-
-msgid "Test whether each grade has more events than its probability predicts."
-msgstr "检验每个等级的事件数是否多于其概率所预测的数量。"
-
-msgid ":py:obj:`jeffreys_test <kivi.calibration.jeffreys_test>`\\ \\(event\\, total\\, probability\\)"
-msgstr ":py:obj:`jeffreys_test <kivi.calibration.jeffreys_test>`\\ \\(event\\, total\\, probability\\)"
-
-msgid "Test each grade's probability against its event rate with the Jeffreys prior."
-msgstr "基于 Jeffreys 先验，检验每个等级的概率是否与其事件率相符。"
-
-msgid ""
-":py:obj:`hosmer_lemeshow <kivi.calibration.hosmer_lemeshow>`\\ \\(event\\, total\\, "
-"probability\\, \\*\\)"
-msgstr ""
-":py:obj:`hosmer_lemeshow <kivi.calibration.hosmer_lemeshow>`\\ \\(event\\, total\\, "
-"probability\\, \\*\\)"
-
-msgid "Test the calibration of all groups at once with the Hosmer-Lemeshow statistic."
-msgstr "用 Hosmer-Lemeshow 统计量一次检验所有分组的校准情况。"
-
-msgid ""
-":py:obj:`spiegelhalter_test <kivi.calibration.spiegelhalter_test>`\\ \\(probability\\, target\\, "
-"\\*\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`spiegelhalter_test <kivi.calibration.spiegelhalter_test>`\\ \\(probability\\, target\\, "
-"\\*\\[\\, ...\\]\\)"
-
-msgid "Test the calibration of individual probabilities with Spiegelhalter's z statistic."
-msgstr "用 Spiegelhalter 的 z 统计量检验单个概率的校准情况。"
-
-msgid ""
-":py:obj:`brier_decomposition <kivi.calibration.brier_decomposition>`\\ \\(groups\\, target\\, "
-"...\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`brier_decomposition <kivi.calibration.brier_decomposition>`\\ \\(groups\\, target\\, "
-"...\\[\\, ...\\]\\)"
-
-msgid "Split the Brier score into reliability, resolution, uncertainty and two within-group terms."
-msgstr "把 Brier 分数分解为可靠性、分辨力、不确定性和两个组内项。"
-
-msgid ""
-":py:obj:`herfindahl_index <kivi.calibration.herfindahl_index>`\\ \\(counts\\, \\*\\[\\, "
-"normalize\\]\\)"
-msgstr ""
-":py:obj:`herfindahl_index <kivi.calibration.herfindahl_index>`\\ \\(counts\\, \\*\\[\\, "
-"normalize\\]\\)"
-
-msgid "Measure how concentrated a portfolio is across grades."
-msgstr "衡量资产组合在各等级间的集中程度。"
-
-msgid ""
-":py:obj:`concentration_test <kivi.calibration.concentration_test>`\\ \\(counts\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`concentration_test <kivi.calibration.concentration_test>`\\ \\(counts\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Test whether the grades of a rating scale are more concentrated than at development."
-msgstr "检验评级标尺的各等级是否比开发时更集中。"
-
-msgid ""
-":py:obj:`backtest_table <kivi.calibration.backtest_table>`\\ \\(groups\\, realized\\, "
-"estimated\\, \\*\\)"
-msgstr ""
-":py:obj:`backtest_table <kivi.calibration.backtest_table>`\\ \\(groups\\, realized\\, "
-"estimated\\, \\*\\)"
-
-msgid "Back-test continuous estimates, such as LGDs or CCFs, against realized values."
-msgstr "用实际值回测 LGD、CCF 等连续型估计值。"
-
-msgid ""
-":py:obj:`master_scale <kivi.calibration.master_scale>`\\ \\(probability\\, \\*\\[\\, boundary\\, "
-"labels\\]\\)"
-msgstr ""
-":py:obj:`master_scale <kivi.calibration.master_scale>`\\ \\(probability\\, \\*\\[\\, boundary\\, "
-"labels\\]\\)"
-
-msgid "Build a master scale from the PD of each grade."
-msgstr "根据每个等级的 PD 构建主标尺。"
-
-msgid ""
-":py:obj:`fit_grade_pd <kivi.calibration.fit_grade_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
-"smoothing\\]\\)"
-msgstr ""
-":py:obj:`fit_grade_pd <kivi.calibration.fit_grade_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
-"smoothing\\]\\)"
-
-msgid "Fit the PD of each grade to observed default rates, log-linear in the grade."
-msgstr "按观测违约率拟合每个等级的 PD，其对数与等级呈线性关系。"
-
-msgid ":py:obj:`assign_grades <kivi.calibration.assign_grades>`\\ \\(probability\\, scale\\)"
-msgstr ":py:obj:`assign_grades <kivi.calibration.assign_grades>`\\ \\(probability\\, scale\\)"
-
-msgid "Give each predicted PD the grade of a master scale."
-msgstr "为每个预测 PD 指定主标尺上的等级。"
-
-msgid ":py:obj:`platt_fit <kivi.calibration.platt_fit>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-msgstr ":py:obj:`platt_fit <kivi.calibration.platt_fit>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-
-msgid "Fit Platt scaling, a logistic curve from a score to event probabilities."
-msgstr "拟合 Platt 缩放，即从评分到事件概率的逻辑曲线。"
-
-msgid ":py:obj:`platt_predict <kivi.calibration.platt_predict>`\\ \\(score\\, slope\\, intercept\\)"
-msgstr ":py:obj:`platt_predict <kivi.calibration.platt_predict>`\\ \\(score\\, slope\\, intercept\\)"
-
-msgid "Turn scores into event probabilities with a fitted Platt scaling."
-msgstr "用拟合好的 Platt 缩放把评分转换为事件概率。"
-
-msgid ""
-":py:obj:`isotonic_fit <kivi.calibration.isotonic_fit>`\\ \\(score\\, target\\, \\*\\[\\, "
-"weights\\, ...\\]\\)"
-msgstr ""
-":py:obj:`isotonic_fit <kivi.calibration.isotonic_fit>`\\ \\(score\\, target\\, \\*\\[\\, "
-"weights\\, ...\\]\\)"
-
-msgid "Fit an isotonic calibration, a step function from a score to event probabilities."
-msgstr "拟合保序校准，即从评分到事件概率的阶梯函数。"
-
-msgid ""
-":py:obj:`isotonic_predict <kivi.calibration.isotonic_predict>`\\ \\(score\\, edges\\, "
-"probability\\)"
-msgstr ""
-":py:obj:`isotonic_predict <kivi.calibration.isotonic_predict>`\\ \\(score\\, edges\\, "
-"probability\\)"
-
-msgid "Give each score the probability of its band from an isotonic calibration."
-msgstr "按保序校准，给每个评分赋予其所在分段的概率。"
 
 msgid ""
 "A model developed on a sample that over- or undersamples events predicts probabilities for that "
@@ -3561,9 +4481,6 @@ msgid ""
 "is not missing falls into a band."
 msgstr "与 ``pandas.cut`` 一样，各分段为右闭区间：等于某个内部边界的评分取该边界下方分段的概率。由于两端边界为无穷，每个非缺失的评分都会落入某个分段。"
 
-msgid "Regulatory capital"
-msgstr "监管资本"
-
 msgid ""
 "Compute the regulatory capital of credit exposures under the internal ratings-based approach. "
 ":func:`~kivi.capital.asset_correlation` and :func:`~kivi.capital.capital_requirement` evaluate "
@@ -3580,58 +4497,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/capital` for examples and the parameters of both jurisdictions."
 msgstr "示例和两地的参数见 :doc:`/user_guide/capital` 。"
-
-msgid ""
-":py:obj:`asset_correlation <kivi.capital.asset_correlation>`\\ \\(probability\\, \\*\\, "
-"asset\\_class\\)"
-msgstr ""
-":py:obj:`asset_correlation <kivi.capital.asset_correlation>`\\ \\(probability\\, \\*\\, "
-"asset\\_class\\)"
-
-msgid "Compute the asset correlation of the IRB risk-weight function."
-msgstr "计算内部评级法风险权重函数中的资产相关系数。"
-
-msgid ""
-":py:obj:`capital_requirement <kivi.capital.capital_requirement>`\\ \\(probability\\, lgd\\, "
-"\\*\\, ...\\)"
-msgstr ""
-":py:obj:`capital_requirement <kivi.capital.capital_requirement>`\\ \\(probability\\, lgd\\, "
-"\\*\\, ...\\)"
-
-msgid "Compute the capital requirement K of the IRB approach, as a share of the exposure."
-msgstr "计算内部评级法的资本要求 K，以占敞口的比例表示。"
-
-msgid ":py:obj:`conditional_pd <kivi.capital.conditional_pd>`\\ \\(probability\\, \\*\\, correlation\\)"
-msgstr ":py:obj:`conditional_pd <kivi.capital.conditional_pd>`\\ \\(probability\\, \\*\\, correlation\\)"
-
-msgid "Compute the PD of the one-factor model given the state of the economy."
-msgstr "计算单因子模型在给定经济状态下的 PD。"
-
-msgid ""
-":py:obj:`systematic_factor <kivi.capital.systematic_factor>`\\ \\(default\\_rate\\, "
-"probability\\, ...\\)"
-msgstr ""
-":py:obj:`systematic_factor <kivi.capital.systematic_factor>`\\ \\(default\\_rate\\, "
-"probability\\, ...\\)"
-
-msgid "Compute the systematic factor that an observed default rate implies."
-msgstr "计算观察到的违约率所对应的系统因子。"
-
-msgid ":py:obj:`vasicek_fit <kivi.capital.vasicek_fit>`\\ \\(default\\_rate\\)"
-msgstr ":py:obj:`vasicek_fit <kivi.capital.vasicek_fit>`\\ \\(default\\_rate\\)"
-
-msgid "Estimate the long-run PD and the asset correlation from a series of default rates."
-msgstr "由一段违约率序列估计长期 PD 和资产相关系数。"
-
-msgid ""
-":py:obj:`most_prudent_pd <kivi.capital.most_prudent_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
-"level\\, ...\\]\\)"
-msgstr ""
-":py:obj:`most_prudent_pd <kivi.capital.most_prudent_pd>`\\ \\(event\\, total\\, \\*\\[\\, "
-"level\\, ...\\]\\)"
-
-msgid "Compute the most prudent upper bounds of Pluto and Tasche for the PD of each grade."
-msgstr "计算 Pluto 和 Tasche 的最审慎估计：每个等级 PD 的上界。"
 
 msgid ""
 "The asset correlation :math:`R` is the share of the variance of a borrower's assets that the "
@@ -5013,9 +5878,6 @@ msgstr ""
 ":func:`~kivi.expert.ahp_consistency` 的随机一致性指标取自 Tone（1986）3 至 15 "
 "个因子的表，是常量。发布版本只会为纠正错误的数值而修改它们，并作为修复列在发布说明的 Fixed 下，因此同一矩阵的一致性比率在各版本之间保持不变。"
 
-msgid "Charts"
-msgstr "图表"
-
 msgid ""
 "The functions of :mod:`kivi.plotting` keep the data that they draw from each table, which column "
 "goes on which axis, their arguments, the errors they raise and what they return: every function "
@@ -6258,9 +7120,6 @@ msgid ""
 "an update; the types of the errors and warnings stay."
 msgstr "消息的措辞可能在任何版本中改变，因此匹配消息的测试可能需要更新；错误和警告的类型保持不变。"
 
-msgid "Example data"
-msgstr "示例数据"
-
 msgid ""
 "Example data for the guides: the bank marketing data of :func:`~kivi.datasets.load_bank`, the "
 "synthetic loan panel, loan applications and account transactions of "
@@ -6276,54 +7135,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/datasets` for their columns and how the synthetic data are simulated."
 msgstr "各列含义以及合成数据的模拟方式见 :doc:`/user_guide/datasets` 。"
-
-msgid ":py:obj:`load_bank <kivi.datasets.load_bank>`\\ \\(\\)"
-msgstr ":py:obj:`load_bank <kivi.datasets.load_bank>`\\ \\(\\)"
-
-msgid "Load 4,521 observations from UCI Bank Marketing."
-msgstr "读取 UCI Bank Marketing 的 4,521 条营销记录。"
-
-msgid ""
-":py:obj:`make_loan_panel <kivi.datasets.make_loan_panel>`\\ \\(\\*\\[\\, n\\_loans\\, "
-"n\\_months\\, ...\\]\\)"
-msgstr ""
-":py:obj:`make_loan_panel <kivi.datasets.make_loan_panel>`\\ \\(\\*\\[\\, n\\_loans\\, "
-"n\\_months\\, ...\\]\\)"
-
-msgid "Generate a synthetic monthly panel of instalment loans."
-msgstr "生成分期贷款的合成月度面板数据。"
-
-msgid ""
-":py:obj:`make_applications <kivi.datasets.make_applications>`\\ \\(\\*\\[\\, n\\_applicants\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`make_applications <kivi.datasets.make_applications>`\\ \\(\\*\\[\\, n\\_applicants\\, "
-"...\\]\\)"
-
-msgid "Generate synthetic loan applications with an approval decision."
-msgstr "生成带审批决策的合成贷款申请数据。"
-
-msgid ""
-":py:obj:`make_transactions <kivi.datasets.make_transactions>`\\ \\(applications\\, \\*\\, "
-"...\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`make_transactions <kivi.datasets.make_transactions>`\\ \\(applications\\, \\*\\, "
-"...\\[\\, ...\\]\\)"
-
-msgid "Generate synthetic account transactions before the application dates."
-msgstr "生成申请日期之前的合成账户交易流水。"
-
-msgid ":py:obj:`make_defaults <kivi.datasets.make_defaults>`\\ \\(\\*\\[\\, n\\_defaults\\, rng\\]\\)"
-msgstr ":py:obj:`make_defaults <kivi.datasets.make_defaults>`\\ \\(\\*\\[\\, n\\_defaults\\, rng\\]\\)"
-
-msgid "Generate synthetic defaulted loans with their exposures and workouts."
-msgstr "生成带违约风险敞口和清收信息的合成违约贷款。"
-
-msgid ":py:obj:`make_recoveries <kivi.datasets.make_recoveries>`\\ \\(defaults\\, \\*\\[\\, rng\\]\\)"
-msgstr ":py:obj:`make_recoveries <kivi.datasets.make_recoveries>`\\ \\(defaults\\, \\*\\[\\, rng\\]\\)"
-
-msgid "Generate synthetic cash flows of the workouts of defaulted loans."
-msgstr "生成违约贷款清收过程的合成现金流。"
 
 msgid "The ``y`` response of the original data is returned as the binary ``target`` column."
 msgstr "原始数据中的响应列 ``y`` 以二分类的 ``target`` 列返回。"
@@ -7082,9 +7893,6 @@ msgid ""
 "collateral was sold on the closing date, 17 August 2019, at a cost of 3% of the proceeds."
 msgstr "第一笔贷款是有抵押贷款：经过几笔法律费用和借款人的两笔还款后，抵押品于结案日 2019 年 8 月 17 日处置，处置费用为所得的 3%。"
 
-msgid "Expert scorecards"
-msgstr "专家评分卡"
-
 msgid ""
 "Weigh the factors of an expert scorecard from pairwise comparisons, as the analytic hierarchy "
 "process does. :func:`~kivi.expert.ahp_weights` turns a matrix of comparisons into weights, "
@@ -7098,24 +7906,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/expert` for a worked example and how to read the consistency ratio."
 msgstr "示例和一致性比率的解读见 :doc:`/user_guide/expert` 。"
-
-msgid ":py:obj:`ahp_weights <kivi.expert.ahp_weights>`\\ \\(matrix\\, \\*\\[\\, method\\, rtol\\]\\)"
-msgstr ":py:obj:`ahp_weights <kivi.expert.ahp_weights>`\\ \\(matrix\\, \\*\\[\\, method\\, rtol\\]\\)"
-
-msgid "Weigh factors from a pairwise comparison matrix, as the analytic hierarchy process does."
-msgstr "像层次分析法那样，根据两两比较矩阵确定各因子的权重。"
-
-msgid ":py:obj:`ahp_consistency <kivi.expert.ahp_consistency>`\\ \\(matrix\\, \\*\\[\\, rtol\\]\\)"
-msgstr ":py:obj:`ahp_consistency <kivi.expert.ahp_consistency>`\\ \\(matrix\\, \\*\\[\\, rtol\\]\\)"
-
-msgid "Measure how consistent the judgments of a pairwise comparison matrix are."
-msgstr "度量两两比较矩阵中各项判断的一致程度。"
-
-msgid ":py:obj:`combine_weights <kivi.expert.combine_weights>`\\ \\(parent\\, children\\)"
-msgstr ":py:obj:`combine_weights <kivi.expert.combine_weights>`\\ \\(parent\\, children\\)"
-
-msgid "Combine the weights of factors and of their sub-factors into global weights."
-msgstr "把因子及其子因子的权重合成为全局权重。"
 
 #, python-brace-format
 msgid ""
@@ -7349,9 +8139,6 @@ msgstr ""
 "该函数合并两层，即因子及其子因子。对于更多层的层次结构，请逐层合并：把去掉 ``factor`` 层的全局权重 ``weights.droplevel(\"factor\")`` "
 "作为下一次调用的 `parent` ，其结果则给出最后两层的名称。这要求不同因子的子因子名称互不相同，因为 `parent` 的标签必须互不重复。"
 
-msgid "Time-window features"
-msgstr "时间窗特征"
-
 msgid ""
 "Aggregate event data, such as transactions, and monthly repayment statuses over windows that end "
 "at an observation time, using only what is known then. :func:`~kivi.features.window_features` "
@@ -7366,36 +8153,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/features` for examples and the rules of the windows."
 msgstr "示例和窗口的规则见 :doc:`/user_guide/features` 。"
-
-msgid ""
-":py:obj:`window_features <kivi.features.window_features>`\\ \\(events\\, observations\\, \\*\\, "
-"id\\, ...\\)"
-msgstr ""
-":py:obj:`window_features <kivi.features.window_features>`\\ \\(events\\, observations\\, \\*\\, "
-"id\\, ...\\)"
-
-msgid "Aggregate the events of each entity over windows before an observation time."
-msgstr "在观察时间之前的窗口内聚合每个主体的事件。"
-
-msgid ""
-":py:obj:`panel_features <kivi.features.panel_features>`\\ \\(panel\\, observations\\, \\*\\, "
-"id\\, ...\\)"
-msgstr ""
-":py:obj:`panel_features <kivi.features.panel_features>`\\ \\(panel\\, observations\\, \\*\\, "
-"id\\, ...\\)"
-
-msgid "Summarize the monthly repayment status of each entity before an observation time."
-msgstr "汇总每个主体在观察时间之前的月度还款状态。"
-
-msgid ""
-":py:obj:`FeatureSpec <kivi.features.FeatureSpec>`\\ \\(id\\, observation\\_time\\[\\, events\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`FeatureSpec <kivi.features.FeatureSpec>`\\ \\(id\\, observation\\_time\\[\\, events\\, "
-"...\\]\\)"
-
-msgid "Definitions of time-window features, to compute them the same way again."
-msgstr "时间窗特征的定义，用于以相同的方式再次计算。"
 
 msgid ""
 "For each row of `observations`, an entity and a time :math:`t`, every window collects the events "
@@ -8836,6 +9593,19 @@ msgid ""
 " and the cumulative shares of events and non-events; see :doc:`/user_guide/metrics`."
 msgstr "按评分段从风险最高到最低排列的表，列出每段的事件率和提升度，以及事件和非事件的累计占比；见 :doc:`/user_guide/metrics` 。"
 
+msgid "General estimation error"
+msgstr "一般估计误差"
+
+msgid ""
+"The uncertainty that an estimate keeps because it rests on a limited sample, category C of the "
+"margin of conservatism, whose margin reflects the dispersion of the distribution of the "
+"estimator. For a PD, the calibration guide takes the distance from the long-run average default "
+"rate of a grade to the upper bound of the confidence interval of that average, which widens with "
+"fewer observations per grade and a shorter series; see :ref:`margin-of-conservatism`."
+msgstr ""
+"估计值因只基于有限样本而保留的不确定性，即保守性边际的 C 类，其边际反映估计量分布的离散程度。对 "
+"PD，校准指南取等级的长期平均违约率到这一平均值置信区间上界的距离；等级的观测越少、序列越短，区间越宽；见 :ref:`margin-of-conservatism` 。"
+
 msgid "Generalized AUC (gAUC)"
 msgstr "广义 AUC（gAUC）"
 
@@ -9545,9 +10315,6 @@ msgid ""
 " after it. Bin edges, score bands and groups are fitted on it; see :doc:`/user_guide/monitoring`."
 msgstr "后续样本与之比较的样本，通常是开发样本或紧随其后的一期。分箱边界、评分段和分组都在它上面拟合；见 :doc:`/user_guide/monitoring` 。"
 
-msgid "Reject inference"
-msgstr "拒绝推断"
-
 msgid ""
 "Methods that supply outcomes for rejected applicants, as rows with weights or as weights for the "
 "accepts, so that a model can be refitted on all applicants; see "
@@ -10040,9 +10807,6 @@ msgid ""
 ":doc:`/user_guide/lgd`."
 msgstr "违约贷款的回收过程，从违约到治愈、出售押品或核销，其回收和费用给出实际 LGD；见 :doc:`/user_guide/lgd` 。"
 
-msgid "LGD and EAD"
-msgstr "LGD 与 EAD"
-
 msgid ""
 "Measure and model the loss given default and the credit conversion factor of defaulted loans. "
 ":func:`~kivi.lgd.workout_lgd` discounts the recoveries and costs of each workout to the date of "
@@ -10058,34 +10822,6 @@ msgid ""
 "See :doc:`/user_guide/lgd` for examples and the rules of the Basel framework, the EBA and China's"
 " capital rules."
 msgstr "示例以及巴塞尔框架、EBA 和中国资本管理办法的规则见 :doc:`/user_guide/lgd` 。"
-
-msgid ":py:obj:`workout_lgd <kivi.lgd.workout_lgd>`\\ \\(loan\\, default\\_date\\, ead\\, ...\\)"
-msgstr ":py:obj:`workout_lgd <kivi.lgd.workout_lgd>`\\ \\(loan\\, default\\_date\\, ead\\, ...\\)"
-
-msgid "Compute the realized LGD of defaulted loans from their workout cash flows."
-msgstr "由清收现金流计算违约贷款的实际 LGD。"
-
-msgid ":py:obj:`conversion_factor <kivi.lgd.conversion_factor>`\\ \\(ead\\, drawn\\, limit\\)"
-msgstr ":py:obj:`conversion_factor <kivi.lgd.conversion_factor>`\\ \\(ead\\, drawn\\, limit\\)"
-
-msgid "Compute the realized credit conversion factor of each credit line."
-msgstr "计算每个授信额度的实际信用转换系数。"
-
-msgid ":py:obj:`lgd_table <kivi.lgd.lgd_table>`\\ \\(groups\\, lgd\\, \\*\\[\\, floor\\, weights\\]\\)"
-msgstr ":py:obj:`lgd_table <kivi.lgd.lgd_table>`\\ \\(groups\\, lgd\\, \\*\\[\\, floor\\, weights\\]\\)"
-
-msgid "Summarize realized LGDs by group."
-msgstr "按分组汇总实际 LGD。"
-
-msgid ""
-":py:obj:`fractional_regression <kivi.lgd.fractional_regression>`\\ \\(X\\, response\\, \\*\\[\\, "
-"weights\\]\\)"
-msgstr ""
-":py:obj:`fractional_regression <kivi.lgd.fractional_regression>`\\ \\(X\\, response\\, \\*\\[\\, "
-"weights\\]\\)"
-
-msgid "Fit a fractional logit regression of a response between 0 and 1."
-msgstr "对取值在 0 到 1 之间的响应拟合分数 logit 回归。"
 
 msgid ""
 "The economic loss of a defaulted loan is its exposure at default plus the costs of the workout, "
@@ -10666,9 +11402,6 @@ msgstr ""
 "截距为 :math:`\\ln(0.2 / 0.8)` ，即有押品贷款均值的对数几率；其稳健方差在四个有押品的行上为 :math:`\\sum_i (y_i - 0.2)^2 / (4 "
 "\\cdot 0.2 \\cdot 0.8)^2 = 0.14 / 0.4096` 。"
 
-msgid "Lifetime PD and expected credit loss"
-msgstr "存续期 PD 与预期信用损失"
-
 msgid ""
 "Turn PD term structures into the expected credit loss and the stages of IFRS 9. "
 ":func:`~kivi.lifetime.convert_pd` converts a term structure between cumulative, marginal and "
@@ -10693,94 +11426,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/lifetime` for examples on the bundled data."
 msgstr "基于随包数据的示例见 :doc:`/user_guide/lifetime` 。"
-
-msgid ":py:obj:`convert_pd <kivi.lifetime.convert_pd>`\\ \\(probability\\, \\*\\, kind\\, to\\)"
-msgstr ":py:obj:`convert_pd <kivi.lifetime.convert_pd>`\\ \\(probability\\, \\*\\, kind\\, to\\)"
-
-msgid "Convert a PD term structure between cumulative, marginal and conditional PDs."
-msgstr "在累计、边际和条件 PD 之间转换 PD 期限结构。"
-
-msgid ""
-":py:obj:`transition_pd <kivi.lifetime.transition_pd>`\\ \\(matrix\\, \\*\\, horizons\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`transition_pd <kivi.lifetime.transition_pd>`\\ \\(matrix\\, \\*\\, horizons\\[\\, "
-"...\\]\\)"
-
-msgid "Project the cumulative PD of each state from a transition matrix."
-msgstr "由转移矩阵推算每个状态的累计 PD。"
-
-msgid ""
-":py:obj:`conditional_matrix <kivi.lifetime.conditional_matrix>`\\ \\(matrix\\, \\*\\, "
-"correlation\\, ...\\)"
-msgstr ""
-":py:obj:`conditional_matrix <kivi.lifetime.conditional_matrix>`\\ \\(matrix\\, \\*\\, "
-"correlation\\, ...\\)"
-
-msgid "Shift a transition matrix to the state of the economy in a one-factor model."
-msgstr "在单因子模型中把转移矩阵移到给定的经济状况。"
-
-msgid ""
-":py:obj:`matrix_factor <kivi.lifetime.matrix_factor>`\\ \\(counts\\, matrix\\, \\*\\, "
-"correlation\\)"
-msgstr ""
-":py:obj:`matrix_factor <kivi.lifetime.matrix_factor>`\\ \\(counts\\, matrix\\, \\*\\, "
-"correlation\\)"
-
-msgid "Estimate the systematic factor of a period from its movements between states."
-msgstr "由一期在各状态之间的迁移估计该期的系统因子。"
-
-msgid ""
-":py:obj:`matrix_correlation <kivi.lifetime.matrix_correlation>`\\ \\(counts\\, matrix\\, "
-"\\*\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`matrix_correlation <kivi.lifetime.matrix_correlation>`\\ \\(counts\\, matrix\\, "
-"\\*\\[\\, ...\\]\\)"
-
-msgid "Estimate the asset correlation from the movements of several periods."
-msgstr "由多期的迁移估计资产相关系数。"
-
-msgid ""
-":py:obj:`survival_table <kivi.lifetime.survival_table>`\\ \\(duration\\, event\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`survival_table <kivi.lifetime.survival_table>`\\ \\(duration\\, event\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Estimate a cumulative PD term structure from censored and truncated accounts."
-msgstr "由存在删失和截断的账户估计累计 PD 期限结构。"
-
-msgid ""
-":py:obj:`expected_credit_loss <kivi.lifetime.expected_credit_loss>`\\ \\(probability\\, lgd\\, "
-"ead\\, ...\\)"
-msgstr ""
-":py:obj:`expected_credit_loss <kivi.lifetime.expected_credit_loss>`\\ \\(probability\\, lgd\\, "
-"ead\\, ...\\)"
-
-msgid "Compute the 12-month or lifetime expected credit loss of each account."
-msgstr "计算每个账户的 12 个月或整个存续期预期信用损失。"
-
-msgid ":py:obj:`significant_increase <kivi.lifetime.significant_increase>`\\ \\(probability\\, ...\\)"
-msgstr ":py:obj:`significant_increase <kivi.lifetime.significant_increase>`\\ \\(probability\\, ...\\)"
-
-msgid "Flag a significant increase in credit risk since initial recognition."
-msgstr "标记自初始确认以来信用风险是否显著增加。"
-
-msgid ":py:obj:`assign_stages <kivi.lifetime.assign_stages>`\\ \\(significant\\_increase\\[\\, ...\\]\\)"
-msgstr ":py:obj:`assign_stages <kivi.lifetime.assign_stages>`\\ \\(significant\\_increase\\[\\, ...\\]\\)"
-
-msgid "Allocate exposures to the three stages of IFRS 9."
-msgstr "把敞口划分到 IFRS 9 的三个阶段。"
-
-msgid ""
-":py:obj:`stage_table <kivi.lifetime.stage_table>`\\ \\(stage\\, exposure\\, allowance\\, "
-"\\*\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`stage_table <kivi.lifetime.stage_table>`\\ \\(stage\\, exposure\\, allowance\\, "
-"\\*\\[\\, ...\\]\\)"
-
-msgid "Summarize the exposure and the expected credit loss of each stage."
-msgstr "汇总每个阶段的敞口和预期信用损失。"
 
 msgid ""
 "A term structure gives the probability of default in each period after a starting point, such as "
@@ -11962,9 +12607,6 @@ msgid ""
 "``expected_credit_loss`` columns, and its coverage ratio is the second sum divided by the first."
 msgstr "资产组合的敞口和损失准备分别是 ``exposure`` 列和 ``expected_credit_loss`` 列之和，其覆盖率是后者之和除以前者之和。"
 
-msgid "Model performance"
-msgstr "模型表现"
-
 msgid ""
 "Measure how well a score that rises with the event probability separates events from non-events. "
 ":func:`~kivi.metrics.roc_auc`, :func:`~kivi.metrics.gini` and :func:`~kivi.metrics.ks` summarize "
@@ -11985,90 +12627,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/metrics` for the definitions, examples and how to read a gains table."
 msgstr "定义、示例以及如何解读增益表，见 :doc:`/user_guide/metrics` 。"
-
-msgid ":py:obj:`roc_auc <kivi.metrics.roc_auc>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-msgstr ":py:obj:`roc_auc <kivi.metrics.roc_auc>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-
-msgid "Compute the area under the ROC curve of a score."
-msgstr "计算评分的 ROC 曲线下面积。"
-
-msgid ":py:obj:`gini <kivi.metrics.gini>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-msgstr ":py:obj:`gini <kivi.metrics.gini>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-
-msgid "Compute the Gini coefficient of a score."
-msgstr "计算评分的 Gini 系数。"
-
-msgid ":py:obj:`ks <kivi.metrics.ks>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-msgstr ":py:obj:`ks <kivi.metrics.ks>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-
-msgid "Compute the Kolmogorov-Smirnov statistic of a score."
-msgstr "计算评分的 Kolmogorov-Smirnov 统计量。"
-
-msgid ":py:obj:`roc_table <kivi.metrics.roc_table>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-msgstr ":py:obj:`roc_table <kivi.metrics.roc_table>`\\ \\(score\\, target\\, \\*\\[\\, weights\\]\\)"
-
-msgid "Tabulate the ROC curve of a score, with one row per distinct score."
-msgstr "列出评分的 ROC 曲线，每个不同的评分一行。"
-
-msgid ""
-":py:obj:`roc_auc_interval <kivi.metrics.roc_auc_interval>`\\ \\(score\\, target\\, \\*\\[\\, "
-"level\\, ...\\]\\)"
-msgstr ""
-":py:obj:`roc_auc_interval <kivi.metrics.roc_auc_interval>`\\ \\(score\\, target\\, \\*\\[\\, "
-"level\\, ...\\]\\)"
-
-msgid "Estimate the standard error and a confidence interval of the AUC."
-msgstr "估计 AUC 的标准误和置信区间。"
-
-msgid ""
-":py:obj:`delong_test <kivi.metrics.delong_test>`\\ \\(current\\, new\\, target\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`delong_test <kivi.metrics.delong_test>`\\ \\(current\\, new\\, target\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Test whether two scores of the same observations have the same AUC."
-msgstr "检验同一批观测的两个评分的 AUC 是否相同。"
-
-msgid ""
-":py:obj:`generalized_auc <kivi.metrics.generalized_auc>`\\ \\(estimated\\, realized\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`generalized_auc <kivi.metrics.generalized_auc>`\\ \\(estimated\\, realized\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Measure how well estimated segments rank realized ones, with a standard error."
-msgstr "衡量估计分段对实际分段的排序能力，并给出标准误。"
-
-msgid ""
-":py:obj:`gains_table <kivi.metrics.gains_table>`\\ \\(score\\, target\\, \\*\\[\\, bins\\, "
-"weights\\]\\)"
-msgstr ""
-":py:obj:`gains_table <kivi.metrics.gains_table>`\\ \\(score\\, target\\, \\*\\[\\, bins\\, "
-"weights\\]\\)"
-
-msgid "Summarize events by score band, from the highest scores to the lowest."
-msgstr "按评分段汇总事件，从最高评分到最低评分排列。"
-
-msgid ""
-":py:obj:`brier_score <kivi.metrics.brier_score>`\\ \\(probability\\, target\\, \\*\\[\\, "
-"weights\\]\\)"
-msgstr ""
-":py:obj:`brier_score <kivi.metrics.brier_score>`\\ \\(probability\\, target\\, \\*\\[\\, "
-"weights\\]\\)"
-
-msgid "Compute the Brier score of predicted event probabilities."
-msgstr "计算预测事件概率的 Brier 分数。"
-
-msgid ""
-":py:obj:`expected_maximum_profit <kivi.metrics.expected_maximum_profit>`\\ \\(score\\, target\\, "
-"\\*\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`expected_maximum_profit <kivi.metrics.expected_maximum_profit>`\\ \\(score\\, target\\, "
-"\\*\\[\\, ...\\]\\)"
-
-msgid "Compute the expected maximum profit of a credit score."
-msgstr "计算信用评分的期望最大利润。"
 
 msgid ""
 "The AUC is the probability that a randomly chosen event has a higher score than a randomly chosen"
@@ -13100,9 +13658,6 @@ msgstr "Python package ``empulse``, version 0.14.0, function ``empulse.metrics.e
 msgid "[R1c55268e8d47-1]_, [R1c55268e8d47-2]_, [R1c55268e8d47-3]_"
 msgstr "[R1c55268e8d47-1]_, [R1c55268e8d47-2]_, [R1c55268e8d47-3]_"
 
-msgid "Model monitoring"
-msgstr "模型监控"
-
 msgid ""
 "Track a score and its variables period by period. :func:`~kivi.monitoring.monitoring_table` gives"
 " the population, the events, the discrimination and the PSI of a score in every period, "
@@ -13115,36 +13670,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/monitoring` for examples on synthetic applications."
 msgstr "基于合成申请数据的示例见 :doc:`/user_guide/monitoring` 。"
-
-msgid ""
-":py:obj:`monitoring_table <kivi.monitoring.monitoring_table>`\\ \\(score\\, period\\[\\, "
-"target\\, ...\\]\\)"
-msgstr ""
-":py:obj:`monitoring_table <kivi.monitoring.monitoring_table>`\\ \\(score\\, period\\[\\, "
-"target\\, ...\\]\\)"
-
-msgid "Monitor the population, event rate, discrimination and stability of a score."
-msgstr "监控评分的样本量、事件率、区分能力和稳定性。"
-
-msgid ""
-":py:obj:`stability_table <kivi.monitoring.stability_table>`\\ \\(groups\\, period\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`stability_table <kivi.monitoring.stability_table>`\\ \\(groups\\, period\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Monitor the population stability of grouped variables over time."
-msgstr "按期监控已分组变量的群体稳定性。"
-
-msgid ""
-":py:obj:`information_table <kivi.monitoring.information_table>`\\ \\(groups\\, target\\, "
-"period\\, \\*\\)"
-msgstr ""
-":py:obj:`information_table <kivi.monitoring.information_table>`\\ \\(groups\\, target\\, "
-"period\\, \\*\\)"
-
-msgid "Monitor the information value of grouped variables over time."
-msgstr "按期监控已分组变量的信息值。"
 
 msgid ""
 "Each row summarizes one period, such as a month or a quarter: how many observations it has, how "
@@ -13542,118 +14067,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/plotting` for examples on the bundled data."
 msgstr "基于内置数据的示例见 :doc:`/user_guide/plotting` 。"
-
-msgid ":py:obj:`woe_chart <kivi.plotting.woe_chart>`\\ \\(table\\, \\*\\[\\, line\\, ax\\]\\)"
-msgstr ":py:obj:`woe_chart <kivi.plotting.woe_chart>`\\ \\(table\\, \\*\\[\\, line\\, ax\\]\\)"
-
-msgid "Draw the population share of each group with its event rate or WOE."
-msgstr "绘制每个分组的样本占比，以及其事件率或 WOE。"
-
-msgid ":py:obj:`correlation_chart <kivi.plotting.correlation_chart>`\\ \\(matrix\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`correlation_chart <kivi.plotting.correlation_chart>`\\ \\(matrix\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw a correlation matrix as a heatmap with the value in each cell."
-msgstr "把相关系数矩阵绘制成热力图，并在每个单元格中标出数值。"
-
-msgid ":py:obj:`roc_chart <kivi.plotting.roc_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
-msgstr ":py:obj:`roc_chart <kivi.plotting.roc_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
-
-msgid "Draw the ROC curve, with the largest gap between the two rates marked."
-msgstr "绘制 ROC 曲线，并标出两个比率之间的最大差距。"
-
-msgid ""
-":py:obj:`precision_recall_chart <kivi.plotting.precision_recall_chart>`\\ \\(table\\, \\*\\[\\, "
-"label\\, ax\\]\\)"
-msgstr ""
-":py:obj:`precision_recall_chart <kivi.plotting.precision_recall_chart>`\\ \\(table\\, \\*\\[\\, "
-"label\\, ax\\]\\)"
-
-msgid "Draw the precision against the recall of every threshold of a score."
-msgstr "绘制评分每个阈值下的精确率相对于召回率的变化。"
-
-msgid ":py:obj:`gains_chart <kivi.plotting.gains_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
-msgstr ":py:obj:`gains_chart <kivi.plotting.gains_chart>`\\ \\(table\\, \\*\\[\\, ks\\, label\\, ax\\]\\)"
-
-msgid "Draw the cumulative shares of events and non-events by score band."
-msgstr "按评分段绘制事件与非事件的累计占比。"
-
-msgid ":py:obj:`distribution_chart <kivi.plotting.distribution_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`distribution_chart <kivi.plotting.distribution_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw the share of all non-events and of all events in each group side by side."
-msgstr "并排绘制每个分组占全部非事件和占全部事件的比例。"
-
-msgid ""
-":py:obj:`calibration_chart <kivi.plotting.calibration_chart>`\\ \\(table\\, \\*\\[\\, label\\, "
-"ax\\]\\)"
-msgstr ""
-":py:obj:`calibration_chart <kivi.plotting.calibration_chart>`\\ \\(table\\, \\*\\[\\, label\\, "
-"ax\\]\\)"
-
-msgid "Draw the observed event rate of each group against its mean predicted PD."
-msgstr "绘制每个分组的观测事件率与其平均预测 PD 的对比。"
-
-msgid ":py:obj:`cutoff_chart <kivi.plotting.cutoff_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
-msgstr ":py:obj:`cutoff_chart <kivi.plotting.cutoff_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
-
-msgid "Draw the event rate of the approved book against the approval rate."
-msgstr "绘制通过客群的事件率随通过率的变化。"
-
-msgid ":py:obj:`psi_chart <kivi.plotting.psi_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`psi_chart <kivi.plotting.psi_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw the reference and the current share of each group side by side."
-msgstr "并排绘制每个分组的基准占比和当前占比。"
-
-msgid ""
-":py:obj:`monitoring_chart <kivi.plotting.monitoring_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
-"kind\\, ...\\]\\)"
-msgstr ""
-":py:obj:`monitoring_chart <kivi.plotting.monitoring_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
-"kind\\, ...\\]\\)"
-
-msgid "Draw one column of a monitoring report period by period."
-msgstr "逐期绘制监控报告中的一列。"
-
-msgid ":py:obj:`vintage_chart <kivi.plotting.vintage_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`vintage_chart <kivi.plotting.vintage_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw one curve per cohort of its cumulative bad rate by month on book."
-msgstr "为每个批次绘制一条按账龄变化的累计坏账率曲线。"
-
-msgid ""
-":py:obj:`survival_chart <kivi.plotting.survival_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
-"label\\, ax\\]\\)"
-msgstr ""
-":py:obj:`survival_chart <kivi.plotting.survival_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
-"label\\, ax\\]\\)"
-
-msgid "Draw the cumulative PD or the survival curve of a survival table as steps."
-msgstr "把生存表的累计 PD 或生存曲线绘制成阶梯线。"
-
-msgid ":py:obj:`transition_chart <kivi.plotting.transition_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`transition_chart <kivi.plotting.transition_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw a transition matrix as a heatmap with the value in each cell."
-msgstr "把迁移矩阵绘制成热力图，并在每个单元格中标出数值。"
-
-msgid ":py:obj:`rule_set_chart <kivi.plotting.rule_set_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`rule_set_chart <kivi.plotting.rule_set_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw the share of the book that each rule declines and the approval rate left."
-msgstr "绘制每条规则拒绝的客群占比，以及该规则之后剩余的通过率。"
-
-msgid ":py:obj:`profit_chart <kivi.plotting.profit_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
-msgstr ":py:obj:`profit_chart <kivi.plotting.profit_chart>`\\ \\(table\\, \\*\\[\\, label\\, ax\\]\\)"
-
-msgid "Draw the profit against the approval rate and mark the best cut-off."
-msgstr "绘制利润随通过率的变化，并标出利润最高的截断点。"
-
-msgid ":py:obj:`lgd_chart <kivi.plotting.lgd_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-msgstr ":py:obj:`lgd_chart <kivi.plotting.lgd_chart>`\\ \\(table\\, \\*\\[\\, ax\\]\\)"
-
-msgid "Draw the mean LGD of each group with its shares of zero and full losses."
-msgstr "绘制每个分组的平均 LGD，以及零损失和全额损失的占比。"
 
 msgid ""
 "The bars show ``total_share``, the share of the sample in each group, on the left y-axis, and a "
@@ -14439,36 +14852,6 @@ msgid "See :doc:`/user_guide/reject_inference` for a comparison of the methods o
 msgstr "各方法在合成申请数据上的比较见 :doc:`/user_guide/reject_inference` 。"
 
 msgid ""
-":py:obj:`fuzzy_augmentation <kivi.reject_inference.fuzzy_augmentation>`\\ \\(probability\\, "
-"\\*\\[\\, factor\\]\\)"
-msgstr ""
-":py:obj:`fuzzy_augmentation <kivi.reject_inference.fuzzy_augmentation>`\\ \\(probability\\, "
-"\\*\\[\\, factor\\]\\)"
-
-msgid "Split each rejected applicant into a bad and a good row with fractional weights."
-msgstr "把每个拒绝申请人拆成带小数权重的一行坏样本和一行好样本。"
-
-msgid ""
-":py:obj:`parceling <kivi.reject_inference.parceling>`\\ \\(score\\, target\\, reject\\_score\\, "
-"\\*\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`parceling <kivi.reject_inference.parceling>`\\ \\(score\\, target\\, reject\\_score\\, "
-"\\*\\[\\, ...\\]\\)"
-
-msgid "Label rejected applicants bad or good at the bad rate of their score band."
-msgstr "按所在评分段的坏账率把拒绝申请人标记为坏或好。"
-
-msgid ""
-":py:obj:`reweighting <kivi.reject_inference.reweighting>`\\ \\(score\\, reject\\_score\\, "
-"\\*\\[\\, bins\\]\\)"
-msgstr ""
-":py:obj:`reweighting <kivi.reject_inference.reweighting>`\\ \\(score\\, reject\\_score\\, "
-"\\*\\[\\, bins\\]\\)"
-
-msgid "Weight accepted applicants to stand in for the rejected applicants of their score band."
-msgstr "给获批申请人加权，使其代表同一评分段的拒绝申请人。"
-
-msgid ""
 "The PD of a reject under the model fitted on the accepted applicants alone gives the weight of "
 "its bad row, and the rest of its weight of 1 goes to its good row. Concatenate the rows with the "
 "accepted applicants at weight 1 and refit the model with weights."
@@ -14735,9 +15118,6 @@ msgstr "[R0bbcb3cec2a1-1]_"
 msgid "The low band has 4 accepted applicants and 1 reject, the high band 2 and 4:"
 msgstr "低评分段有 4 个获批申请人和 1 个拒绝申请人，高评分段分别为 2 个和 4 个："
 
-msgid "Policy rules"
-msgstr "政策规则"
-
 msgid ""
 "Search for and measure the policy rules of a credit strategy. :func:`~kivi.rules.rule_candidates`"
 " proposes single-threshold rules from the data, :func:`~kivi.rules.apply_rules` turns such rules "
@@ -14753,34 +15133,6 @@ msgid ""
 "See :doc:`/user_guide/rules` for examples on the simulated applications, the search for rules, "
 "the overlap of two rules and the outcomes of declined applicants."
 msgstr "示例见 :doc:`/user_guide/rules` ：基于模拟的申请数据，包括规则搜索、两条规则的重叠和被拒申请人的结果。"
-
-msgid ""
-":py:obj:`rule_candidates <kivi.rules.rule_candidates>`\\ \\(frame\\, target\\, \\*\\[\\, "
-"columns\\, ...\\]\\)"
-msgstr ""
-":py:obj:`rule_candidates <kivi.rules.rule_candidates>`\\ \\(frame\\, target\\, \\*\\[\\, "
-"columns\\, ...\\]\\)"
-
-msgid "Search each numeric column for thresholds that make a risky policy rule."
-msgstr "在每个数值列中搜索能构成高风险政策规则的阈值。"
-
-msgid ":py:obj:`apply_rules <kivi.rules.apply_rules>`\\ \\(frame\\, rules\\, \\*\\[\\, special\\]\\)"
-msgstr ":py:obj:`apply_rules <kivi.rules.apply_rules>`\\ \\(frame\\, rules\\, \\*\\[\\, special\\]\\)"
-
-msgid "Turn threshold rules, such as the candidates of `rule_candidates`, into rule columns."
-msgstr "把阈值规则（例如 `rule_candidates` 的候选规则）变成规则列。"
-
-msgid ":py:obj:`rule_table <kivi.rules.rule_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
-msgstr ":py:obj:`rule_table <kivi.rules.rule_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
-
-msgid "Count the hits of each rule, those it alone hits and, with a target, their events."
-msgstr "统计每条规则的命中数、只被它命中的样本，以及给出目标时其中的事件数。"
-
-msgid ":py:obj:`rule_set_table <kivi.rules.rule_set_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
-msgstr ":py:obj:`rule_set_table <kivi.rules.rule_set_table>`\\ \\(rules\\[\\, target\\, weights\\]\\)"
-
-msgid "Apply the rules in order and summarize what each adds and what they leave approved."
-msgstr "按顺序执行规则，汇总每条规则新增的命中和规则执行后仍然通过的客群。"
 
 msgid ""
 "For every numeric column the function fits cut points with `kivi.binning.tree_edges` or "
@@ -15286,9 +15638,6 @@ msgid ""
 "while the last row stays the same:"
 msgstr "先执行 ``inquiries`` 时，它的两个命中都是新增命中， ``high_debt`` 只剩两个新增命中，而最后一行保持不变："
 
-msgid "Scorecard"
-msgstr "评分卡"
-
 msgid ""
 "Turn a logistic regression on WOE values into points. :func:`~kivi.scorecard.score_scaling`, "
 ":func:`~kivi.scorecard.pd_to_score` and :func:`~kivi.scorecard.score_to_pd` set and apply the "
@@ -15305,72 +15654,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/scorecard` for a scorecard built on the bundled data."
 msgstr "基于内置数据构建的评分卡见 :doc:`/user_guide/scorecard` 。"
-
-msgid ""
-":py:obj:`score_scaling <kivi.scorecard.score_scaling>`\\ \\(\\*\\, pdo\\, base\\_score\\, "
-"base\\_odds\\)"
-msgstr ""
-":py:obj:`score_scaling <kivi.scorecard.score_scaling>`\\ \\(\\*\\, pdo\\, base\\_score\\, "
-"base\\_odds\\)"
-
-msgid "Return the factor and offset that turn log odds into a score."
-msgstr "返回把对数几率转换为分数的因子（factor）和偏移量（offset）。"
-
-msgid ""
-":py:obj:`pd_to_score <kivi.scorecard.pd_to_score>`\\ \\(probability\\, \\*\\, pdo\\, "
-"base\\_score\\, ...\\)"
-msgstr ""
-":py:obj:`pd_to_score <kivi.scorecard.pd_to_score>`\\ \\(probability\\, \\*\\, pdo\\, "
-"base\\_score\\, ...\\)"
-
-msgid "Convert event probabilities to scorecard scores."
-msgstr "把事件概率转换为评分卡分数。"
-
-msgid ""
-":py:obj:`score_to_pd <kivi.scorecard.score_to_pd>`\\ \\(score\\, \\*\\, pdo\\, base\\_score\\, "
-"base\\_odds\\)"
-msgstr ""
-":py:obj:`score_to_pd <kivi.scorecard.score_to_pd>`\\ \\(score\\, \\*\\, pdo\\, base\\_score\\, "
-"base\\_odds\\)"
-
-msgid "Convert scorecard scores to event probabilities."
-msgstr "把评分卡分数转换为事件概率。"
-
-msgid ":py:obj:`points_table <kivi.scorecard.points_table>`\\ \\(tables\\, coefficients\\, ...\\)"
-msgstr ":py:obj:`points_table <kivi.scorecard.points_table>`\\ \\(tables\\, coefficients\\, ...\\)"
-
-msgid "Turn a logistic regression on WOE values into points for each group."
-msgstr "把基于 WOE 的逻辑回归转换为每个分组的分值。"
-
-msgid ""
-":py:obj:`woe_to_points <kivi.scorecard.woe_to_points>`\\ \\(woe\\, coefficients\\, intercept\\, "
-"...\\)"
-msgstr ""
-":py:obj:`woe_to_points <kivi.scorecard.woe_to_points>`\\ \\(woe\\, coefficients\\, intercept\\, "
-"...\\)"
-
-msgid "Give each applicant the points of each variable from its WOE values."
-msgstr "根据 WOE 值给出每个申请人在各变量上的分值。"
-
-msgid ""
-":py:obj:`reason_codes <kivi.scorecard.reason_codes>`\\ \\(points\\, table\\, \\*\\[\\, top\\, "
-"atol\\, ...\\]\\)"
-msgstr ""
-":py:obj:`reason_codes <kivi.scorecard.reason_codes>`\\ \\(points\\, table\\, \\*\\[\\, top\\, "
-"atol\\, ...\\]\\)"
-
-msgid "Name the variables that cost each applicant the most points."
-msgstr "列出让每个申请人失分最多的变量。"
-
-msgid ""
-":py:obj:`ScorecardSpec <kivi.scorecard.ScorecardSpec>`\\ \\(binning\\, table\\, \\*\\, pdo\\, "
-"...\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`ScorecardSpec <kivi.scorecard.ScorecardSpec>`\\ \\(binning\\, table\\, \\*\\, pdo\\, "
-"...\\[\\, ...\\]\\)"
-
-msgid "A whole scorecard, to score, calibrate and grade any sample the same way."
-msgstr "完整的评分卡，用同样的方式为任意样本评分、校准和分级。"
 
 msgid ""
 "A scorecard score is linear in the log of the good:bad odds. It equals `base_score` at odds of "
@@ -16178,9 +16461,6 @@ msgstr "写出评分卡方案。"
 msgid "Rebuild the scorecard specification from a dict."
 msgstr "由 dict 重建评分卡方案。"
 
-msgid "Variable selection"
-msgstr "变量筛选"
-
 msgid ""
 "Select the variables of a scorecard and fit its logistic regression on WOE-encoded columns. "
 ":func:`~kivi.selection.correlation_filter`, :func:`~kivi.selection.vif` and "
@@ -16196,64 +16476,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/selection` for a selection on the bundled data."
 msgstr "基于内置数据的变量筛选见 :doc:`/user_guide/selection` 。"
-
-msgid ""
-":py:obj:`correlation_filter <kivi.selection.correlation_filter>`\\ \\(X\\, \\*\\[\\, method\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`correlation_filter <kivi.selection.correlation_filter>`\\ \\(X\\, \\*\\[\\, method\\, "
-"...\\]\\)"
-
-msgid "Drop one variable of each strongly correlated pair."
-msgstr "对每一对强相关的变量，剔除其中一个。"
-
-msgid ":py:obj:`vif <kivi.selection.vif>`\\ \\(X\\)"
-msgstr ":py:obj:`vif <kivi.selection.vif>`\\ \\(X\\)"
-
-msgid "Compute the variance inflation factor of each variable."
-msgstr "计算每个变量的方差膨胀因子。"
-
-msgid ":py:obj:`vif_filter <kivi.selection.vif_filter>`\\ \\(X\\, \\*\\[\\, threshold\\, priority\\]\\)"
-msgstr ":py:obj:`vif_filter <kivi.selection.vif_filter>`\\ \\(X\\, \\*\\[\\, threshold\\, priority\\]\\)"
-
-msgid "Drop the variable with the largest VIF until no VIF exceeds a threshold."
-msgstr "反复剔除 VIF 最大的变量，直到没有 VIF 超过阈值。"
-
-msgid ""
-":py:obj:`logistic_regression <kivi.selection.logistic_regression>`\\ \\(X\\, target\\, \\*\\[\\, "
-"weights\\]\\)"
-msgstr ""
-":py:obj:`logistic_regression <kivi.selection.logistic_regression>`\\ \\(X\\, target\\, \\*\\[\\, "
-"weights\\]\\)"
-
-msgid "Fit a logistic regression and test each coefficient."
-msgstr "拟合逻辑回归并检验每个系数。"
-
-msgid ""
-":py:obj:`stepwise <kivi.selection.stepwise>`\\ \\(X\\, target\\, \\*\\[\\, p\\_enter\\, "
-"p\\_remove\\, ...\\]\\)"
-msgstr ""
-":py:obj:`stepwise <kivi.selection.stepwise>`\\ \\(X\\, target\\, \\*\\[\\, p\\_enter\\, "
-"p\\_remove\\, ...\\]\\)"
-
-msgid "Select variables for a logistic regression by their p-values."
-msgstr "按 p 值为逻辑回归筛选变量。"
-
-msgid ""
-":py:obj:`selection_path <kivi.selection.selection_path>`\\ \\(X\\, target\\, \\*\\[\\, order\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`selection_path <kivi.selection.selection_path>`\\ \\(X\\, target\\, \\*\\[\\, order\\, "
-"...\\]\\)"
-
-msgid "Fit a logistic regression on each leading part of an order of variables."
-msgstr "按给定顺序，依次用前 1 个、前 2 个……变量拟合逻辑回归。"
-
-msgid ":py:obj:`SeparationError <kivi.selection.SeparationError>`"
-msgstr ":py:obj:`SeparationError <kivi.selection.SeparationError>`"
-
-msgid "The classes are separated, so the logistic regression has no estimates."
-msgstr "两类被完全分开，因此逻辑回归没有估计值。"
 
 msgid ""
 "Variables are visited from the highest `priority` to the lowest. A variable is kept unless its "
@@ -16901,9 +17123,6 @@ msgstr "会抛出此错误。"
 msgid "Leaves out candidates that separate the classes."
 msgstr "不选入会把两类完全分开的候选变量。"
 
-msgid "Binning specifications"
-msgstr "分箱方案"
-
 msgid ""
 "Bin and encode every column of a data frame in one step. :func:`~kivi.spec.fit_spec` fits the "
 "binning and the WOE of each column, and the resulting :class:`~kivi.spec.BinningSpec` groups and "
@@ -16916,18 +17135,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/spec` for examples and the file format."
 msgstr "示例和文件格式见 :doc:`/user_guide/spec` 。"
-
-msgid ":py:obj:`fit_spec <kivi.spec.fit_spec>`\\ \\(frame\\, target\\, \\*\\[\\, columns\\, ...\\]\\)"
-msgstr ":py:obj:`fit_spec <kivi.spec.fit_spec>`\\ \\(frame\\, target\\, \\*\\[\\, columns\\, ...\\]\\)"
-
-msgid "Fit the binning and WOE of every column of a development sample."
-msgstr "在开发样本上拟合每一列的分箱和 WOE。"
-
-msgid ":py:obj:`BinningSpec <kivi.spec.BinningSpec>`\\ \\(kinds\\, edges\\, special\\, tables\\, ...\\)"
-msgstr ":py:obj:`BinningSpec <kivi.spec.BinningSpec>`\\ \\(kinds\\, edges\\, special\\, tables\\, ...\\)"
-
-msgid "Binning and WOE encoding of every column, fitted on a development sample."
-msgstr "在开发样本上拟合的、每一列的分箱和 WOE 编码。"
 
 msgid ""
 "Numeric columns are binned with the method chosen for them and grouped with `kivi.binning.cut`. "
@@ -17716,9 +17923,6 @@ msgstr "如果 `text` 既不是 str 也不是 bytes、不是有效的 JSON、含
 msgid "Rebuild the specification from a dict."
 msgstr "由 dict 重建分箱方案。"
 
-msgid "Population stability index"
-msgstr "群体稳定性指标"
-
 msgid ""
 "Measure how far a distribution has shifted between two samples. :func:`~kivi.stability.psi_table`"
 " and :func:`~kivi.stability.psi` give the population stability index, and "
@@ -17730,32 +17934,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/psi` for examples and the usual thresholds."
 msgstr "示例和常用阈值见 :doc:`/user_guide/psi` 。"
-
-msgid ":py:obj:`psi_table <kivi.stability.psi_table>`\\ \\(reference\\, current\\, \\*\\[\\, ...\\]\\)"
-msgstr ":py:obj:`psi_table <kivi.stability.psi_table>`\\ \\(reference\\, current\\, \\*\\[\\, ...\\]\\)"
-
-msgid "Compare two samples using their population stability index."
-msgstr "通过群体稳定性指标（PSI）比较两个样本的分布。"
-
-msgid ""
-":py:obj:`psi <kivi.stability.psi>`\\ \\(reference\\_counts\\, current\\_counts\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`psi <kivi.stability.psi>`\\ \\(reference\\_counts\\, current\\_counts\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Compute the population stability index from counts per group."
-msgstr "根据每组的计数计算群体稳定性指标（PSI）。"
-
-msgid ""
-":py:obj:`csi_table <kivi.stability.csi_table>`\\ \\(reference\\, current\\, points\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`csi_table <kivi.stability.csi_table>`\\ \\(reference\\, current\\, points\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Measure how much a variable's shift moves the average score."
-msgstr "衡量变量分布的变化使平均分数移动了多少。"
 
 msgid ""
 "Each group's share of the current sample is compared with its share of the reference sample. Sum "
@@ -18006,9 +18184,6 @@ msgstr "[R05dcc8ea5547-1]_"
 msgid "The average points fall from 32.5 to 28.75, by the sum of the ``csi`` column, -3.75."
 msgstr "平均分值从 32.5 降到 28.75，降幅即 ``csi`` 列之和 -3.75。"
 
-msgid "Credit strategy"
-msgstr "信贷策略"
-
 msgid ""
 "Turn scores and PDs into credit decisions. :func:`~kivi.strategy.cutoff_table` shows what each "
 "cut-off approves, :func:`~kivi.strategy.confusion_table` counts its right and wrong decisions, "
@@ -18023,48 +18198,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/strategy` for examples on the bundled data."
 msgstr "基于内置数据的示例见 :doc:`/user_guide/strategy` 。"
-
-msgid ""
-":py:obj:`cutoff_table <kivi.strategy.cutoff_table>`\\ \\(score\\, target\\, \\*\\[\\, cutoffs\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`cutoff_table <kivi.strategy.cutoff_table>`\\ \\(score\\, target\\, \\*\\[\\, cutoffs\\, "
-"...\\]\\)"
-
-msgid "Summarize the approved book and the rejected events at each cut-off."
-msgstr "汇总每个截断点下通过客群的情况及被拒绝的事件。"
-
-msgid ""
-":py:obj:`confusion_table <kivi.strategy.confusion_table>`\\ \\(score\\, target\\, \\*\\[\\, "
-"cutoffs\\, ...\\]\\)"
-msgstr ""
-":py:obj:`confusion_table <kivi.strategy.confusion_table>`\\ \\(score\\, target\\, \\*\\[\\, "
-"cutoffs\\, ...\\]\\)"
-
-msgid "Count the declined events and non-events at each cut-off, with precision, recall and F1."
-msgstr "统计每个截断点下被拒绝的事件和非事件，并给出精确率、召回率和 F1。"
-
-msgid ":py:obj:`swap_set <kivi.strategy.swap_set>`\\ \\(current\\, new\\[\\, target\\, weights\\]\\)"
-msgstr ":py:obj:`swap_set <kivi.strategy.swap_set>`\\ \\(current\\, new\\[\\, target\\, weights\\]\\)"
-
-msgid "Compare the decisions of a current and a new score at their cut-offs."
-msgstr "在各自的截断点上比较现行评分与新评分的审批决策。"
-
-msgid ":py:obj:`expected_loss <kivi.strategy.expected_loss>`\\ \\(probability\\, lgd\\, ead\\)"
-msgstr ":py:obj:`expected_loss <kivi.strategy.expected_loss>`\\ \\(probability\\, lgd\\, ead\\)"
-
-msgid "Compute the expected loss of each exposure from its PD, LGD and EAD."
-msgstr "根据 PD、LGD 和 EAD 计算每笔敞口的预期损失。"
-
-msgid ""
-":py:obj:`expected_loss_table <kivi.strategy.expected_loss_table>`\\ \\(groups\\, probability\\, "
-"...\\)"
-msgstr ""
-":py:obj:`expected_loss_table <kivi.strategy.expected_loss_table>`\\ \\(groups\\, probability\\, "
-"...\\)"
-
-msgid "Summarize exposure and expected loss by grade or other group."
-msgstr "按等级或其他分组汇总敞口和预期损失。"
 
 msgid ""
 "A cut-off approves every observation whose score is at or below it, so a higher cut-off approves "
@@ -18554,9 +18687,6 @@ msgstr ""
 "没有敞口的分组，两个比率均为 NaN。所有敞口使用同一 LGD 时，``expected_loss_rate`` 等于 LGD 乘以 "
 "``exposure_weighted_probability``。组合的预期损失是 ``expected_loss`` 列之和，其预期损失率是该和除以 ``exposure`` 之和。"
 
-msgid "Univariate profile"
-msgstr "单变量概况"
-
 msgid ""
 "Profile every column of a data frame in one row: how complete it is, how its values are "
 "distributed and, with a binary target, how strongly it separates events from non-events. "
@@ -18567,16 +18697,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/univariate` for an example and how to read the profile."
 msgstr "示例以及如何解读概况表，见 :doc:`/user_guide/univariate` 。"
-
-msgid ""
-":py:obj:`profile_table <kivi.univariate.profile_table>`\\ \\(frame\\[\\, target\\, columns\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`profile_table <kivi.univariate.profile_table>`\\ \\(frame\\[\\, target\\, columns\\, "
-"...\\]\\)"
-
-msgid "Summarize each column of a data frame in one row."
-msgstr "用一行概括数据框的每一列。"
 
 msgid ""
 "Every column gets its kind, its number of missing values and its most frequent value; numeric "
@@ -18825,9 +18945,6 @@ msgstr ""
 msgid "With a target, the event rates and the separation of each column:"
 msgstr "有目标变量时，给出各列的事件率和区分能力："
 
-msgid "Vintage and roll-rate analysis"
-msgstr "Vintage 与滚动率分析"
-
 msgid ""
 "Analyse a loan panel as the loans age. :func:`~kivi.vintage.delinquency_panel` builds the panel "
 "from instalment schedules and payments, :func:`~kivi.vintage.vintage_table` gives the cumulative "
@@ -18847,76 +18964,6 @@ msgid ""
 "See :doc:`/user_guide/vintage` for examples on a synthetic loan panel, on a few repayment "
 "schedules and on simulated rating migrations."
 msgstr "基于合成贷款面板、几份还款计划和模拟评级迁移的示例见 :doc:`/user_guide/vintage` 。"
-
-msgid ""
-":py:obj:`delinquency_panel <kivi.vintage.delinquency_panel>`\\ \\(loan\\, due\\_date\\, ...\\[\\,"
-" ...\\]\\)"
-msgstr ""
-":py:obj:`delinquency_panel <kivi.vintage.delinquency_panel>`\\ \\(loan\\, due\\_date\\, ...\\[\\,"
-" ...\\]\\)"
-
-msgid "Build a monthly delinquency panel from instalment schedules and payments."
-msgstr "根据还款计划和还款记录构建月度逾期面板。"
-
-msgid ""
-":py:obj:`vintage_table <kivi.vintage.vintage_table>`\\ \\(loan\\, cohort\\, month\\_on\\_book\\, "
-"...\\)"
-msgstr ""
-":py:obj:`vintage_table <kivi.vintage.vintage_table>`\\ \\(loan\\, cohort\\, month\\_on\\_book\\, "
-"...\\)"
-
-msgid "Tabulate the cumulative bad rate of each cohort by month on book."
-msgstr "按账龄列出每个批次的累计坏账率。"
-
-msgid ""
-":py:obj:`default_rate_table <kivi.vintage.default_rate_table>`\\ \\(loan\\, month\\, grade\\, "
-"...\\)"
-msgstr ""
-":py:obj:`default_rate_table <kivi.vintage.default_rate_table>`\\ \\(loan\\, month\\, grade\\, "
-"...\\)"
-
-msgid "Tabulate the one-year default rate of each grade by the cohort approach."
-msgstr "按队列法统计每个等级的一年违约率。"
-
-msgid ""
-":py:obj:`transition_matrix <kivi.vintage.transition_matrix>`\\ \\(before\\, after\\, \\*\\[\\, "
-"...\\]\\)"
-msgstr ""
-":py:obj:`transition_matrix <kivi.vintage.transition_matrix>`\\ \\(before\\, after\\, \\*\\[\\, "
-"...\\]\\)"
-
-msgid "Count the movements of entities between two states."
-msgstr "统计对象在两个状态之间的迁移次数。"
-
-msgid ""
-":py:obj:`roll_rates <kivi.vintage.roll_rates>`\\ \\(before\\, after\\, \\*\\[\\, states\\, "
-"weights\\]\\)"
-msgstr ""
-":py:obj:`roll_rates <kivi.vintage.roll_rates>`\\ \\(before\\, after\\, \\*\\[\\, states\\, "
-"weights\\]\\)"
-
-msgid "Compute the share of each state's entities that rolled to the next state."
-msgstr "计算每个状态中滚动到下一状态的对象所占的比例。"
-
-msgid ""
-":py:obj:`migration_bandwidth <kivi.vintage.migration_bandwidth>`\\ \\(before\\, after\\, \\*\\, "
-"grades\\)"
-msgstr ""
-":py:obj:`migration_bandwidth <kivi.vintage.migration_bandwidth>`\\ \\(before\\, after\\, \\*\\, "
-"grades\\)"
-
-msgid "Measure how far customers migrate between rating grades, upwards and downwards."
-msgstr "衡量客户在评级等级之间向上和向下迁移的幅度。"
-
-msgid ""
-":py:obj:`migration_test <kivi.vintage.migration_test>`\\ \\(before\\, after\\, \\*\\, "
-"grades\\[\\, ...\\]\\)"
-msgstr ""
-":py:obj:`migration_test <kivi.vintage.migration_test>`\\ \\(before\\, after\\, \\*\\, "
-"grades\\[\\, ...\\]\\)"
-
-msgid "Test whether the migration frequencies fall away from the diagonal of the matrix."
-msgstr "检验迁移频率是否随着远离矩阵对角线而下降。"
 
 msgid ""
 "At every month end, a loan is behind by the instalments that have fallen due and are not paid "
@@ -19799,9 +19846,6 @@ msgid ""
 "its neighbour towards the diagonal, so no p-value is small."
 msgstr "等级 B 中违约的客户计入其 ``total`` 。没有哪个单元格的客户比其靠近对角线的相邻单元格多，因此没有很小的 p 值。"
 
-msgid "Weight of evidence and information value"
-msgstr "证据权重与信息值"
-
 msgid ""
 "Measure how each group of a variable separates a binary target, and encode groups with the "
 "result. :func:`~kivi.woe.woe_table` gives the WOE and IV of each group and "
@@ -19815,36 +19859,6 @@ msgstr ""
 
 msgid "See :doc:`/user_guide/woe_iv` for the definitions, examples and how to read the result."
 msgstr "定义、示例以及如何解读结果，见 :doc:`/user_guide/woe_iv` 。"
-
-msgid ":py:obj:`woe_table <kivi.woe.woe_table>`\\ \\(groups\\, target\\, \\*\\[\\, smoothing\\, ...\\]\\)"
-msgstr ":py:obj:`woe_table <kivi.woe.woe_table>`\\ \\(groups\\, target\\, \\*\\[\\, smoothing\\, ...\\]\\)"
-
-msgid "Compute weight of evidence and information value for observed groups."
-msgstr "按观察到的分组计算证据权重（WOE）和信息值（IV）。"
-
-msgid ":py:obj:`woe_transform <kivi.woe.woe_transform>`\\ \\(groups\\, table\\, \\*\\[\\, unseen\\]\\)"
-msgstr ":py:obj:`woe_transform <kivi.woe.woe_transform>`\\ \\(groups\\, table\\, \\*\\[\\, unseen\\]\\)"
-
-msgid "Replace each group with its weight of evidence."
-msgstr "将每个分组替换为其证据权重（WOE）。"
-
-msgid ":py:obj:`woe <kivi.woe.woe>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
-msgstr ":py:obj:`woe <kivi.woe.woe>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
-
-msgid "Compute the weight of evidence of each group from its counts."
-msgstr "根据每组的计数计算其证据权重（WOE）。"
-
-msgid ":py:obj:`iv <kivi.woe.iv>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
-msgstr ":py:obj:`iv <kivi.woe.iv>`\\ \\(event\\_counts\\, non\\_event\\_counts\\, \\*\\[\\, ...\\]\\)"
-
-msgid "Compute the information value from counts per group."
-msgstr "根据每组的计数计算信息值（IV）。"
-
-msgid ":py:obj:`woe_trend <kivi.woe.woe_trend>`\\ \\(table\\)"
-msgstr ":py:obj:`woe_trend <kivi.woe.woe_trend>`\\ \\(table\\)"
-
-msgid "Name the shape of the WOE over the bins of a numeric variable."
-msgstr "给出数值变量各箱 WOE 的趋势形状。"
 
 msgid ""
 "Each group's share of events is compared with its share of non-events. Sum the ``iv`` column for "
@@ -20502,10 +20516,15 @@ msgstr "链接到其他页面用 ``:doc:`` 角色，链接到其他页面的某�
 msgid ""
 ":doc:`/api` lists the conventions, the compatibility page, the glossary and then the module pages"
 " in the order of the user guide, and ends with a glob for the pages that are not integrated yet. "
-"``api/datasets`` comes last through the glob, so that the glob always matches a page."
+"``api/datasets`` comes last through the glob, so that the glob always matches a page. Its toctree"
+" is hidden; the ``api-summary`` directive of ``docs/_api_summary.py`` shows the functions and "
+"classes of each module instead, under the title of its page and a link to the module, by "
+"repeating the ``autosummary`` table of every module page in the order of the toctree, so the "
+"index never needs editing for a new function."
 msgstr ""
 ":doc:`/api` 先列出约定、兼容性页面和术语表，再按用户指南的顺序列出各模块页面，最后以通配符收录尚未集成的页面。 ``api/datasets`` "
-"通过通配符排在最后，从而保证通配符总能匹配到页面。"
+"通过通配符排在最后，从而保证通配符总能匹配到页面。它的 toctree 是隐藏的；取而代之的是 ``docs/_api_summary.py`` 的 ``api-summary`` 指令，它按 "
+"toctree 的顺序重复每个模块页面的 ``autosummary`` 表，在该页面的标题和指向模块的链接下展示每个模块的函数和类，因此新增函数时无需编辑索引页。"
 
 msgid ""
 "A module page starts with its title, a ``module`` directive, which gives ``:mod:`` links their "
@@ -20518,11 +20537,12 @@ msgstr ""
 msgid ""
 "The API page of a module documents every name in the module's ``__all__``: first in an "
 "``autosummary`` table, then each with its own ``autofunction``, ``autoclass``, ``autoexception`` "
-"or ``automethod`` entry, in the same order. ``python docs/build.py`` stops when a name has no "
-"such entry."
+"or ``automethod`` entry, in the same order. ``python docs/build.py`` stops when a name is missing"
+" from the table or has no such entry."
 msgstr ""
 "模块的 API 页面要记录模块 ``__all__`` 中的每个名称：先列在 ``autosummary`` 表中，再按同样的顺序各自给出 ``autofunction`` 、 "
-"``autoclass`` 、 ``autoexception`` 或 ``automethod`` 条目。某个名称没有这样的条目时， ``python docs/build.py`` 会停止。"
+"``autoclass`` 、 ``autoexception`` 或 ``automethod`` 条目。某个名称不在表中或没有这样的条目时， ``python docs/build.py``"
+" 会停止。"
 
 msgid ""
 "Docstrings follow the numpydoc conventions and are validated with every check enabled, so a "
@@ -21463,6 +21483,20 @@ msgstr "未发布"
 msgid "Changes merged since the last release."
 msgstr "上次发布以来合并的改动。"
 
+msgid "Changed"
+msgstr "变更"
+
+msgid ""
+"The index of the API reference lists the functions and classes of every module, each with the "
+"first line of its documentation, under the title of the module's page and a link to it."
+msgstr "API 参考的索引页列出每个模块的函数和类，各附其文档的第一行，置于该模块页面的标题和指向它的链接之下。"
+
+msgid ""
+"The glossary defines the general estimation error, and the section of the calibration guide on "
+"the margin of conservatism draws the one-year default rates of each pool with their long-run "
+"average and its interval."
+msgstr "术语表新增了一般估计误差的定义；校准指南中关于保守性边际的一节新增一张图，画出每个池的一年违约率及其长期平均值和区间。"
+
 msgid "1.12.0 (2026-11-30)"
 msgstr "1.12.0（2026-11-30）"
 
@@ -21532,9 +21566,6 @@ msgid ""
 msgstr ""
 "使用上述任一功能的 ``BinningSpec`` 以 JSON 格式版本 3 保存， ``BinningSpec.FORMAT_VERSION`` 为 3。其他分箱方案仍以格式版本 1 或 2"
 " 保存，早期版本的 kivi 也能读取。"
-
-msgid "Changed"
-msgstr "变更"
 
 msgid ""
 "The home page and the index of the user guide describe ``ordinal_groups``, ``information_table``,"
@@ -28401,6 +28432,25 @@ msgstr ""
 "个违约率的标准差。上下界与平均值相距 :math:`t_{T-1} \\cdot \\mathrm{se}` ，分位数取自自由度为 :math:`T - 1` 的学生 t "
 "分布，序列越短它越大：五年时为 2.13，而正态分布为 1.64。区间是 ``level`` 下的双侧区间，所以默认的 ``level=0.9`` 的上界是 95% 的单侧上界；要 90% "
 "的单侧上界，请传 ``level=0.8`` 。"
+
+msgid ""
+"Four panels, one for each pool of the synthetic loan panel (current, 1-29, 30-59 and 60-89), each"
+" with the one-year default rates of the start months December 2025 to December 2029, their mean "
+"and the band from the lower to the upper bound of its interval; the margins, upper minus "
+"estimate, in the titles are 0.68%, 8.69%, 13.77% and 7.98%"
+msgstr ""
+"四个面板，分别对应模拟贷款面板的各个池（current、1-29、30-59 和 60-89），每个面板画出 2025 年 12 月到 2029 年 12 "
+"月各起点月的一年违约率、它们的平均值，以及从其区间下界到上界的带状区域；标题中的边际，即上界减估计值，分别为 0.68%、8.69%、13.77% 和 7.98%"
+
+msgid ""
+"The one-year default rates of each pool around their long-run average, ``estimate``, with the "
+"interval from ``lower`` to ``upper``. With five years, the bounds lie about 0.95 standard "
+"deviations of the rates from the mean, because the t quantile of 2.13 nearly cancels the square "
+"root of 5 in the standard error. The title of each panel gives the margin, the distance from the "
+"estimate to the upper bound."
+msgstr ""
+"每个池的一年违约率分布在其长期平均值 ``estimate`` 周围，区间从 ``lower`` 到 ``upper`` 。五年数据下，上下界与平均值相距约 0.95 个违约率标准差，因为 "
+"2.13 的 t 分位数几乎抵消了标准误中 5 的平方根。每个面板的标题给出边际，即估计值到上界的距离。"
 
 #, python-format
 msgid ""

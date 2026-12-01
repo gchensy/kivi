@@ -128,7 +128,7 @@ Names and links
 API reference
 -------------
 
-* :doc:`/api` lists the conventions, the compatibility page, the glossary and then the module pages in the order of the user guide, and ends with a glob for the pages that are not integrated yet. ``api/datasets`` comes last through the glob, so that the glob always matches a page.
+* :doc:`/api` lists the conventions, the compatibility page, the glossary and then the module pages in the order of the user guide, and ends with a glob for the pages that are not integrated yet. ``api/datasets`` comes last through the glob, so that the glob always matches a page. Its toctree is hidden; the ``api-summary`` directive of ``docs/_api_summary.py`` shows the functions and classes of each module instead, under the title of its page and a link to the module, by repeating the ``autosummary`` table of every module page in the order of the toctree, so the index never needs editing for a new function.
 * A module page starts with its title, a ``module`` directive, which gives ``:mod:`` links their target, and an introduction: one or two sentences on what the module is for, with links to its main functions, and a sentence that links to its topic guide. The entries follow. For example:
 
   .. code-block:: rst
@@ -152,7 +152,7 @@ API reference
 
      .. autofunction:: cut
 
-* The API page of a module documents every name in the module's ``__all__``: first in an ``autosummary`` table, then each with its own ``autofunction``, ``autoclass``, ``autoexception`` or ``automethod`` entry, in the same order. ``python docs/build.py`` stops when a name has no such entry.
+* The API page of a module documents every name in the module's ``__all__``: first in an ``autosummary`` table, then each with its own ``autofunction``, ``autoclass``, ``autoexception`` or ``automethod`` entry, in the same order. ``python docs/build.py`` stops when a name is missing from the table or has no such entry.
 * Docstrings follow the numpydoc conventions and are validated with every check enabled, so a missing section, such as See Also or Examples, fails the build. Their paragraphs are translated like those of the pages.
 * :doc:`/api/conventions` holds the rules that every module follows, such as the order of the arguments and the meaning of ``weights``. A guide or a docstring states a rule of its own module and links to the conventions for the shared ones. :doc:`/api/glossary` defines each term once and links to the guide that uses it.
 
