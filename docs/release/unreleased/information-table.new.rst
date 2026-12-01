@@ -1,1 +1,0 @@
-* ``kivi.monitoring.information_table`` gives the information value of every grouped variable in every period, on the known outcomes of the period, in a table shaped like that of ``stability_table``. With a development and a validation sample as two periods, it compares the IV of the bins on new data with that on the sample they were fitted on.
