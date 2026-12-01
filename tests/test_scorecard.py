@@ -51,7 +51,7 @@ from kivi.scorecard import (
     score_to_pd,
     woe_to_points,
 )
-from kivi.spec import fit_spec
+from kivi.spec import BinningSpec, fit_spec
 from kivi.woe import woe_table, woe_transform
 
 SCALE = {"pdo": 20, "base_score": 600, "base_odds": 50}
@@ -1618,8 +1618,9 @@ def changed(path, value):
         (changed(["scaling", "pdo"], "20"), "^pdo of scaling must be numbers, got '20'$"),
         (changed(["scaling", "pdo"], -20), "^pdo must be positive, got -20$"),
         (
-            changed(["binning", "format_version"], 3),
-            "^binning: format_version 3 is newer than 2",
+            changed(["binning", "format_version"], BinningSpec.FORMAT_VERSION + 1),
+            f"^binning: format_version {BinningSpec.FORMAT_VERSION + 1} is newer than "
+            f"{BinningSpec.FORMAT_VERSION}",
         ),
         (changed(["binning"], None), "^binning: data must be a mapping, got NoneType$"),
         (changed(["points"], None), "^points must be a mapping by column, got null$"),

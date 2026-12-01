@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from pandas.testing import assert_frame_equal
+from pandas.testing import assert_frame_equal, assert_series_equal
 
 import kivi
 from kivi.binning import (
@@ -20,6 +20,7 @@ from kivi.binning import (
     tree_edges,
 )
 from kivi.datasets import load_bank
+from kivi.scorecard import ScorecardSpec
 from kivi.spec import BinningSpec, fit_spec
 from kivi.woe import woe_table, woe_transform, woe_trend
 
@@ -701,8 +702,8 @@ def test_interval_labels_round_trip(closed):
 
 def test_newer_format_version_is_rejected():
     data = _fit().to_dict()
-    data["format_version"] = 3
-    with pytest.raises(ValueError, match="format_version 3 is newer than 2, the newest that kivi"):
+    data["format_version"] = 4
+    with pytest.raises(ValueError, match="format_version 4 is newer than 3, the newest that kivi"):
         BinningSpec.from_dict(data)
     with pytest.raises(ValueError, match="upgrade kivi"):
         BinningSpec.from_json(json.dumps(data))
@@ -936,7 +937,6 @@ def test_repr_names_the_columns():
         ),
         ({"bins": {"c": 3}}, r"bins names categorical columns"),
         ({"special": [-1]}, "special must be a dict by column, got list"),
-        ({"special": {"c": ["a"]}}, r"special names categorical columns"),
         (
             {"special": {"x": [np.nan]}},
             "special of column 'x' must be non-missing numbers, got nan",
@@ -1069,7 +1069,41 @@ def _fields(**changes):
             r"edges must have one entry per numeric column, but has an entry for \['c'\], which "
             "are not numeric columns",
         ),
-        ({"special": {}}, r"special must have one entry per numeric column, but has no entry"),
+        ({"special": {}}, r"special must have an entry for each numeric column, but has no entry"),
+        ({"special": [(-1,)]}, "special must be a mapping, got list"),
+        (
+            {"special": {"x": (-1,), "z": ()}},
+            r"special must have entries for columns of the specification only, but has an entry "
+            r"for \['z'\]",
+        ),
+        (
+            {"special": {"x": (-1,), "c": [True]}},
+            "special codes of column 'c' must be non-missing labels other than booleans, got True",
+        ),
+        (
+            {"special": {"x": (-1,), "c": "a"}},
+            "special codes of column 'c' must be a list of codes, got 'a'",
+        ),
+        ({"missing": ["x"]}, "missing must be a mapping, got list"),
+        (
+            {"missing": {"z": 1}},
+            r"missing must have entries for columns of the specification only, but has an entry "
+            r"for \['z'\]",
+        ),
+        ({"missing": {"x": None}}, "missing of column 'x' must not be missing; give a value"),
+        ({"missing": {"x": "a"}}, "missing of column 'x' must be a number, got 'a'"),
+        ({"missing": {"x": INF}}, "missing of column 'x' must be finite or a special code"),
+        ({"missing": {"c": "z"}}, "missing of column 'c' must be a label of its table, got 'z'"),
+        (
+            {"missing": {"c": "a"}},
+            "table of column 'c' has a group of missing values, but missing puts them in the "
+            "group 'a'",
+        ),
+        (
+            {"missing": {"x": 2}},
+            r"table of column 'x' has a group of missing values, but missing puts them in the "
+            r"group Interval\(-inf, 3.5",
+        ),
         (
             {"tables": {"x": _fit().tables["x"], "c": [1]}},
             "table of column 'c' must be a DataFrame",
@@ -1254,6 +1288,7 @@ def test_mappings_compare_and_convert():
         "smoothing",
         "kivi_version",
         "groups",
+        "missing",
     ]
     assert fields["kinds"] == spec.kinds and fields["tables"] == spec.tables
 
@@ -1338,7 +1373,7 @@ def test_summary_iv_and_trend_are_those_of_the_tables(bank_spec):
     assert (summary.loc[~categorical, "special_share"] >= 0).all()
 
 
-def test_summary_counts_the_special_codes_of_categorical_columns_as_groups(bank):
+def test_summary_leaves_the_special_codes_of_categorical_columns_out(bank):
     development, _ = bank
     spec = fit_spec(
         development,
@@ -1350,13 +1385,51 @@ def test_summary_counts_the_special_codes_of_categorical_columns_as_groups(bank)
     )
     table = spec.tables["job"]
     summary = spec.summary()
-    # The specification does not know that "unknown" is a special code, so its 25 rows with
-    # 4 events are the smallest group; the smallest fitted group has 209 rows.
+    # The code "unknown" has 25 rows with 4 events; the smallest fitted group has 209 rows.
     assert table.loc["unknown", ["total", "event"]].tolist() == [25, 4]
     assert table["total"].drop("unknown").min() == 209
-    assert summary.loc["job", "min_bin_share"] == 25 / 3000
-    assert summary.loc["job", "min_bin_events"] == 4.0
-    assert np.isnan(summary.loc["job", "special_share"])
+    assert summary.loc["job", "min_bin_share"] == 209 / 3000
+    assert summary.loc["job", "min_bin_events"] == min(
+        table[["event", "non_event"]].drop("unknown").min(axis=1)
+    )
+    assert summary.loc["job", "special_share"] == 25 / 3000
+
+
+def test_summary_of_the_bank_categories_with_unknown_as_a_special_code():
+    # The example of section 1 of the 1.12 plan, on the whole bank data.
+    data = load_bank()
+    columns = ["job", "education", "contact"]
+    spec = fit_spec(
+        data,
+        data["target"],
+        columns=columns,
+        method=dict.fromkeys(columns, "rare"),
+        special=dict.fromkeys(columns, ["unknown"]),
+    )
+    summary = spec.summary()
+    # job: "unknown" has 38 of the 4521 rows and 7 events. Without it, the smallest group is
+    # "retired" with 230 rows, and "services" has the fewest events, 38.
+    job = spec.tables["job"]
+    assert job.loc["unknown", ["total", "event"]].tolist() == [38, 7]
+    assert job.loc["retired", "total"] == 230 and job.loc["services", "event"] == 38
+    assert summary.loc["job", "min_bin_share"] == 230 / 4521
+    assert round(summary.loc["job", "min_bin_share"], 4) == 0.0509
+    assert summary.loc["job", "min_bin_events"] == 38
+    assert summary.loc["job", "special_share"] == 38 / 4521
+    # contact: "unknown" holds 1324 rows, 29.3% of the data.
+    assert summary.loc["contact", "special_share"] == 1324 / 4521
+    assert round(summary.loc["contact", "special_share"], 3) == 0.293
+    assert summary.loc["education", "special_share"] == (
+        spec.tables["education"].loc["unknown", "total"] / 4521
+    )
+    # kivi 1.11 fitted the same groups but did not record the codes, as in this specification,
+    # whose "unknown" groups count as ordinary ones.
+    unrecorded = dataclasses.replace(spec, special={})
+    assert unrecorded.format_version == 2
+    assert unrecorded.summary()["special_share"].isna().all()
+    assert unrecorded.summary().loc["job", "min_bin_share"] == 38 / 4521
+    assert round(unrecorded.summary().loc["job", "min_bin_share"], 4) == 0.0084
+    assert unrecorded.summary().loc["job", "min_bin_events"] == 7
 
 
 def test_summary_without_bins_apart_from_missing_and_special_values():
@@ -1428,7 +1501,8 @@ REFIT_BASE = {
     "columns": ["age", "balance", "pdays", "job", "housing"],
     "method": {"balance": "monotonic", "pdays": "tree", "job": "chimerge"},
     "bins": {"balance": 4},
-    "special": {"pdays": [-1], "job": ["unknown"]},
+    "special": {"pdays": [-1], "job": ["unknown"], "housing": ["unknown"]},
+    "missing": {"balance": 0, "job": "unknown"},
     "options": {"job": {"alpha": None}},
 }
 
@@ -1457,6 +1531,11 @@ def _refit_settings(column, development, weights):
 @pytest.mark.parametrize("weighted", [False, True])
 def test_a_refitted_column_equals_a_single_fit(bank, column, weighted):
     development, _ = bank
+    # Missing values of balance and job, which missing puts in the groups of 0 and "unknown".
+    development = development.assign(
+        balance=development["balance"].mask(development.index % 40 == 0),
+        job=development["job"].mask(development.index % 30 == 1),
+    )
     target = development["target"]
     weights = np.random.default_rng(7).integers(0, 4, len(development)) if weighted else None
     full, refit = _refit_settings(column, development, weights)
@@ -1469,6 +1548,10 @@ def test_a_refitted_column_equals_a_single_fit(bank, column, weighted):
     data, expected_data = replaced.to_dict(), expected.to_dict()
     del data["kivi_version"], expected_data["kivi_version"]
     assert data == expected_data
+    assert data["format_version"] == 3
+    # The missing values joined other groups, so neither table has a missing group.
+    for name in ("balance", "job"):
+        assert not pd.isna(replaced.tables[name].index).any()
 
 
 def test_replace_columns_keeps_the_other_columns_in_place():
@@ -1540,3 +1623,439 @@ def test_replace_columns_rejects_other_specifications(other, message):
     spec = _fit()
     with pytest.raises(ValueError, match=message):
         spec.replace_columns(other())
+
+
+# Format 3 (kivi 1.12): special codes of categorical columns and the group of missing values.
+
+
+def test_special_codes_of_an_ungrouped_column_are_recorded_and_change_no_group():
+    spec = _fit(special={"x": [-1], "c": ["c", "z"]})
+    plain = _fit()
+    assert dict(spec.special) == {"x": (-1,), "c": ("c", "z")}
+    assert_frame_equal(spec.tables["c"], plain.tables["c"])
+    assert_frame_equal(spec.cut(FRAME), plain.cut(FRAME))
+    assert_frame_equal(spec.woe_transform(FRAME), plain.woe_transform(FRAME))
+    assert spec.format_version == 3 and plain.format_version == 1
+    entry = spec.to_dict()["variables"][1]
+    assert list(entry) == ["name", "kind", "special", "unseen", "table"]
+    assert entry["special"] == ["c", "z"]
+    # c: the code c (0, 1) has the share 0.1, a (2, 2) and b (3, 1) 0.4 each, and the missing
+    # value (0, 1) 0.1. The code that the sample lacks has no row.
+    np.testing.assert_allclose(
+        spec.summary().loc["c", SUMMARY_COLUMNS[4:]].astype(float), [0.4, 1, 0.1, 0.1]
+    )
+    absent = _fit(special={"x": [-1], "c": ["z"]})
+    np.testing.assert_allclose(
+        absent.summary().loc["c", SUMMARY_COLUMNS[4:]].astype(float), [0.1, 0, 0.1, 0]
+    )
+
+
+def test_categorical_columns_without_codes_keep_the_special_of_earlier_releases():
+    spec = _fit(special={"x": [-1], "c": []})
+    assert dict(spec.special) == {"x": (-1,)} and spec.format_version == 1
+    assert spec == _fit()
+    # The constructor drops an empty entry of a categorical column too.
+    assert BinningSpec(**_fields(special={"x": (-1,), "c": ()})) == _fit()
+
+
+def test_special_codes_of_an_ungrouped_column_must_not_match_booleans():
+    frame = FRAME.assign(c=[True, False] * 5)
+    with pytest.raises(
+        ValueError,
+        match="^column 'c': special must not match booleans, got 1, which equals the value True$",
+    ):
+        fit_spec(frame, TARGET, columns=["c"], special={"c": [1]})
+    assert fit_spec(frame, TARGET, columns=["c"], special={"c": ["unknown"]}).special == {
+        "c": ("unknown",)
+    }
+
+
+def test_missing_values_join_the_group_of_a_number():
+    spec = _fit(missing={"x": 2})
+    plain = _fit()
+    # The edges are fitted without the missing values, as without missing.
+    np.testing.assert_array_equal(spec.edges["x"], plain.edges["x"])
+    # The table is that of the column with its missing values replaced by 2: (-inf, 3.5] holds
+    # (2, 1) and the two missing values (1, 1).
+    expected = woe_table(cut(FRAME["x"].fillna(2), plain.edges["x"], special=[-1]), TARGET)
+    table = spec.tables["x"]
+    assert table.columns.equals(expected.columns)
+    np.testing.assert_array_equal(table.to_numpy(), expected.to_numpy())
+    assert table.index.tolist() == [-1, pd.Interval(-INF, 3.5), pd.Interval(3.5, INF)]
+    assert table[["non_event", "event"]].to_numpy().tolist() == [[1, 1], [3, 2], [1, 2]]
+    np.testing.assert_allclose(table["woe"], [0, np.log(2 / 3), np.log(2)], rtol=1e-12, atol=0)
+    assert_frame_equal(spec.tables["c"], plain.tables["c"])
+    # cut and woe_transform put the missing values in the same group.
+    groups = spec.cut(FRAME)["x"]
+    assert groups.cat.categories.equals(plain.cut(FRAME)["x"].cat.categories)
+    assert groups.iloc[8] == groups.iloc[9] == pd.Interval(-INF, 3.5)
+    assert groups.drop([8, 9]).equals(plain.cut(FRAME)["x"].drop([8, 9]))
+    encoded = spec.woe_transform(FRAME)["x"]
+    assert encoded.iloc[8] == encoded.iloc[9] == table["woe"].iloc[1] == encoded.iloc[0]
+    # The column has no missing group, and the missing values count in their group's min_*.
+    np.testing.assert_allclose(
+        spec.summary().loc["x", SUMMARY_COLUMNS[4:]].astype(float), [0.3, 1, 0, 0.2]
+    )
+    assert spec.summary().loc["x", "bins"] == 3
+
+
+def test_missing_values_may_join_a_special_code():
+    spec = _fit(missing={"x": -1})
+    # The code -1 has (1, 1), and so do the missing values.
+    assert spec.tables["x"].loc[-1, ["non_event", "event"]].tolist() == [2, 2]
+    assert spec.cut(FRAME)["x"].iloc[8] == -1
+    np.testing.assert_allclose(
+        spec.summary().loc["x", SUMMARY_COLUMNS[4:]].astype(float), [0.3, 1, 0, 0.4]
+    )
+    infinite = fit_spec(
+        FRAME.assign(x=FRAME["x"].replace(-1.0, -INF)),
+        TARGET,
+        bins=2,
+        special={"x": [-INF]},
+        missing={"x": -INF},
+    )
+    assert infinite.tables["x"].loc[-INF, "total"] == 4
+
+
+def test_missing_values_of_later_samples_join_the_group_when_development_had_none():
+    frame = FRAME.dropna()
+    target = TARGET[frame.index]
+    spec = fit_spec(frame, target, bins=2, special={"x": [-1]}, missing={"x": 5, "c": "a"})
+    plain = fit_spec(frame, target, bins=2, special={"x": [-1]})
+    for column in ("x", "c"):
+        assert_frame_equal(spec.tables[column], plain.tables[column])
+    new = pd.DataFrame({"x": [np.nan, 1.0], "c": [None, "b"]})
+    with pytest.raises(ValueError, match="column 'x': 1 group"):
+        plain.woe_transform(new)
+    assert spec.cut(new).iloc[0].tolist() == [pd.Interval(3.5, INF), "a"]
+    filled = pd.DataFrame({"x": [5.0, 1.0], "c": ["a", "b"]})
+    assert_frame_equal(spec.woe_transform(new), spec.woe_transform(filled))
+
+
+def test_the_table_of_an_ungrouped_column_is_that_of_the_filled_labels():
+    values = pd.Series([None, "a", "b", "a", "b", None])
+    target = [1, 0, 0, 1, 1, 0]
+    spec = fit_spec(pd.DataFrame({"c": values}), target, missing={"c": "b"})
+    expected = woe_table(values.fillna("b"), target)
+    # The labels are in the order of the filled column, which first has "b".
+    assert spec.tables["c"].index.tolist() == ["b", "a"]
+    np.testing.assert_array_equal(spec.tables["c"].to_numpy(), expected.to_numpy())
+
+
+def test_missing_values_of_an_ungrouped_column_take_the_label_in_any_dtype():
+    spec = fit_spec(FRAME[["c"]], TARGET, missing={"c": "b"})
+    plain = fit_spec(FRAME[["c"]], TARGET)
+    woe = spec.tables["c"]["woe"]
+    for dtype in ("object", "string", "category"):
+        new = pd.DataFrame({"c": pd.Series(["a", None], dtype=dtype)})
+        groups = spec.cut(new)["c"]
+        assert groups.tolist() == ["a", "b"]
+        assert spec.woe_transform(new)["c"].tolist() == [woe["a"], woe["b"]]
+        if dtype != "category":
+            # The dtype that cut gives the column without missing.
+            assert groups.dtype == plain.cut(new)["c"].dtype
+    # A column without values is read as float64, which cannot hold the label.
+    empty = pd.DataFrame({"c": [np.nan, np.nan]})
+    assert empty["c"].dtype == np.float64
+    assert spec.cut(empty)["c"].tolist() == ["b", "b"]
+    assert spec.woe_transform(empty)["c"].tolist() == [woe["b"], woe["b"]]
+    # A categorical sample whose categories lack the label gets it as a new category.
+    groups = spec.cut(pd.DataFrame({"c": pd.Categorical(["a", None], categories=["a"])}))["c"]
+    assert groups.cat.categories.tolist() == ["a", "b"] and groups.tolist() == ["a", "b"]
+    # Rows without missing values are left as they are.
+    assert spec.cut(pd.DataFrame({"c": ["a"]}))["c"].tolist() == ["a"]
+    # A label that does not fit the dtype makes the column object labels.
+    mixed = fit_spec(pd.DataFrame({"c": ["a", 1, None, "a"]}), [0, 1, 1, 0], missing={"c": 1})
+    groups = mixed.cut(pd.DataFrame({"c": pd.Series(["a", None], dtype="string")}))["c"]
+    assert groups.dtype == object and groups.tolist() == ["a", 1]
+
+
+def test_missing_values_take_the_label_of_the_table():
+    # True == 1, so 1 names the group True, and the table, its JSON and cut keep True.
+    frame = pd.DataFrame({"b": [None, True, False, True, False, None] * 20})
+    spec = fit_spec(frame, [0, 1] * 60, missing={"b": 1})
+    assert [type(label) for label in spec.tables["b"].index] == [bool, bool]
+    assert spec.tables["b"].index.tolist() == [True, False]
+    assert json.loads(spec.to_json())["variables"][0]["table"][0]["bin"] is True
+    groups = spec.cut(pd.DataFrame({"b": [None, False]}))["b"].tolist()
+    assert groups == [True, False]
+    assert all(isinstance(label, (bool, np.bool_)) for label in groups)
+    assert spec.missing["b"] == 1 and type(spec.missing["b"]) is int
+    # A float value names a group with an integer label.
+    mixed = pd.DataFrame({"c": ["a", 1, None, 2] * 5})
+    spec = fit_spec(mixed, [0, 1, 1, 0] * 5, missing={"c": 1.0})
+    assert [type(label) for label in spec.tables["c"].index] == [str, int, int]
+    groups = spec.cut(pd.DataFrame({"c": [None, "a"]}))["c"].tolist()
+    assert groups == [1, "a"] and type(groups[0]) is int
+
+
+def test_the_merged_table_uses_the_smoothing():
+    spec = _fit(missing={"c": "c"}, smoothing=1.0)
+    expected = woe_table(FRAME["c"].fillna("c"), TARGET, smoothing=1.0)
+    np.testing.assert_array_equal(spec.tables["c"].to_numpy(), expected.to_numpy())
+    # c holds (0, 2): its zero non-event count becomes 1, so the non-event shares are
+    # 2 / 6, 3 / 6 and 1 / 6, and the event shares 2 / 5, 1 / 5 and 2 / 5.
+    assert spec.tables["c"].loc["c", "woe"] == pytest.approx(np.log(12 / 5), rel=1e-12)
+
+
+def test_missing_values_round_trip_with_infinite_and_interval_values():
+    infinite = fit_spec(
+        FRAME.assign(x=FRAME["x"].replace(-1.0, -INF)),
+        TARGET,
+        bins=2,
+        special={"x": [-INF]},
+        missing={"x": -INF},
+    )
+    assert infinite.to_dict()["variables"][0]["missing"] == {"float": "-inf"}
+    loaded = BinningSpec.from_json(infinite.to_json())
+    assert loaded == infinite and loaded.missing["x"] == -INF
+    bands = pd.cut(pd.Series([22, 37, 45, 61, 33, 58, None]), [0, 30, 60, 100])
+    spec = fit_spec(
+        pd.DataFrame({"band": bands}), [1, 0, 0, 1, 1, 0, 1], missing={"band": pd.Interval(30, 60)}
+    )
+    entry = spec.to_dict()["variables"][0]
+    assert entry["missing"] == {"interval": [30, 60], "closed": "right"}
+    loaded = BinningSpec.from_json(spec.to_json())
+    assert loaded == spec and loaded.missing["band"] == pd.Interval(30, 60)
+    new = pd.DataFrame({"band": pd.cut(pd.Series([None, 40]), [0, 30, 60, 100])})
+    assert loaded.cut(new)["band"].tolist() == [pd.Interval(30, 60), pd.Interval(30, 60)]
+    assert_frame_equal(loaded.woe_transform(new), spec.woe_transform(new))
+
+
+def test_the_constructor_rejects_special_codes_that_match_booleans():
+    frame = FRAME.assign(c=[True, False] * 5)
+    message = "^column 'c': special must not match booleans, got 1, which equals the value True$"
+    spec = fit_spec(frame, TARGET, columns=["c"])
+    with pytest.raises(ValueError, match=message):
+        dataclasses.replace(spec, special={"c": [1]})
+    data = spec.to_dict()
+    data["format_version"] = 3
+    data["variables"][0]["special"] = [1]
+    with pytest.raises(ValueError, match=message):
+        BinningSpec.from_dict(data)
+    # A grouped column is checked against the categories of its grouping.
+    grouped = fit_spec(frame, TARGET, columns=["c"], groups={"c": {True: "yes", False: "no"}})
+    with pytest.raises(ValueError, match=message):
+        dataclasses.replace(grouped, special={"c": [1]})
+    data = grouped.to_dict()
+    data["format_version"] = 3
+    data["variables"][0]["special"] = [1]
+    with pytest.raises(ValueError, match=message):
+        BinningSpec.from_dict(data)
+
+
+def test_missing_with_integer_weights_repeats_rows():
+    weights = pd.Series([1, 2, 0, 3, 1, 1, 2, 1, 1, 2])
+    rows = FRAME.index.repeat(weights)
+    arguments = {"bins": 2, "special": {"x": [-1], "c": ["c"]}, "missing": {"x": 2, "c": "b"}}
+    weighted = fit_spec(FRAME, TARGET, weights=weights, **arguments)
+    repeated = fit_spec(
+        FRAME.loc[rows].reset_index(drop=True), TARGET.loc[rows].reset_index(drop=True), **arguments
+    )
+    np.testing.assert_array_equal(weighted.edges["x"], repeated.edges["x"])
+    for column in ("x", "c"):
+        # Weighted counts are floats.
+        assert_frame_equal(
+            weighted.tables[column],
+            repeated.tables[column],
+            check_dtype=False,
+            check_exact=False,
+            rtol=1e-12,
+        )
+    assert_frame_equal(weighted.summary(), repeated.summary(), check_exact=False, rtol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "kwargs,message",
+    [
+        ({"missing": ["x"]}, "^missing must be a dict by column, got list$"),
+        ({"missing": {"z": 1}}, r"^missing names columns that are not fitted: \['z'\]$"),
+        (
+            {"missing": {"x": np.nan}},
+            "^missing of column 'x' must not be missing; give a value of the group that takes "
+            "the missing values, got nan$",
+        ),
+        ({"missing": {"c": None}}, "^missing of column 'c' must not be missing; .*, got None$"),
+        ({"missing": {"x": "1"}}, "^missing of column 'x' must be a number, got '1'$"),
+        ({"missing": {"x": True}}, "^missing of column 'x' must be a number, got True$"),
+        (
+            {"missing": {"x": -INF}},
+            "^missing of column 'x' must be finite or a special code of the column, got -inf$",
+        ),
+        (
+            {"missing": {"c": pd.Timestamp("2024-01-01")}},
+            "^missing of column 'c' must be strings, integers, floats, booleans or intervals",
+        ),
+        ({"missing": {"c": "z"}}, "^missing of column 'c' must be a label of its table, got 'z'$"),
+        # Only zero-weight rows have the label "c".
+        (
+            {"missing": {"c": "c"}, "weights": [1, 1, 1, 1, 1, 1, 0, 1, 1, 1]},
+            "^missing of column 'c' must be a label of its table, got 'c'$",
+        ),
+        (
+            {"missing": {"x": -5}, "bins": {"x": [-INF, 0, 10, INF]}},
+            r"^missing of column 'x' is -5, whose group Interval\(-inf, 0.0, closed='right'\) is "
+            "not in the table of the column$",
+        ),
+    ],
+)
+def test_invalid_missing(kwargs, message):
+    arguments = {"bins": 2, "special": {"x": [-1]}, **kwargs}
+    with pytest.raises(ValueError, match=message):
+        fit_spec(FRAME, TARGET, **arguments)
+
+
+def test_missing_none_gives_the_specification_of_earlier_releases(bank, bank_spec):
+    development, _ = bank
+    assert dict(bank_spec.missing) == {}
+    assert bank_spec.format_version == 1
+    data = bank_spec.to_dict()
+    assert all("missing" not in entry for entry in data["variables"])
+    again = fit_spec(
+        development.drop(columns="target"),
+        development["target"],
+        method={
+            "balance": "monotonic",
+            "duration": "chimerge",
+            "pdays": "tree",
+            "campaign": "tree",
+            "previous": "tree",
+            "day": "uniform",
+        },
+        bins={"age": [-INF, 25, 35, 45, 55, 65, INF]},
+        special={"pdays": [-1]},
+        options={"duration": {"alpha": None}},
+        missing=None,
+    )
+    assert again == bank_spec
+
+
+def _format_3():
+    return _fit(special={"x": [-1], "c": ["c"]}, missing={"x": 2, "c": "b"}, unseen={"c": 0.0})
+
+
+def test_format_3_reads_the_special_codes_of_a_categorical_column():
+    data = _fit().to_dict()
+    data["variables"][1]["special"] = ["c"]
+    data["format_version"] = 3
+    assert BinningSpec.from_dict(data) == _fit(special={"x": [-1], "c": ["c"]})
+
+
+def test_format_3_round_trips_through_json():
+    spec = _format_3()
+    data = spec.to_dict()
+    assert data["format_version"] == 3
+    numeric, categorical = data["variables"]
+    assert list(numeric) == ["name", "kind", "edges", "special", "missing", "unseen", "table"]
+    assert list(categorical) == ["name", "kind", "special", "missing", "unseen", "table"]
+    assert numeric["missing"] == 2 and categorical["missing"] == "b"
+    assert categorical["special"] == ["c"]
+    text = spec.to_json(indent=2)
+    loaded = BinningSpec.from_json(text)
+    assert loaded == spec and loaded.to_json(indent=2) == text
+    assert dict(loaded.missing) == {"x": 2, "c": "b"} and type(loaded.missing["x"]) is int
+    assert dict(loaded.special) == {"x": (-1,), "c": ("c",)}
+    assert_frame_equal(loaded.summary(), spec.summary())
+    new = pd.DataFrame({"x": [np.nan, 4.0, -1.0], "c": [None, "d", "c"]})
+    assert_frame_equal(loaded.cut(new), spec.cut(new))
+    assert_frame_equal(loaded.woe_transform(new), spec.woe_transform(new))
+    assert_frame_equal(loaded.woe_transform(FRAME), spec.woe_transform(FRAME))
+    assert pickle.loads(pickle.dumps(spec)) == spec and copy.deepcopy(spec) == spec
+    # A float value keeps its type.
+    floated = _fit(missing={"x": 2.0})
+    assert floated.to_dict()["variables"][0]["missing"] == 2.0
+    assert type(BinningSpec.from_json(floated.to_json()).missing["x"]) is float
+
+
+@pytest.mark.parametrize("key,value", [("special", ["c"]), ("missing", "b")])
+def test_earlier_format_versions_cannot_hold_the_keys_of_format_3(key, value):
+    data = _fit().to_dict()
+    data["variables"][1][key] = value
+    for version in (1, 2):
+        data["format_version"] = version
+        with pytest.raises(
+            ValueError, match=rf"^column 'c' of the specification has unknown keys \['{key}'\]$"
+        ):
+            BinningSpec.from_dict(data)
+    data = _fit().to_dict()
+    data["variables"][0]["missing"] = 2
+    data["format_version"] = 2
+    with pytest.raises(ValueError, match=r"column 'x' of the specification has unknown keys"):
+        BinningSpec.from_dict(data)
+
+
+@pytest.mark.parametrize(
+    "edit,message",
+    [
+        (_edit(["variables", 0, "missing"], None), "^missing of column 'x' must not be missing"),
+        (
+            _edit(["variables", 0, "missing"], {"x": 1}),
+            r"^missing of column 'x' has an invalid value \{'x': 1\}$",
+        ),
+        (_edit(["variables", 0, "missing"], "2"), "^missing of column 'x' must be a number"),
+        (
+            _edit(["variables", 1, "missing"], "z"),
+            "^missing of column 'c' must be a label of its table, got 'z'$",
+        ),
+        (
+            _edit(["variables", 1, "special"], [None]),
+            "^special codes of column 'c' must be non-missing labels other than booleans",
+        ),
+        (
+            _edit(["variables", 1, "special"], "c"),
+            "^special codes of column 'c' must be a list, got str$",
+        ),
+    ],
+)
+def test_from_dict_rejects_invalid_format_3_data(edit, message):
+    with pytest.raises(ValueError, match=message):
+        BinningSpec.from_dict(edit(_format_3().to_dict()))
+
+
+def test_select_and_replace_columns_carry_special_codes_and_missing():
+    spec = _format_3()
+    assert dict(spec.select(["c"]).special) == {"c": ("c",)}
+    assert dict(spec.select(["c"]).missing) == {"c": "b"}
+    assert dict(spec.select(["x"]).missing) == {"x": 2}
+    assert spec.select(["x"]).format_version == 3
+    plain = _fit(unseen={"c": 0.0})
+    replaced = plain.replace_columns(spec.select(["c"]))
+    assert dict(replaced.special) == {"x": (-1,), "c": ("c",)}
+    assert dict(replaced.missing) == {"c": "b"}
+    assert plain.replace_columns(spec) == spec
+    back = spec.replace_columns(plain)
+    assert back == plain and back.format_version == 1
+
+
+def test_a_scorecard_on_a_format_3_binning_round_trips(bank):
+    development, monitoring = bank
+    gaps = development.assign(balance=development["balance"].mask(development.index % 50 == 0))
+    binning = fit_spec(
+        gaps,
+        gaps["target"],
+        columns=["balance", "job", "contact"],
+        method={"job": "rare"},
+        special={"job": ["unknown"], "contact": ["unknown"]},
+        missing={"balance": 0},
+    )
+    assert binning.format_version == 3
+    card = ScorecardSpec.from_model(
+        binning,
+        {"balance": 0.9, "job": 0.8, "contact": 1.1},
+        -2.0,
+        pdo=20,
+        base_score=600,
+        base_odds=50,
+    )
+    text = card.to_json()
+    assert json.loads(text)["format_version"] == 1
+    assert json.loads(text)["binning"]["format_version"] == 3
+    loaded = ScorecardSpec.from_json(text)
+    assert loaded == card and loaded.to_json() == text
+    assert loaded.binning == binning
+    sample = monitoring.assign(balance=monitoring["balance"].mask(monitoring.index % 7 == 0))
+    assert sample["balance"].isna().sum() > 0
+    assert_series_equal(loaded.score(sample), card.score(sample))
+    # A missing balance scores as a balance of 0.
+    filled = sample.assign(balance=sample["balance"].fillna(0))
+    assert_series_equal(card.score(sample), card.score(filled))

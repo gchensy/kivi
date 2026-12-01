@@ -27,10 +27,11 @@ from . import _validation, binning, woe
 __all__ = ["BinningSpec", "fit_spec"]
 
 _FORMAT = "kivi.BinningSpec"
-# The newest version that from_dict reads. to_dict writes version 2 only for a specification
-# with grouped categorical columns, so that every other specification stays readable by
-# earlier versions of kivi.
-_FORMAT_VERSION = 2
+# The newest version that from_dict reads. to_dict writes the lowest version that holds a
+# specification: 3 with special codes of categorical columns or a group of missing values, 2
+# with grouped categorical columns, and 1 otherwise, so that every specification that needs no
+# newer feature stays readable by earlier versions of kivi.
+_FORMAT_VERSION = 3
 _KINDS = ("numeric", "categorical")
 _FITTERS: dict[str, abc.Callable[..., npt.NDArray[np.float64]]] = {
     "quantile": binning.bin_edges,
@@ -54,9 +55,10 @@ class BinningSpec:
     """Binning and WOE encoding of every column, fitted on a development sample.
 
     For each column, a specification records whether it is numeric or
-    categorical, the edges and special codes of a numeric column, the
-    grouping of a grouped categorical column, the WOE table of its groups
-    and the policy for groups that are not in the table. `cut` groups any
+    categorical, the edges of a numeric column, its special codes, the
+    grouping of a grouped categorical column, the group of its missing
+    values when they join another group, the WOE table of its groups and
+    the policy for groups that are not in the table. `cut` groups any
     sample with the same edges and groupings, `woe_transform` encodes it
     with the same WOE, and `to_json` and `from_json` save and load the
     specification without changing its groups or its encoding. Fit a
@@ -76,15 +78,20 @@ class BinningSpec:
     edges : mapping
         Edges of each numeric column, increasing from ``-inf`` to ``inf``.
     special : mapping
-        Special codes of each numeric column, possibly none. The codes are
-        numbers, and each forms its own group, as in `kivi.binning.cut`.
+        Special codes of each numeric column, possibly none, and of the
+        categorical columns that have any. The codes of a numeric column
+        are numbers, and each forms its own group, as in
+        `kivi.binning.cut`. Those of a categorical column are labels, each
+        of which is a group of its own: the only category of its group in
+        the grouping of a grouped column, and a label of its own in an
+        ungrouped one. A categorical column without codes has no entry.
     tables : mapping
         The `kivi.woe.woe_table` result of each column. The groups of a
         numeric column are its special codes and the intervals of its edges,
         labelled as `kivi.binning.cut` labels them or by the exact edges, and
         those of a grouped column the groups of its grouping. Missing values
-        form a group labelled NaN. The tables keep the labels of
-        `kivi.binning.cut`.
+        form a group labelled NaN, unless `missing` names a column. The
+        tables keep the labels of `kivi.binning.cut`.
     unseen : mapping
         ``"raise"`` or a finite WOE for each column, used for values whose
         group is not in the column's table. A grouped column can instead
@@ -101,30 +108,45 @@ class BinningSpec:
         group, as returned by `kivi.binning.category_groups` or
         `kivi.binning.chimerge_groups`. Categorical columns without an entry
         keep their labels as groups. By default no column is grouped.
+    missing : mapping, optional
+        For some columns, a value whose group also holds the missing
+        values, as the ``missing`` argument of `fit_spec` sets it: a number
+        or a special code of a numeric column, a category of the grouping of
+        a grouped column, or a label of the table of another categorical
+        column. The table of such a column has no group of missing values,
+        and `cut` puts its missing values in that group. By default missing
+        values form a group of their own in every column.
 
     Attributes
     ----------
     FORMAT_VERSION : int
         Newest version of the JSON format, which `from_json` reads and
-        `to_json` writes for a specification with grouped columns.
+        `to_json` writes for a specification with special codes of
+        categorical columns or with `missing`.
 
     Raises
     ------
     ValueError
         If `kinds` is empty or has a name that is not a string or a kind
-        other than the two above, if `edges` and `special` do not have one
-        entry per numeric column, `groups` has an entry for a column that is
-        not categorical, or `tables` and `unseen` do not have one entry per
-        column, or if an entry is invalid: edges that do not increase from
-        ``-inf`` to ``inf``, a missing or unsupported special code, a
-        grouping with a missing or unsupported category or group, a table
-        without a finite ``woe`` column or with a repeated group, a group of
-        a numeric column that is neither one of its special codes nor an
-        interval of its edges, a group of a grouped column that its grouping
-        lacks, or an unseen policy that is neither ``"raise"`` nor a finite
-        number nor, for a grouped column, a group of its table. Also if
-        `smoothing` is not finite and positive or `kivi_version` is not a
-        string.
+        other than the two above, if `edges` does not have one entry per
+        numeric column, `special` lacks a numeric column or names one that
+        is not a column, `groups` has an entry for a column that is not
+        categorical, `missing` for a column that is not in `kinds`, or
+        `tables` and `unseen` do not have one entry per column, or if an
+        entry is invalid: edges that do not increase from ``-inf`` to
+        ``inf``, a missing or unsupported special code, a special code of a
+        grouped column that is not the only category of its group, a special
+        code of a categorical column that equals a boolean category or label
+        of the column, a grouping with a missing or unsupported category or
+        group, a table without a finite ``woe`` column or with a repeated
+        group, a group of a numeric column that is neither one of its special
+        codes nor an interval of its edges, a group of a grouped column that
+        its grouping lacks, a value of `missing` that is missing, falls into
+        no group or whose group the table lacks, a table with a group of
+        missing values for a column of `missing`, or an unseen policy that is
+        neither ``"raise"`` nor a finite number nor, for a grouped column, a
+        group of its table. Also if `smoothing` is not finite and positive or
+        `kivi_version` is not a string.
 
     See Also
     --------
@@ -172,6 +194,7 @@ class BinningSpec:
     smoothing: float = 0.5
     kivi_version: str | None = None
     groups: abc.Mapping[str, abc.Mapping[typing.Any, typing.Any]] | None = None
+    missing: abc.Mapping[str, typing.Any] | None = None
     FORMAT_VERSION: typing.ClassVar[int] = _FORMAT_VERSION
 
     def __post_init__(self) -> None:
@@ -183,13 +206,10 @@ class BinningSpec:
             name: _checked_edges(value, f"edges of column {_validation.shown(name)}")
             for name, value in _entries(self.edges, numeric, "edges", "numeric ").items()
         }
-        special = {
-            name: _validation.checked_codes(
-                value, f"special codes of column {_validation.shown(name)}"
-            )
-            for name, value in _entries(self.special, numeric, "special", "numeric ").items()
-        }
+        special = _checked_special(self.special, kinds)
         groups = _checked_groupings(self.groups, kinds)
+        for name, grouping in groups.items():
+            _check_special_groups(special.get(name, ()), grouping, name)
         tables = {
             name: _checked_table(
                 value,
@@ -199,6 +219,29 @@ class BinningSpec:
             )
             for name, value in _entries(self.tables, names, "tables").items()
         }
+        for name, codes in special.items():
+            if kinds[name] == "categorical":
+                # As in fit_spec: a numeric code would match a boolean label, since True == 1.
+                labels = list(groups[name]) if name in groups else list(tables[name].index)
+                _check_boolean_codes(codes, labels, f"column {_validation.shown(name)}")
+        missing = _checked_missing(self.missing, kinds, special)
+        # The group of the missing values of each column of missing.
+        fills = {
+            name: _missing_group(
+                value,
+                name,
+                (edges[name], special[name]) if name in edges else None,
+                groups.get(name),
+                tables[name],
+            )
+            for name, value in missing.items()
+        }
+        for name, group in fills.items():
+            if pd.isna(tables[name].index).any():
+                raise ValueError(
+                    f"table of column {_validation.shown(name)} has a group of missing values, "
+                    f"but missing puts them in the group {_validation.shown(group)}"
+                )
         unseen = {
             name: _checked_unseen(value, f"unseen of column {_validation.shown(name)}")
             for name, value in _entries(self.unseen, names, "unseen").items()
@@ -220,15 +263,21 @@ class BinningSpec:
         object.__setattr__(self, "smoothing", float(self.smoothing))
         object.__setattr__(self, "kivi_version", version)
         object.__setattr__(self, "groups", _Columns(groups, dict))
+        object.__setattr__(self, "missing", _Columns(missing))
+        object.__setattr__(self, "_fills", fills)
 
     @property
     def format_version(self) -> int:
         """Version of the JSON format that `to_json` writes.
 
-        Version 2 adds the groupings of categorical columns to version 1. A
-        specification without grouped columns is written as version 1, which
-        earlier versions of kivi read as well. `FORMAT_VERSION` is the newest
-        version.
+        Version 2 adds the groupings of categorical columns to version 1, and
+        version 3 the special codes of categorical columns and the group of
+        the missing values of the columns of ``missing``. `to_json` writes
+        the lowest version that holds the specification, which earlier
+        versions of kivi read as well: version 3 when it has special codes
+        of a categorical column or ``missing``, otherwise version 2 when it
+        groups a column, and version 1 otherwise. `FORMAT_VERSION` is the
+        newest version.
 
         See Also
         --------
@@ -243,7 +292,11 @@ class BinningSpec:
         1
         >>> fit_spec(frame, [1, 0, 0, 1], method={"housing": "rare"}).format_version
         2
+        >>> fit_spec(frame, [1, 0, 0, 1], special={"housing": ["unknown"]}).format_version
+        3
         """
+        if self.missing or any(self.kinds[name] == "categorical" for name in self.special):
+            return 3
         return 2 if self.groups else 1
 
     def __repr__(self) -> str:
@@ -301,7 +354,9 @@ class BinningSpec:
         column's unseen policy names, if any, and otherwise keeps its own
         label, so that `kivi.stability.psi_table` shows it as a new group.
         Other categorical columns are returned unchanged, because their
-        labels are their groups.
+        labels are their groups. The missing values of a column of
+        `missing` are put in the group that it names, also when the
+        development sample had none.
 
         Parameters
         ----------
@@ -317,7 +372,11 @@ class BinningSpec:
             the special codes followed by every interval of the edges.
             Grouped columns are categorical, with the groups in the order of
             the grouping followed by the categories that it does not map and
-            that no unseen group receives.
+            that no unseen group receives. Other categorical columns keep
+            their dtype, unless the label that `missing` names does not fit
+            it, as in a column without values, which pandas reads as
+            float64; such a column then has dtype object, or str on
+            pandas 3 when all its labels are strings.
 
         Raises
         ------
@@ -522,16 +581,16 @@ class BinningSpec:
               `kivi.binning.optimal_edges`, so 0 means that the WOE of a bin
               rests on the smoothing;
             - ``missing_share``: the ``total_share`` of the missing group, or
-              0 without one;
+              0 without one, as for a column of `missing`;
             - ``special_share``: the summed ``total_share`` of the groups of
-              the special codes of a numeric column, or 0 without one; NaN
-              for a categorical column, whose special codes the
-              specification does not record.
+              the special codes of a column, or 0 without one; NaN for a
+              categorical column without recorded special codes.
 
             The two ``min_*`` columns leave out the groups of missing values
             and special codes, which no binning constraint governs, and are
-            NaN when a column has no other group. For a categorical column
-            they leave out only the missing group; see the Notes.
+            NaN when a column has no other group. The missing values of a
+            column of `missing` are counted in the group that it names, so
+            they count in its ``min_*`` like the other rows of that group.
 
         Raises
         ------
@@ -548,14 +607,15 @@ class BinningSpec:
 
         Notes
         -----
-        The specification records the special codes of numeric columns
-        only. The special codes of a grouped categorical column, such as
-        ``"unknown"`` in ``special={"job": ["unknown"]}``, are groups of its
-        grouping like any other, which the specification cannot tell apart.
-        They therefore count as ordinary groups in ``min_bin_share`` and
-        ``min_bin_events``, and ``special_share`` is NaN for every
-        categorical column. Look up the size of such a group in the table of
-        its column.
+        A specification records the special codes of a categorical column,
+        such as ``"unknown"`` in ``special={"job": ["unknown"]}``, from
+        format version 3 on. A categorical column without recorded codes,
+        such as every categorical column of a file of format version 1 or 2,
+        has a ``special_share`` of NaN rather than 0: the specification
+        cannot tell a column without special codes from one whose codes
+        kivi 1.11 or earlier did not record. All of its groups count in
+        ``min_bin_share`` and ``min_bin_events``. Look up the size of a
+        special group of such a column in the table of the column.
 
         Examples
         --------
@@ -584,6 +644,17 @@ class BinningSpec:
         variable
         age                 0.4             0.0            0.1            0.1
         housing             0.5             1.0            0.0            NaN
+
+        ``housing`` has no recorded special codes, so its ``special_share``
+        is NaN. Putting the missing value of ``age`` in the group of 30
+        leaves no missing group:
+
+        >>> merged = fit_spec(frame, target, bins=2, special={"age": [-1]}, missing={"age": 30})
+        >>> merged.summary()[["bins", "min_bin_share", "missing_share", "special_share"]]
+                  bins  min_bin_share  missing_share  special_share
+        variable
+        age          3            0.4            0.0            0.1
+        housing      2            0.5            0.0            NaN
         """
         rows = [
             _summary_row(
@@ -591,6 +662,7 @@ class BinningSpec:
                 kind,
                 self.tables[name],
                 (self.edges[name], self.special[name]) if kind == "numeric" else None,
+                _special_groups(self, name) if kind == "categorical" else None,
             )
             for name, kind in self.kinds.items()
         ]
@@ -604,7 +676,8 @@ class BinningSpec:
 
         Use it to keep only the variables of the final model before saving
         the specification for production. The selected columns keep their
-        edges, special codes, groupings, tables and unseen policies.
+        edges, special codes, groupings, groups of missing values, tables and
+        unseen policies.
 
         Parameters
         ----------
@@ -666,10 +739,11 @@ class BinningSpec:
         BinningSpec
             A new specification with the columns of this one, in its order.
             Each column of `other` replaces the column of the same name,
-            with its kind, edges, special codes, grouping, table and unseen
-            policy, and the other columns are kept as they are. Its
-            `kivi_version` is that of `other`, which fitted the new columns,
-            and its `format_version` follows from its groupings.
+            with its kind, edges, special codes, grouping, group of missing
+            values, table and unseen policy, and the other columns are kept
+            as they are. Its `kivi_version` is that of `other`, which fitted
+            the new columns, and its `format_version` follows from its
+            columns.
 
         Raises
         ------
@@ -690,7 +764,7 @@ class BinningSpec:
         not record its weights. Fit the new columns on the same development
         sample with the same `weights`, so that their tables count the same
         observations as those of the other columns, and with the same
-        `special` codes, which decide their groups.
+        `special` codes and `missing` values, which decide their groups.
 
         Examples
         --------
@@ -762,9 +836,12 @@ class BinningSpec:
             entry: dict[str, typing.Any] = {"name": name, "kind": kind}
             if kind == "numeric":
                 entry["edges"] = [_encode(float(edge)) for edge in self.edges[name]]
+            if name in self.special:
                 entry["special"] = [_encode(code) for code in self.special[name]]
             if name in self.groups:  # type: ignore[operator]  # never None after __post_init__
                 entry["groups"] = _encode_groups(self.groups[name])  # type: ignore[index]  # as above
+            if name in _missing_values(self):
+                entry["missing"] = _encode(_missing_values(self)[name])
             policy = self.unseen[name]
             entry["unseen"] = (
                 {"group": _encode(policy["group"])} if isinstance(policy, dict) else policy
@@ -853,7 +930,7 @@ class BinningSpec:
             raise ValueError(f"variables must be a list, got {type(variables).__name__}")
         if not variables:
             raise ValueError("variables must have an entry for at least one column")
-        kinds, edges, special, tables, unseen, groups = {}, {}, {}, {}, {}, {}
+        kinds, edges, special, tables, unseen, groups, missing = {}, {}, {}, {}, {}, {}, {}
         for entry in variables:
             if not isinstance(entry, abc.Mapping):
                 raise ValueError(f"each variable must be a mapping, got {type(entry).__name__}")
@@ -868,22 +945,28 @@ class BinningSpec:
                 )
             kind = entry.get("kind")
             where = f"column {_validation.shown(name)}"
-            if kind == "numeric":
-                _check_keys(entry, {"name", "kind", "edges", "special", "unseen", "table"}, where)
-                edges[name] = _decode_list(entry["edges"], f"edges of {where}")
-                special[name] = tuple(_decode_list(entry["special"], f"special codes of {where}"))
-            elif kind == "categorical":
-                # Version 2 adds the grouping of a categorical column.
-                keys = {"name", "kind", "unseen", "table"}
-                if version >= 2 and "groups" in entry:
-                    keys.add("groups")
-                _check_keys(entry, keys, where)
-                if "groups" in keys:
-                    groups[name] = _decode_groups(entry["groups"], where)
-            else:
+            if kind not in _KINDS:
                 raise ValueError(
                     f"kind of {where} must be one of {_KINDS}, got {_validation.shown(kind)}"
                 )
+            # Version 2 adds the grouping of a categorical column, and version 3 the special
+            # codes of a categorical column and the group of missing values of any column.
+            keys = {"name", "kind", "unseen", "table"}
+            if kind == "numeric":
+                keys |= {"edges", "special"}
+            if version >= 2 and kind == "categorical":
+                keys |= {"groups"} & set(entry)
+            if version >= 3:
+                keys |= {"special", "missing"} & set(entry)
+            _check_keys(entry, keys, where)
+            if kind == "numeric":
+                edges[name] = _decode_list(entry["edges"], f"edges of {where}")
+            if "special" in keys:
+                special[name] = tuple(_decode_list(entry["special"], f"special codes of {where}"))
+            if "groups" in keys:
+                groups[name] = _decode_groups(entry["groups"], where)
+            if "missing" in keys:
+                missing[name] = _decode(entry["missing"], f"missing of {where}")
             kinds[name] = kind
             unseen[name] = _decoded_unseen(entry["unseen"], f"unseen of {where}")
             tables[name] = _decode_table(entry["table"], where)
@@ -900,6 +983,7 @@ class BinningSpec:
             smoothing=data["smoothing"],
             kivi_version=data["kivi_version"],
             groups=groups,
+            missing=missing,
         )
 
     def to_json(self, *, indent: int | None = None) -> str:
@@ -1025,37 +1109,41 @@ class BinningSpec:
         """
         groups: dict[str, pd.api.extensions.ExtensionArray]
         groups, unmapped = {}, {}
-        codes: npt.NDArray[np.intp] | list[float] | None
+        fills: dict[str, abc.Hashable] = self.__dict__["_fills"]
         for name, kind in self.kinds.items():
             values = frame[name]
             if name in self.groups:  # type: ignore[operator]  # never None after __post_init__
                 codes, labels, new, position = _grouped(values, self.groups[name])  # type: ignore[index]  # as above
                 groups[name] = pd.Categorical.from_codes(codes, categories=labels)
                 unmapped[name] = (new, position)
-                continue
-            if kind == "categorical":
+            elif kind == "categorical":
                 groups[name] = values.array
-                continue
-            if pd.api.types.is_complex_dtype(values.dtype):
-                raise ValueError(
-                    f"column {_validation.shown(name)} was fitted as numeric but has the complex "
-                    f"dtype {values.dtype}; pass its real part"
-                )
-            if not _validation.is_real_dtype(values.dtype) and values.notna().any():
-                raise ValueError(
-                    f"column {_validation.shown(name)} was fitted as numeric but has dtype "
-                    f"{values.dtype}; "
-                    "convert it with pandas.to_numeric so that its special codes are matched"
-                )
-            codes = list(self.special[name]) or None
-            # An infinite value that is not a special code falls into no group, so that
-            # woe_transform treats it as unseen; binning.cut would raise for it.
-            groups[name] = binning.cut(
-                values.mask(_infinite(values, self.special[name])),
-                self.edges[name],
-                special=codes,
-            ).array
+            else:
+                groups[name] = self._bins(name, values)
+            if name in fills:
+                groups[name] = _filled(groups[name], values.isna(), fills[name])
         return groups, unmapped
+
+    def _bins(self, name: str, values: pd.Series) -> pd.api.extensions.ExtensionArray:
+        """Return the bins of the numeric column ``name`` of a sample."""
+        if pd.api.types.is_complex_dtype(values.dtype):
+            raise ValueError(
+                f"column {_validation.shown(name)} was fitted as numeric but has the complex "
+                f"dtype {values.dtype}; pass its real part"
+            )
+        if not _validation.is_real_dtype(values.dtype) and values.notna().any():
+            raise ValueError(
+                f"column {_validation.shown(name)} was fitted as numeric but has dtype "
+                f"{values.dtype}; "
+                "convert it with pandas.to_numeric so that its special codes are matched"
+            )
+        # An infinite value that is not a special code falls into no group, so that
+        # woe_transform treats it as unseen; binning.cut would raise for it.
+        return binning.cut(
+            values.mask(_infinite(values, self.special[name])),
+            self.edges[name],
+            special=list(self.special[name]) or None,
+        ).array
 
     def _sample(self, frame: pd.DataFrame) -> pd.DataFrame:
         if not isinstance(frame, pd.DataFrame):
@@ -1082,6 +1170,7 @@ def fit_spec(
     bins: int | abc.Mapping[str, int | None | npt.ArrayLike] = 5,
     groups: abc.Mapping[str, abc.Mapping[abc.Hashable, abc.Hashable]] | None = None,
     special: abc.Mapping[str, npt.ArrayLike] | None = None,
+    missing: abc.Mapping[str, abc.Hashable] | None = None,
     options: abc.Mapping[str, abc.Mapping[str, typing.Any]] | None = None,
     unseen: float | typing.Literal["raise"] | abc.Mapping[str, typing.Any] = "raise",
     smoothing: float = 0.5,
@@ -1150,13 +1239,30 @@ def fit_spec(
         sample. A column in `groups` takes no `bins` or `options`, and a dict
         `method` must not name it.
     special : dict, optional
-        Special codes of numeric and grouped categorical columns, such as
+        Special codes of numeric and categorical columns, such as
         ``{"pdays": [-1], "job": ["unknown"]}``. The codes of a numeric
         column must be numbers, possibly infinite; those of a categorical
-        column are labels. They are left out of the fit, and each code forms
-        its own group. For a column in `groups`, the codes that its grouping
-        lacks are added to it as groups of their own, ahead of its groups,
-        and a code that it maps must be the only category of its group.
+        column are labels. They are left out of the fit, each code forms its
+        own group, and the specification records them, so that
+        `BinningSpec.summary` reports their groups apart from the others.
+        For a column in `groups`, the codes that its grouping lacks are
+        added to it as groups of their own, ahead of its groups, and a code
+        that it maps must be the only category of its group. The labels of
+        a categorical column that is not grouped are its groups already, so
+        its codes change none of them.
+    missing : dict, optional
+        For some columns, a value whose group also takes the missing values,
+        such as ``{"balance": 0}``, which counts the missing values of
+        ``balance`` in the interval that holds 0. The value of a numeric
+        column is a number or one of its special codes, that of a grouped
+        column a category of its grouping, and that of another categorical
+        column one of its labels. The edges and groupings are fitted without
+        the missing values, as without `missing`; the table of the column
+        is that of ``frame[name].fillna(value)``, which has no group of
+        missing values. `BinningSpec.cut` and `BinningSpec.woe_transform`
+        put the missing values of every sample in the same group, also when
+        the development sample has none. By default missing values form a
+        group of their own.
     options : dict, optional
         Further keyword arguments for the binning or grouping function of
         each column, such as ``{"balance": {"alpha": None}}`` with
@@ -1189,8 +1295,8 @@ def fit_spec(
     Returns
     -------
     BinningSpec
-        The kind, edges, special codes, grouping, WOE table and unseen policy
-        of every column.
+        The kind, edges, special codes, grouping, group of missing values,
+        WOE table and unseen policy of every column.
 
     Raises
     ------
@@ -1203,12 +1309,16 @@ def fit_spec(
         dict names a column that is not fitted, `method` gives a categorical
         column a method other than ``"chimerge"`` or ``"rare"``, `bins` or
         `options` names a categorical column that `method` does not group,
-        `special` one that neither `method` nor `groups` groups, `groups`
-        names a numeric column or one that `method` names, or a value is
-        invalid, such as a special code of a numeric column that is not a
-        number. A grouping in `groups` must also map every category of its
-        column in `frame` and keep each special code in a group of its own.
-        Also if `smoothing` or `weights` are
+        `groups` names a numeric column or one that `method` names, or a
+        value is invalid, such as a special code of a numeric column that is
+        not a number or a special code of a categorical column that equals
+        one of its boolean labels. A grouping in `groups` must also map every
+        category of its column in `frame` and keep each special code in a
+        group of its own. A value of `missing` must not be missing; that of
+        a numeric column must be a finite number or a special code, that of
+        a grouped column a category of its grouping and that of another
+        categorical column a label of its table, and its group must have
+        development observations. Also if `smoothing` or `weights` are
         invalid, a numeric column has infinite values that are not special
         codes, or the binning or grouping of a column fails; the message then
         names the column.
@@ -1258,6 +1368,20 @@ def fit_spec(
     0  1.4553   0.5108
     1  1.4553  -0.5878
     2 -1.7228   0.5108
+
+    The missing values of a column form a group of their own unless
+    ``missing`` names a value whose group takes them. Here the missing age
+    joins the bin of 60, whose edges are fitted on the other ages:
+
+    >>> gaps = frame.assign(age=frame["age"].where(frame.index != 0))
+    >>> merged = fit_spec(gaps, target, bins=2, missing={"age": 60})
+    >>> merged.tables["age"][["non_event", "event", "woe"]].round(4)
+                  non_event  event     woe
+    bin
+    (-inf, 45.0]          2      2  0.5108
+    (45.0, inf]           3      1 -0.5878
+    >>> merged.cut(pd.DataFrame({"age": [None], "housing": ["no"]}))["age"].tolist()
+    [Interval(45.0, inf, closed='right')]
     """
     if not isinstance(frame, pd.DataFrame):
         raise ValueError(f"frame must be a pandas DataFrame, got {type(frame).__name__}")
@@ -1302,14 +1426,14 @@ def fit_spec(
     counts = _per_column(
         bins, [name for name in binned if grouped.get(name) != "rare"], kinds, "bins", 5
     )
-    coded = [name for name in names if name in binned or name in given]
-    codes = _per_column({} if special is None else special, coded, kinds, "special", ())
+    codes = _per_column({} if special is None else special, names, kinds, "special", ())
     codes = {
         name: (_validation.checked_codes if name in methods else _checked_labels)(
             value, f"special of column {_validation.shown(name)}"
         )
         for name, value in codes.items()
     }
+    fills = _given_missing(missing, kinds, codes)
     extra = _per_column({} if options is None else options, binned, kinds, "options", {})
     policies = _per_column(unseen, names, kinds, "unseen", "raise", _checked_unseen)
     for name in names:
@@ -1317,6 +1441,9 @@ def fit_spec(
             _validation.check_finite_column(frame[name], codes[name], name)
         else:
             _warn_if_numbers(frame[name], name)
+            if codes[name] and name not in grouped and name not in given:
+                labels_of = list(pd.factorize(frame[name], sort=False)[1])
+                _check_boolean_codes(codes[name], labels_of, f"column {_validation.shown(name)}")
     edges = {}
     for name in numeric:
         if isinstance(method, abc.Mapping) and name in method and np.ndim(counts[name]) == 1:
@@ -1352,14 +1479,31 @@ def fit_spec(
             )
         except ValueError as error:
             raise ValueError(f"column {_validation.shown(name)}: {error}") from error
+        if name in fills:
+            # The group must hold development observations before the missing values join it.
+            group = _missing_group(
+                fills[name],
+                name,
+                (edges[name], codes[name]) if name in edges else None,
+                mappings.get(name),
+                tables[name],
+            )
+            rows = frame[name].isna().to_numpy(dtype=bool)
+            if rows.any():
+                array = values.array if isinstance(values, pd.Series) else values
+                values = pd.Series(_filled(array, rows, group), index=frame.index)
+                tables[name] = _canonical_table(
+                    woe.woe_table(values, labels, smoothing=smoothing, weights=mass), "labels"
+                )
     return BinningSpec(
         kinds=kinds,
         edges=edges,
-        special={name: codes[name] for name in numeric},
+        special={name: codes[name] for name in names if name in numeric or codes[name]},
         tables=tables,
         unseen=policies,
         smoothing=smoothing,
         groups=mappings,
+        missing=fills,
     )
 
 
@@ -1370,15 +1514,19 @@ def _assembled(
     kinds = {name: spec.kinds[name] for name, spec in sources.items()}
     numeric = [name for name, kind in kinds.items() if kind == "numeric"]
     groupings = {name: _groupings(spec) for name, spec in sources.items()}
+    fills = {name: _missing_values(spec) for name, spec in sources.items()}
     return BinningSpec(
         kinds=kinds,
         edges={name: sources[name].edges[name] for name in numeric},
-        special={name: sources[name].special[name] for name in numeric},
+        special={
+            name: spec.special[name] for name, spec in sources.items() if name in spec.special
+        },
         tables={name: spec.tables[name] for name, spec in sources.items()},
         unseen={name: spec.unseen[name] for name, spec in sources.items()},
         smoothing=smoothing,
         kivi_version=kivi_version,
         groups={name: groupings[name][name] for name in kinds if name in groupings[name]},
+        missing={name: fills[name][name] for name in kinds if name in fills[name]},
     )
 
 
@@ -1387,8 +1535,22 @@ def _groupings(spec: BinningSpec) -> abc.Mapping[str, dict[abc.Hashable, abc.Has
     return typing.cast(abc.Mapping[str, dict[abc.Hashable, abc.Hashable]], spec.groups)
 
 
+def _missing_values(spec: BinningSpec) -> abc.Mapping[str, abc.Hashable]:
+    # __post_init__ replaces None with an empty mapping.
+    return typing.cast(abc.Mapping[str, abc.Hashable], spec.missing)
+
+
 # The columns of a woe_table result that BinningSpec.summary reads, apart from woe.
 _SUMMARY_INPUTS = ("non_event", "event", "total_share", "iv")
+
+
+def _special_groups(spec: BinningSpec, name: str) -> list[abc.Hashable] | None:
+    """Return the groups of the special codes of a categorical column, or None without codes."""
+    if name not in spec.special:
+        return None
+    grouping = _groupings(spec).get(name)
+    codes = spec.special[name]
+    return list(codes) if grouping is None else [grouping[code] for code in codes]
 
 
 def _summary_row(
@@ -1396,6 +1558,7 @@ def _summary_row(
     kind: str,
     table: pd.DataFrame,
     numeric: tuple[npt.NDArray[np.float64], tuple[float, ...]] | None,
+    special: list[abc.Hashable] | None = None,
 ) -> dict[str, typing.Any]:
     """Summarize the table of one column for BinningSpec.summary."""
     lacking = [column for column in _SUMMARY_INPUTS if column not in table.columns]
@@ -1411,8 +1574,13 @@ def _summary_row(
     missing = np.asarray(pd.isna(table.index), dtype=bool)
     binned = ~missing
     trend = None
-    # The specification does not record the special codes of categorical columns.
+    # NaN for a categorical column without recorded special codes, which kivi 1.11 and
+    # earlier never recorded.
     special_share = np.nan
+    if special is not None:
+        coded = _validation.object_index(special).get_indexer(table.index) >= 0
+        binned &= ~coded
+        special_share = share[coded].sum()
     if numeric is not None:
         # Positions among the groups of cut: the special codes, then the intervals; -1 if missing.
         position = _groups(*numeric).get_indexer(table.index)
@@ -1694,18 +1862,8 @@ def _given_grouping(
     """
     where = f"column {_validation.shown(name)}"
     keys = _validation.object_index(grouping)
-    if codes:
-        # True == 1, so a numeric code would match a boolean category or group, as in
-        # category_groups; the code would then merge with that label.
-        labels = [*grouping, *grouping.values(), *pd.factorize(values, sort=False)[1]]
-        found = _validation.object_index(codes).get_indexer(_validation.object_index(labels))
-        flags = [i for i in np.flatnonzero(found >= 0) if isinstance(labels[i], (bool, np.bool_))]
-        if flags:
-            raise ValueError(
-                f"{where}: special must not match booleans, got "
-                f"{_validation.shown(codes[found[flags[0]]])}, which equals the value "
-                f"{_validation.shown(labels[flags[0]])}"
-            )
+    labels = [*grouping, *grouping.values(), *pd.factorize(values, sort=False)[1]]
+    _check_boolean_codes(codes, labels, where)
     lacking = keys.get_indexer(_validation.object_index(codes)) < 0
     combined = {code: code for code, absent in zip(codes, lacking, strict=True) if absent}
     combined.update(grouping)
@@ -1734,6 +1892,150 @@ def _given_grouping(
             f"of frame, such as {examples}; add {'it' if count == 1 else 'them'} to the grouping"
         )
     return _checked_grouping(combined, name)
+
+
+def _check_boolean_codes(
+    codes: tuple[abc.Hashable, ...], labels: list[abc.Hashable], where: str
+) -> None:
+    """Reject special codes of a categorical column that equal one of its boolean labels.
+
+    True == 1, so a numeric code would match a boolean label, as in category_groups; the code
+    would then merge with that label.
+    """
+    if not codes:
+        return
+    found = _validation.object_index(codes).get_indexer(_validation.object_index(labels))
+    flags = [i for i in np.flatnonzero(found >= 0) if isinstance(labels[i], (bool, np.bool_))]
+    if flags:
+        raise ValueError(
+            f"{where}: special must not match booleans, got "
+            f"{_validation.shown(codes[found[flags[0]]])}, which equals the value "
+            f"{_validation.shown(labels[flags[0]])}"
+        )
+
+
+def _given_missing(
+    missing: object, kinds: abc.Mapping[str, str], codes: abc.Mapping[str, tuple]
+) -> dict[str, abc.Hashable]:
+    """Check the argument missing of fit_spec and return its values in the order of kinds."""
+    if missing is None:
+        return {}
+    if not isinstance(missing, abc.Mapping):
+        raise ValueError(f"missing must be a dict by column, got {type(missing).__name__}")
+    unknown = [key for key in missing if key not in kinds]
+    if unknown:
+        raise ValueError(
+            f"missing names columns that are not fitted: {_validation.shown_list(unknown)}"
+        )
+    return {
+        name: _missing_value(missing[name], name, kinds[name], codes[name])
+        for name in kinds
+        if name in missing
+    }
+
+
+def _checked_missing(
+    missing: object, kinds: abc.Mapping[str, str], special: abc.Mapping[str, tuple]
+) -> dict[str, abc.Hashable]:
+    """Check the field missing of a specification and return it in the order of its columns."""
+    missing = {} if missing is None else missing
+    if not isinstance(missing, abc.Mapping):
+        raise ValueError(f"missing must be a mapping, got {type(missing).__name__}")
+    foreign = [key for key in missing if key not in kinds]
+    if foreign:
+        raise ValueError(
+            "missing must have entries for columns of the specification only, but has an entry "
+            f"for {_validation.shown_list(foreign)}"
+        )
+    return {
+        name: _missing_value(missing[name], name, kinds[name], special.get(name, ()))
+        for name in kinds
+        if name in missing
+    }
+
+
+def _missing_value(value: object, name: str, kind: str, codes: tuple) -> abc.Hashable:
+    """Check the value of missing for one column, before its groups are known."""
+    where = f"missing of column {_validation.shown(name)}"
+    label = _label(value, where)
+    if _is_missing_label(label):
+        raise ValueError(
+            f"{where} must not be missing; give a value of the group that takes the missing "
+            f"values, got {_validation.shown(value)}"
+        )
+    if kind == "numeric":
+        if not _is_number(label):
+            raise ValueError(f"{where} must be a number, got {_validation.shown(value)}")
+        if math.isinf(label) and label not in codes:
+            raise ValueError(
+                f"{where} must be finite or a special code of the column, got "
+                f"{_validation.shown(value)}"
+            )
+    return label
+
+
+def _missing_group(
+    value: abc.Hashable,
+    name: str,
+    numeric: tuple[npt.NDArray[np.float64], tuple[float, ...]] | None,
+    grouping: abc.Mapping[abc.Hashable, abc.Hashable] | None,
+    table: pd.DataFrame,
+) -> abc.Hashable:
+    """Return the label of the group of the value of missing for one column in its table."""
+    where = f"missing of column {_validation.shown(name)}"
+    if numeric is not None:
+        edges, codes = numeric
+        number = float(typing.cast(float, value))
+        cut = binning.cut(pd.Series([number]), edges, special=list(codes) or None)
+        group = _groups(edges, codes)[int(cut.cat.codes.iloc[0])]
+    elif grouping is not None:
+        key = _validation.object_index(grouping).get_indexer(_validation.object_index([value]))[0]
+        if key < 0:
+            raise ValueError(
+                f"{where} must be a category of its grouping, got {_validation.shown(value)}"
+            )
+        group = list(grouping.values())[key]
+    else:
+        group = value
+    position = table.index.get_indexer(_validation.object_index([group]))[0]
+    if position < 0:
+        if numeric is None and grouping is None:
+            raise ValueError(
+                f"{where} must be a label of its table, got {_validation.shown(value)}"
+            )
+        raise ValueError(
+            f"{where} is {_validation.shown(value)}, whose group {_validation.shown(group)} is "
+            "not in the table of the column"
+        )
+    # The label of the table, which may differ from an equal value, such as True from 1.
+    return table.index[position]
+
+
+def _filled(
+    groups: pd.api.extensions.ExtensionArray, rows: npt.ArrayLike, label: abc.Hashable
+) -> pd.api.extensions.ExtensionArray:
+    """Return the groups of a column with ``label`` in the ``rows`` of its missing values."""
+    rows = np.asarray(rows, dtype=bool)
+    if not rows.any():
+        return groups
+    if isinstance(groups, pd.Categorical):
+        position = groups.categories.get_indexer(_validation.object_index([label]))[0]
+        if position < 0:
+            # A categorical column of a later sample may lack the category.
+            groups = groups.add_categories([label])
+            position = len(groups.categories) - 1
+        codes = groups.codes.copy()
+        codes[rows] = position
+        return pd.Categorical.from_codes(codes, dtype=groups.dtype)
+    filled = groups.copy()
+    try:
+        filled[rows] = label
+    except (TypeError, ValueError):
+        # The label does not fit the dtype of the column, such as a number in a string column
+        # or a label in a column without values, which pandas reads as float64.
+        filled = pd.Series(np.asarray(groups, dtype=object), dtype=object).array
+        filled[rows] = label
+    return filled
 
 
 def _fit_groups(
@@ -1931,6 +2233,61 @@ def _checked_labels(value: npt.ArrayLike, argument: str) -> tuple[abc.Hashable, 
             )
         codes.append(_label(code, argument))
     return tuple(codes)
+
+
+def _checked_special(special: object, kinds: abc.Mapping[str, str]) -> dict[str, tuple]:
+    """Check the special codes of a specification and return them in the order of its columns.
+
+    Every numeric column has an entry, possibly empty; a categorical column has one only when
+    it has codes, so an empty entry of a categorical column is dropped.
+    """
+    if not isinstance(special, abc.Mapping):
+        raise ValueError(f"special must be a mapping, got {type(special).__name__}")
+    absent = [name for name, kind in kinds.items() if kind == "numeric" and name not in special]
+    if absent:
+        raise ValueError(
+            "special must have an entry for each numeric column, but has no entry for "
+            f"{_validation.shown_list(absent)}"
+        )
+    foreign = [key for key in special if key not in kinds]
+    if foreign:
+        raise ValueError(
+            "special must have entries for columns of the specification only, but has an entry "
+            f"for {_validation.shown_list(foreign)}"
+        )
+    result: dict[str, tuple] = {}
+    for name, kind in kinds.items():
+        if name not in special:
+            continue
+        where = f"special codes of column {_validation.shown(name)}"
+        if kind == "numeric":
+            result[name] = _validation.checked_codes(special[name], where)
+        elif codes := _checked_labels(special[name], where):
+            result[name] = codes
+    return result
+
+
+def _check_special_groups(
+    codes: tuple[abc.Hashable, ...], grouping: abc.Mapping[abc.Hashable, abc.Hashable], name: str
+) -> None:
+    """Check that each special code of a grouped column is the only category of its group."""
+    keys = _validation.object_index(grouping)
+    groups = list(grouping.values())
+    members: dict[abc.Hashable, list[abc.Hashable]] = {}
+    for category, group in grouping.items():
+        members.setdefault(group, []).append(category)
+    found = keys.get_indexer(_validation.object_index(codes))
+    for code, key in zip(codes, found, strict=True):
+        where = f"special code {_validation.shown(code)} of column {_validation.shown(name)}"
+        if key < 0:
+            raise ValueError(f"{where} must be a category of its grouping")
+        group = groups[key]
+        if len(members[group]) > 1:
+            other = next(category for category in members[group] if category != code)
+            raise ValueError(
+                f"{where} must be the only category of its group, but the grouping also puts "
+                f"{_validation.shown(other)} in the group {_validation.shown(group)}"
+            )
 
 
 def _checked_groupings(
