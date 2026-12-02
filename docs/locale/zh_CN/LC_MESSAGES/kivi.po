@@ -21365,8 +21365,9 @@ msgstr "文档首页更易浏览：简短的介绍，示例与其图表并排显
 
 msgid ""
 "The home page, the READMEs and the package description present kivi as an open-source package for"
-" credit risk analytics."
-msgstr "文档首页、README 和包的描述都把 kivi 介绍为开源的风控分析工具包。"
+" credit risk analytics, and the READMEs highlight reproducible results in place of the runtime "
+"dependencies."
+msgstr "文档首页、README 和包的描述都把 kivi 介绍为开源的风控分析工具包，README 的亮点也以结果可复现取代了运行时依赖。"
 
 msgid "1.12.0 (2026-11-30)"
 msgstr "1.12.0（2026-11-30）"
