@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>API 参考 &#8212; kivi</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/kivi.css?v=3feb58ef" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=c06292ec"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=fd10adb8"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="约定" href="api/conventions.html" />
+    <link rel="prev" title="示例数据" href="user_guide/datasets.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="1.12.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/kivi-mark.svg" class="logo__image only-light" alt="kivi"/>
+    <img src="_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi"/>
+  
+  
+    <p class="title logo__title">kivi</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi 1.12.0">1.12.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../en/api.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../en/api.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">API 参考</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="api-reference">
+<h1>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。">#</a></h1>
+<p>请从各自所在的模块导入函数，例如 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">kivi.woe</span> <span class="pre">import</span> <span class="pre">woe_table</span></code> 。 <a class="reference internal" href="api/conventions.html"><span class="doc">约定</span></a> 说明所有函数在参数、结果和错误方面共同遵守的规则， <a class="reference internal" href="api/compatibility.html"><span class="doc">兼容性</span></a> 说明一个版本可以改变什么以及如何预告这些改变， <a class="reference internal" href="api/glossary.html"><span class="doc">术语表</span></a> 给出各篇指南所用术语的定义。其余每一页对应一个模块，按用户指南的顺序排列；下面各节列出每个模块的函数和类，以及各自文档的第一行。</p>
+<div class="toctree-wrapper compound">
+</div>
+<section id="time-window-features">
+<h2>时间窗特征<a class="headerlink" href="#time-window-features" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/features.html#module-kivi.features" title="kivi.features"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.features</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/features.html#kivi.features.window_features" title="kivi.features.window_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">window_features</span></code></a>(events, observations, *, id, ...)</p></td>
+<td><p>在观察时间之前的窗口内聚合每个主体的事件。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/features.html#kivi.features.panel_features" title="kivi.features.panel_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel_features</span></code></a>(panel, observations, *, id, ...)</p></td>
+<td><p>汇总每个主体在观察时间之前的月度还款状态。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/features.html#kivi.features.FeatureSpec" title="kivi.features.FeatureSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureSpec</span></code></a>(id, observation_time[, events, ...])</p></td>
+<td><p>时间窗特征的定义，用于以相同的方式再次计算。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="univariate-profile">
+<h2>单变量概况<a class="headerlink" href="#univariate-profile" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/univariate.html#module-kivi.univariate" title="kivi.univariate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.univariate</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/univariate.html#kivi.univariate.profile_table" title="kivi.univariate.profile_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profile_table</span></code></a>(frame[, target, columns, ...])</p></td>
+<td><p>用一行概括数据框的每一列。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="binning">
+<h2>分箱<a class="headerlink" href="#binning" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/binning.html#module-kivi.binning" title="kivi.binning"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.binning</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.bin_edges" title="kivi.binning.bin_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bin_edges</span></code></a>(values[, bins, method, special, ...])</p></td>
+<td><p>在基准样本上拟合数值变量的分箱边界。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.cut" title="kivi.binning.cut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cut</span></code></a>(values, edges, *[, special])</p></td>
+<td><p>将取值分配到各箱，每个特殊值单独成组。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.chimerge_edges" title="kivi.binning.chimerge_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chimerge_edges</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>用 ChiMerge（卡方分箱）合并相邻的等频箱，拟合分箱边界。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.tree_edges" title="kivi.binning.tree_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tree_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>用单变量决策树的切分点拟合分箱边界。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.ks_edges" title="kivi.binning.ks_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ks_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>在两类区分最明显的位置切分数值，以此拟合分箱边界（Best-KS 分箱）。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.monotonic_edges" title="kivi.binning.monotonic_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monotonic_edges</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>合并相邻的等频箱，直到 WOE 单调，以此拟合分箱边界。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.optimal_edges" title="kivi.binning.optimal_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optimal_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>在约束下拟合信息值最大的分箱边界。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.variance_edges" title="kivi.binning.variance_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">variance_edges</span></code></a>(values, response, *[, ...])</p></td>
+<td><p>拟合最能区分连续型响应均值的分箱边界。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.category_groups" title="kivi.binning.category_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">category_groups</span></code></a>(values, *[, min_share, ...])</p></td>
+<td><p>在基准样本上拟合类别分组，把稀有类别归为一组。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.chimerge_groups" title="kivi.binning.chimerge_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chimerge_groups</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>用 ChiMerge（卡方分箱）合并事件率相近的类别，拟合类别分组。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.ordinal_groups" title="kivi.binning.ordinal_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ordinal_groups</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>在约束下拟合信息值最大的相邻水平分组映射。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.group_categories" title="kivi.binning.group_categories"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_categories</span></code></a>(values, groups, *[, unseen])</p></td>
+<td><p>按已拟合的分组映射，把类别标签分配到各组。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="weight-of-evidence-and-information-value">
+<h2>证据权重与信息值<a class="headerlink" href="#weight-of-evidence-and-information-value" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/woe.html#module-kivi.woe" title="kivi.woe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.woe</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_table" title="kivi.woe.woe_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_table</span></code></a>(groups, target, *[, smoothing, ...])</p></td>
+<td><p>按观察到的分组计算证据权重（WOE）和信息值（IV）。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_transform" title="kivi.woe.woe_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_transform</span></code></a>(groups, table, *[, unseen])</p></td>
+<td><p>将每个分组替换为其证据权重（WOE）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe" title="kivi.woe.woe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe</span></code></a>(event_counts, non_event_counts, *[, ...])</p></td>
+<td><p>根据每组的计数计算其证据权重（WOE）。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.iv" title="kivi.woe.iv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iv</span></code></a>(event_counts, non_event_counts, *[, ...])</p></td>
+<td><p>根据每组的计数计算信息值（IV）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_trend" title="kivi.woe.woe_trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_trend</span></code></a>(table)</p></td>
+<td><p>给出数值变量各箱 WOE 的趋势形状。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="variable-selection">
+<h2>变量筛选<a class="headerlink" href="#variable-selection" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/selection.html#module-kivi.selection" title="kivi.selection"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.selection</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.correlation_filter" title="kivi.selection.correlation_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correlation_filter</span></code></a>(X, *[, method, ...])</p></td>
+<td><p>对每一对强相关的变量，剔除其中一个。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.vif" title="kivi.selection.vif"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vif</span></code></a>(X)</p></td>
+<td><p>计算每个变量的方差膨胀因子。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.vif_filter" title="kivi.selection.vif_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vif_filter</span></code></a>(X, *[, threshold, priority])</p></td>
+<td><p>反复剔除 VIF 最大的变量，直到没有 VIF 超过阈值。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.logistic_regression" title="kivi.selection.logistic_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logistic_regression</span></code></a>(X, target, *[, weights])</p></td>
+<td><p>拟合逻辑回归并检验每个系数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.stepwise" title="kivi.selection.stepwise"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stepwise</span></code></a>(X, target, *[, p_enter, p_remove, ...])</p></td>
+<td><p>按 p 值为逻辑回归筛选变量。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.selection_path" title="kivi.selection.selection_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_path</span></code></a>(X, target, *[, order, ...])</p></td>
+<td><p>按给定顺序，依次用前 1 个、前 2 个……变量拟合逻辑回归。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.SeparationError" title="kivi.selection.SeparationError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SeparationError</span></code></a></p></td>
+<td><p>两类被完全分开，因此逻辑回归没有估计值。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="reject-inference">
+<h2>拒绝推断<a class="headerlink" href="#reject-inference" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/reject_inference.html#module-kivi.reject_inference" title="kivi.reject_inference"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.reject_inference</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.fuzzy_augmentation" title="kivi.reject_inference.fuzzy_augmentation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fuzzy_augmentation</span></code></a>(probability, *[, factor])</p></td>
+<td><p>把每个拒绝申请人拆成带小数权重的一行坏样本和一行好样本。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.parceling" title="kivi.reject_inference.parceling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parceling</span></code></a>(score, target, reject_score, *[, ...])</p></td>
+<td><p>按所在评分段的坏账率把拒绝申请人标记为坏或好。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.reweighting" title="kivi.reject_inference.reweighting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reweighting</span></code></a>(score, reject_score, *[, bins])</p></td>
+<td><p>给获批申请人加权，使其代表同一评分段的拒绝申请人。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="scorecard">
+<h2>评分卡<a class="headerlink" href="#scorecard" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/scorecard.html#module-kivi.scorecard" title="kivi.scorecard"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.scorecard</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.score_scaling" title="kivi.scorecard.score_scaling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_scaling</span></code></a>(*, pdo, base_score, base_odds)</p></td>
+<td><p>返回把对数几率转换为分数的因子（factor）和偏移量（offset）。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.pd_to_score" title="kivi.scorecard.pd_to_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pd_to_score</span></code></a>(probability, *, pdo, base_score, ...)</p></td>
+<td><p>把事件概率转换为评分卡分数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.score_to_pd" title="kivi.scorecard.score_to_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_to_pd</span></code></a>(score, *, pdo, base_score, base_odds)</p></td>
+<td><p>把评分卡分数转换为事件概率。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.points_table" title="kivi.scorecard.points_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">points_table</span></code></a>(tables, coefficients, ...)</p></td>
+<td><p>把基于 WOE 的逻辑回归转换为每个分组的分值。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.woe_to_points" title="kivi.scorecard.woe_to_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_to_points</span></code></a>(woe, coefficients, intercept, ...)</p></td>
+<td><p>根据 WOE 值给出每个申请人在各变量上的分值。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.reason_codes" title="kivi.scorecard.reason_codes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reason_codes</span></code></a>(points, table, *[, top, atol, ...])</p></td>
+<td><p>列出让每个申请人失分最多的变量。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.ScorecardSpec" title="kivi.scorecard.ScorecardSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ScorecardSpec</span></code></a>(binning, table, *, pdo, ...[, ...])</p></td>
+<td><p>完整的评分卡，用同样的方式为任意样本评分、校准和分级。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="expert-scorecards">
+<h2>专家评分卡<a class="headerlink" href="#expert-scorecards" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/expert.html#module-kivi.expert" title="kivi.expert"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.expert</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.ahp_weights" title="kivi.expert.ahp_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ahp_weights</span></code></a>(matrix, *[, method, rtol])</p></td>
+<td><p>像层次分析法那样，根据两两比较矩阵确定各因子的权重。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.ahp_consistency" title="kivi.expert.ahp_consistency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ahp_consistency</span></code></a>(matrix, *[, rtol])</p></td>
+<td><p>度量两两比较矩阵中各项判断的一致程度。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.combine_weights" title="kivi.expert.combine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_weights</span></code></a>(parent, children)</p></td>
+<td><p>把因子及其子因子的权重合成为全局权重。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="model-performance">
+<h2>模型表现<a class="headerlink" href="#model-performance" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/metrics.html#module-kivi.metrics" title="kivi.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.metrics</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_auc" title="kivi.metrics.roc_auc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_auc</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>计算评分的 ROC 曲线下面积。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.gini" title="kivi.metrics.gini"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gini</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>计算评分的 Gini 系数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.ks" title="kivi.metrics.ks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ks</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>计算评分的 Kolmogorov-Smirnov 统计量。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_table" title="kivi.metrics.roc_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_table</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>列出评分的 ROC 曲线，每个不同的评分一行。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_auc_interval" title="kivi.metrics.roc_auc_interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_auc_interval</span></code></a>(score, target, *[, level, ...])</p></td>
+<td><p>估计 AUC 的标准误和置信区间。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.delong_test" title="kivi.metrics.delong_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delong_test</span></code></a>(current, new, target, *[, ...])</p></td>
+<td><p>检验同一批观测的两个评分的 AUC 是否相同。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.generalized_auc" title="kivi.metrics.generalized_auc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generalized_auc</span></code></a>(estimated, realized, *[, ...])</p></td>
+<td><p>衡量估计分段对实际分段的排序能力，并给出标准误。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.gains_table" title="kivi.metrics.gains_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gains_table</span></code></a>(score, target, *[, bins, weights])</p></td>
+<td><p>按评分段汇总事件，从最高评分到最低评分排列。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.brier_score" title="kivi.metrics.brier_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brier_score</span></code></a>(probability, target, *[, weights])</p></td>
+<td><p>计算预测事件概率的 Brier 分数。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.expected_maximum_profit" title="kivi.metrics.expected_maximum_profit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_maximum_profit</span></code></a>(score, target, *[, ...])</p></td>
+<td><p>计算信用评分的期望最大利润。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="calibration">
+<h2>校准<a class="headerlink" href="#calibration" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/calibration.html#module-kivi.calibration" title="kivi.calibration"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.calibration</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.prior_correction" title="kivi.calibration.prior_correction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prior_correction</span></code></a>(probability, *, ...)</p></td>
+<td><p>当开发样本的事件率与总体不同时，校正事件概率。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.corrected_intercept" title="kivi.calibration.corrected_intercept"><code class="xref py py-obj docutils literal notranslate"><span class="pre">corrected_intercept</span></code></a>(intercept, *, ...)</p></td>
+<td><p>当开发样本的事件率与总体不同时，校正逻辑回归的截距。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.central_tendency_shift" title="kivi.calibration.central_tendency_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">central_tendency_shift</span></code></a>(probability, *, ...)</p></td>
+<td><p>求出 log odds 的平移量，使平均 PD 等于中心趋势。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.quasi_moment_fit" title="kivi.calibration.quasi_moment_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quasi_moment_fit</span></code></a>(score, *, central_tendency, ...)</p></td>
+<td><p>按中心趋势和准确性比率拟合 logistic PD 曲线。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.long_run_interval" title="kivi.calibration.long_run_interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">long_run_interval</span></code></a>(table, *[, level, lags])</p></td>
+<td><p>估计每个等级的长期平均违约率及其置信区间。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.calibration_table" title="kivi.calibration.calibration_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibration_table</span></code></a>(groups, target, probability, *)</p></td>
+<td><p>比较每组的预测事件率与实际观测事件率。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.binomial_test" title="kivi.calibration.binomial_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">binomial_test</span></code></a>(event, total, probability)</p></td>
+<td><p>检验每个等级的事件数是否多于其概率所预测的数量。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.jeffreys_test" title="kivi.calibration.jeffreys_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jeffreys_test</span></code></a>(event, total, probability)</p></td>
+<td><p>基于 Jeffreys 先验，检验每个等级的概率是否与其事件率相符。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.hosmer_lemeshow" title="kivi.calibration.hosmer_lemeshow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hosmer_lemeshow</span></code></a>(event, total, probability, *)</p></td>
+<td><p>用 Hosmer-Lemeshow 统计量一次检验所有分组的校准情况。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.spiegelhalter_test" title="kivi.calibration.spiegelhalter_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spiegelhalter_test</span></code></a>(probability, target, *[, ...])</p></td>
+<td><p>用 Spiegelhalter 的 z 统计量检验单个概率的校准情况。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.brier_decomposition" title="kivi.calibration.brier_decomposition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brier_decomposition</span></code></a>(groups, target, ...[, ...])</p></td>
+<td><p>把 Brier 分数分解为可靠性、分辨力、不确定性和两个组内项。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.herfindahl_index" title="kivi.calibration.herfindahl_index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">herfindahl_index</span></code></a>(counts, *[, normalize])</p></td>
+<td><p>衡量资产组合在各等级间的集中程度。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.concentration_test" title="kivi.calibration.concentration_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concentration_test</span></code></a>(counts, *[, ...])</p></td>
+<td><p>检验评级标尺的各等级是否比开发时更集中。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.backtest_table" title="kivi.calibration.backtest_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backtest_table</span></code></a>(groups, realized, estimated, *)</p></td>
+<td><p>用实际值回测 LGD、CCF 等连续型估计值。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.master_scale" title="kivi.calibration.master_scale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">master_scale</span></code></a>(probability, *[, boundary, labels])</p></td>
+<td><p>根据每个等级的 PD 构建主标尺。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.fit_grade_pd" title="kivi.calibration.fit_grade_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_grade_pd</span></code></a>(event, total, *[, smoothing])</p></td>
+<td><p>按观测违约率拟合每个等级的 PD，其对数与等级呈线性关系。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.assign_grades" title="kivi.calibration.assign_grades"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_grades</span></code></a>(probability, scale)</p></td>
+<td><p>为每个预测 PD 指定主标尺上的等级。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.platt_fit" title="kivi.calibration.platt_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platt_fit</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>拟合 Platt 缩放，即从评分到事件概率的逻辑曲线。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.platt_predict" title="kivi.calibration.platt_predict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platt_predict</span></code></a>(score, slope, intercept)</p></td>
+<td><p>用拟合好的 Platt 缩放把评分转换为事件概率。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.isotonic_fit" title="kivi.calibration.isotonic_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isotonic_fit</span></code></a>(score, target, *[, weights, ...])</p></td>
+<td><p>拟合保序校准，即从评分到事件概率的阶梯函数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.isotonic_predict" title="kivi.calibration.isotonic_predict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isotonic_predict</span></code></a>(score, edges, probability)</p></td>
+<td><p>按保序校准，给每个评分赋予其所在分段的概率。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="lgd-and-ead">
+<h2>LGD 与 EAD<a class="headerlink" href="#lgd-and-ead" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/lgd.html#module-kivi.lgd" title="kivi.lgd"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.lgd</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.workout_lgd" title="kivi.lgd.workout_lgd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">workout_lgd</span></code></a>(loan, default_date, ead, ...)</p></td>
+<td><p>由清收现金流计算违约贷款的实际 LGD。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.conversion_factor" title="kivi.lgd.conversion_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conversion_factor</span></code></a>(ead, drawn, limit)</p></td>
+<td><p>计算每个授信额度的实际信用转换系数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.lgd_table" title="kivi.lgd.lgd_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgd_table</span></code></a>(groups, lgd, *[, floor, weights])</p></td>
+<td><p>按分组汇总实际 LGD。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.fractional_regression" title="kivi.lgd.fractional_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fractional_regression</span></code></a>(X, response, *[, weights])</p></td>
+<td><p>对取值在 0 到 1 之间的响应拟合分数 logit 回归。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="credit-strategy">
+<h2>信贷策略<a class="headerlink" href="#credit-strategy" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/strategy.html#module-kivi.strategy" title="kivi.strategy"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.strategy</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.cutoff_table" title="kivi.strategy.cutoff_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cutoff_table</span></code></a>(score, target, *[, cutoffs, ...])</p></td>
+<td><p>汇总每个截断点下通过客群的情况及被拒绝的事件。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.confusion_table" title="kivi.strategy.confusion_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">confusion_table</span></code></a>(score, target, *[, cutoffs, ...])</p></td>
+<td><p>统计每个截断点下被拒绝的事件和非事件，并给出精确率、召回率和 F1。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.swap_set" title="kivi.strategy.swap_set"><code class="xref py py-obj docutils literal notranslate"><span class="pre">swap_set</span></code></a>(current, new[, target, weights])</p></td>
+<td><p>在各自的截断点上比较现行评分与新评分的审批决策。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.expected_loss" title="kivi.strategy.expected_loss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_loss</span></code></a>(probability, lgd, ead)</p></td>
+<td><p>根据 PD、LGD 和 EAD 计算每笔敞口的预期损失。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.expected_loss_table" title="kivi.strategy.expected_loss_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_loss_table</span></code></a>(groups, probability, ...)</p></td>
+<td><p>按等级或其他分组汇总敞口和预期损失。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="policy-rules">
+<h2>政策规则<a class="headerlink" href="#policy-rules" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/rules.html#module-kivi.rules" title="kivi.rules"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.rules</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_candidates" title="kivi.rules.rule_candidates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_candidates</span></code></a>(frame, target, *[, columns, ...])</p></td>
+<td><p>在每个数值列中搜索能构成高风险政策规则的阈值。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.apply_rules" title="kivi.rules.apply_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_rules</span></code></a>(frame, rules, *[, special])</p></td>
+<td><p>把阈值规则（例如 <cite>rule_candidates</cite> 的候选规则）变成规则列。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_table" title="kivi.rules.rule_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_table</span></code></a>(rules[, target, weights])</p></td>
+<td><p>统计每条规则的命中数、只被它命中的样本，以及给出目标时其中的事件数。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_set_table" title="kivi.rules.rule_set_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_set_table</span></code></a>(rules[, target, weights])</p></td>
+<td><p>按顺序执行规则，汇总每条规则新增的命中和规则执行后仍然通过的客群。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="binning-specifications">
+<h2>分箱方案<a class="headerlink" href="#binning-specifications" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/spec.html#module-kivi.spec" title="kivi.spec"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.spec</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_spec</span></code></a>(frame, target, *[, columns, ...])</p></td>
+<td><p>在开发样本上拟合每一列的分箱和 WOE。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/spec.html#kivi.spec.BinningSpec" title="kivi.spec.BinningSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BinningSpec</span></code></a>(kinds, edges, special, tables, ...)</p></td>
+<td><p>在开发样本上拟合的、每一列的分箱和 WOE 编码。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="population-stability-index">
+<h2>群体稳定性指标<a class="headerlink" href="#population-stability-index" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/stability.html#module-kivi.stability" title="kivi.stability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.stability</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.psi_table" title="kivi.stability.psi_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi_table</span></code></a>(reference, current, *[, ...])</p></td>
+<td><p>通过群体稳定性指标（PSI）比较两个样本的分布。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.psi" title="kivi.stability.psi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi</span></code></a>(reference_counts, current_counts, *[, ...])</p></td>
+<td><p>根据每组的计数计算群体稳定性指标（PSI）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.csi_table" title="kivi.stability.csi_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">csi_table</span></code></a>(reference, current, points, *[, ...])</p></td>
+<td><p>衡量变量分布的变化使平均分数移动了多少。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="model-monitoring">
+<h2>模型监控<a class="headerlink" href="#model-monitoring" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/monitoring.html#module-kivi.monitoring" title="kivi.monitoring"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.monitoring</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.monitoring_table" title="kivi.monitoring.monitoring_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_table</span></code></a>(score, period[, target, ...])</p></td>
+<td><p>监控评分的样本量、事件率、区分能力和稳定性。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.stability_table" title="kivi.monitoring.stability_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stability_table</span></code></a>(groups, period, *[, ...])</p></td>
+<td><p>按期监控已分组变量的群体稳定性。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.information_table" title="kivi.monitoring.information_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">information_table</span></code></a>(groups, target, period, *)</p></td>
+<td><p>按期监控已分组变量的信息值。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="regulatory-capital">
+<h2>监管资本<a class="headerlink" href="#regulatory-capital" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/capital.html#module-kivi.capital" title="kivi.capital"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.capital</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.asset_correlation" title="kivi.capital.asset_correlation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asset_correlation</span></code></a>(probability, *, asset_class)</p></td>
+<td><p>计算内部评级法风险权重函数中的资产相关系数。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.capital_requirement" title="kivi.capital.capital_requirement"><code class="xref py py-obj docutils literal notranslate"><span class="pre">capital_requirement</span></code></a>(probability, lgd, *, ...)</p></td>
+<td><p>计算内部评级法的资本要求 K，以占敞口的比例表示。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.conditional_pd" title="kivi.capital.conditional_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_pd</span></code></a>(probability, *, correlation)</p></td>
+<td><p>计算单因子模型在给定经济状态下的 PD。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.systematic_factor" title="kivi.capital.systematic_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">systematic_factor</span></code></a>(default_rate, probability, ...)</p></td>
+<td><p>计算观察到的违约率所对应的系统因子。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.vasicek_fit" title="kivi.capital.vasicek_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vasicek_fit</span></code></a>(default_rate)</p></td>
+<td><p>由一段违约率序列估计长期 PD 和资产相关系数。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.most_prudent_pd" title="kivi.capital.most_prudent_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">most_prudent_pd</span></code></a>(event, total, *[, level, ...])</p></td>
+<td><p>计算 Pluto 和 Tasche 的最审慎估计：每个等级 PD 的上界。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vintage-and-roll-rate-analysis">
+<h2>Vintage 与滚动率分析<a class="headerlink" href="#vintage-and-roll-rate-analysis" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/vintage.html#module-kivi.vintage" title="kivi.vintage"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.vintage</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.delinquency_panel" title="kivi.vintage.delinquency_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delinquency_panel</span></code></a>(loan, due_date, ...[, ...])</p></td>
+<td><p>根据还款计划和还款记录构建月度逾期面板。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.vintage_table" title="kivi.vintage.vintage_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vintage_table</span></code></a>(loan, cohort, month_on_book, ...)</p></td>
+<td><p>按账龄列出每个批次的累计坏账率。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.default_rate_table" title="kivi.vintage.default_rate_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_rate_table</span></code></a>(loan, month, grade, ...)</p></td>
+<td><p>按队列法统计每个等级的一年违约率。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.transition_matrix" title="kivi.vintage.transition_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_matrix</span></code></a>(before, after, *[, ...])</p></td>
+<td><p>统计对象在两个状态之间的迁移次数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.roll_rates" title="kivi.vintage.roll_rates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roll_rates</span></code></a>(before, after, *[, states, weights])</p></td>
+<td><p>计算每个状态中滚动到下一状态的对象所占的比例。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.migration_bandwidth" title="kivi.vintage.migration_bandwidth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">migration_bandwidth</span></code></a>(before, after, *, grades)</p></td>
+<td><p>衡量客户在评级等级之间向上和向下迁移的幅度。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.migration_test" title="kivi.vintage.migration_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">migration_test</span></code></a>(before, after, *, grades[, ...])</p></td>
+<td><p>检验迁移频率是否随着远离矩阵对角线而下降。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="lifetime-pd-and-expected-credit-loss">
+<h2>存续期 PD 与预期信用损失<a class="headerlink" href="#lifetime-pd-and-expected-credit-loss" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/lifetime.html#module-kivi.lifetime" title="kivi.lifetime"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.lifetime</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.convert_pd" title="kivi.lifetime.convert_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_pd</span></code></a>(probability, *, kind, to)</p></td>
+<td><p>在累计、边际和条件 PD 之间转换 PD 期限结构。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.transition_pd" title="kivi.lifetime.transition_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_pd</span></code></a>(matrix, *, horizons[, ...])</p></td>
+<td><p>由转移矩阵推算每个状态的累计 PD。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.conditional_matrix" title="kivi.lifetime.conditional_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_matrix</span></code></a>(matrix, *, correlation, ...)</p></td>
+<td><p>在单因子模型中把转移矩阵移到给定的经济状况。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.matrix_factor" title="kivi.lifetime.matrix_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matrix_factor</span></code></a>(counts, matrix, *, correlation)</p></td>
+<td><p>由一期在各状态之间的迁移估计该期的系统因子。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.matrix_correlation" title="kivi.lifetime.matrix_correlation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matrix_correlation</span></code></a>(counts, matrix, *[, ...])</p></td>
+<td><p>由多期的迁移估计资产相关系数。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.survival_table" title="kivi.lifetime.survival_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_table</span></code></a>(duration, event, *[, ...])</p></td>
+<td><p>由存在删失和截断的账户估计累计 PD 期限结构。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.expected_credit_loss" title="kivi.lifetime.expected_credit_loss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_credit_loss</span></code></a>(probability, lgd, ead, ...)</p></td>
+<td><p>计算每个账户的 12 个月或整个存续期预期信用损失。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.significant_increase" title="kivi.lifetime.significant_increase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">significant_increase</span></code></a>(probability, ...)</p></td>
+<td><p>标记自初始确认以来信用风险是否显著增加。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.assign_stages" title="kivi.lifetime.assign_stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_stages</span></code></a>(significant_increase[, ...])</p></td>
+<td><p>把敞口划分到 IFRS 9 的三个阶段。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.stage_table" title="kivi.lifetime.stage_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage_table</span></code></a>(stage, exposure, allowance, *[, ...])</p></td>
+<td><p>汇总每个阶段的敞口和预期信用损失。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="charts">
+<h2>图表<a class="headerlink" href="#charts" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/plotting.html#module-kivi.plotting" title="kivi.plotting"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.plotting</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.woe_chart" title="kivi.plotting.woe_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_chart</span></code></a>(table, *[, line, ax])</p></td>
+<td><p>绘制每个分组的样本占比，以及其事件率或 WOE。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.correlation_chart" title="kivi.plotting.correlation_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correlation_chart</span></code></a>(matrix, *[, ax])</p></td>
+<td><p>把相关系数矩阵绘制成热力图，并在每个单元格中标出数值。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.roc_chart" title="kivi.plotting.roc_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_chart</span></code></a>(table, *[, ks, label, ax])</p></td>
+<td><p>绘制 ROC 曲线，并标出两个比率之间的最大差距。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.precision_recall_chart" title="kivi.plotting.precision_recall_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">precision_recall_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>绘制评分每个阈值下的精确率相对于召回率的变化。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.gains_chart" title="kivi.plotting.gains_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gains_chart</span></code></a>(table, *[, ks, label, ax])</p></td>
+<td><p>按评分段绘制事件与非事件的累计占比。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.distribution_chart" title="kivi.plotting.distribution_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distribution_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>并排绘制每个分组占全部非事件和占全部事件的比例。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.calibration_chart" title="kivi.plotting.calibration_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibration_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>绘制每个分组的观测事件率与其平均预测 PD 的对比。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.cutoff_chart" title="kivi.plotting.cutoff_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cutoff_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>绘制通过客群的事件率随通过率的变化。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.psi_chart" title="kivi.plotting.psi_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>并排绘制每个分组的基准占比和当前占比。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.monitoring_chart" title="kivi.plotting.monitoring_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_chart</span></code></a>(table, *[, column, kind, ...])</p></td>
+<td><p>逐期绘制监控报告中的一列。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.vintage_chart" title="kivi.plotting.vintage_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vintage_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>为每个批次绘制一条按账龄变化的累计坏账率曲线。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.survival_chart" title="kivi.plotting.survival_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_chart</span></code></a>(table, *[, column, label, ax])</p></td>
+<td><p>把生存表的累计 PD 或生存曲线绘制成阶梯线。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.transition_chart" title="kivi.plotting.transition_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>把迁移矩阵绘制成热力图，并在每个单元格中标出数值。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.rule_set_chart" title="kivi.plotting.rule_set_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_set_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>绘制每条规则拒绝的客群占比，以及该规则之后剩余的通过率。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.profit_chart" title="kivi.plotting.profit_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profit_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>绘制利润随通过率的变化，并标出利润最高的截断点。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.lgd_chart" title="kivi.plotting.lgd_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgd_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>绘制每个分组的平均 LGD，以及零损失和全额损失的占比。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="example-data">
+<h2>示例数据<a class="headerlink" href="#example-data" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="api/datasets.html#module-kivi.datasets" title="kivi.datasets"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.datasets</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.load_bank" title="kivi.datasets.load_bank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_bank</span></code></a>()</p></td>
+<td><p>读取 UCI Bank Marketing 的 4,521 条营销记录。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_loan_panel" title="kivi.datasets.make_loan_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_loan_panel</span></code></a>(*[, n_loans, n_months, ...])</p></td>
+<td><p>生成分期贷款的合成月度面板数据。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_applications" title="kivi.datasets.make_applications"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_applications</span></code></a>(*[, n_applicants, ...])</p></td>
+<td><p>生成带审批决策的合成贷款申请数据。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_transactions" title="kivi.datasets.make_transactions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_transactions</span></code></a>(applications, *, ...[, ...])</p></td>
+<td><p>生成申请日期之前的合成账户交易流水。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_defaults" title="kivi.datasets.make_defaults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_defaults</span></code></a>(*[, n_defaults, rng])</p></td>
+<td><p>生成带违约风险敞口和清收信息的合成违约贷款。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_recoveries" title="kivi.datasets.make_recoveries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_recoveries</span></code></a>(defaults, *[, rng])</p></td>
+<td><p>生成违约贷款清收过程的合成现金流。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="user_guide/datasets.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">示例数据</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="api/conventions.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">约定</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-window-features">时间窗特征</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#univariate-profile">单变量概况</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binning">分箱</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#weight-of-evidence-and-information-value">证据权重与信息值</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variable-selection">变量筛选</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reject-inference">拒绝推断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scorecard">评分卡</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#expert-scorecards">专家评分卡</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-performance">模型表现</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">校准</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lgd-and-ead">LGD 与 EAD</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#credit-strategy">信贷策略</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#policy-rules">政策规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binning-specifications">分箱方案</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#population-stability-index">群体稳定性指标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-monitoring">模型监控</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regulatory-capital">监管资本</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintage-and-roll-rate-analysis">Vintage 与滚动率分析</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime-pd-and-expected-credit-loss">存续期 PD 与预期信用损失</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#charts">图表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-data">示例数据</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

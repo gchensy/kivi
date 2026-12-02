@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>分箱方案 &#8212; kivi</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/kivi.css?v=3feb58ef" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=c06292ec"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/spec';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="群体稳定性指标" href="psi.html" />
+    <link rel="prev" title="政策规则" href="rules.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="1.12.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi"/>
+  
+  
+    <p class="title logo__title">kivi</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi 1.12.0">1.12.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../../en/user_guide/spec.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api.html">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../../en/user_guide/spec.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="risk_workflow.html">风控建模流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">时间窗特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="univariate.html">单变量概况</a></li>
+<li class="toctree-l1"><a class="reference internal" href="binning.html">分箱</a></li>
+<li class="toctree-l1"><a class="reference internal" href="woe_iv.html">证据权重与信息值</a></li>
+<li class="toctree-l1"><a class="reference internal" href="selection.html">变量筛选</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scorecard.html">评分卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="expert.html">专家评分卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metrics.html">模型表现</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration.html">校准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lgd.html">LGD 与 EAD</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">信贷策略</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rules.html">政策规则</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">分箱方案</a></li>
+<li class="toctree-l1"><a class="reference internal" href="psi.html">群体稳定性指标</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring.html">模型监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validation.html">模型验证</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capital.html">监管资本</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vintage.html">Vintage 与滚动率分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lifetime.html">存续期 PD 与预期信用损失</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">图表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="datasets.html">示例数据</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">用户指南</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">分箱方案</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="binning-specifications">
+<h1>分箱方案<a class="headerlink" href="#binning-specifications" title="链接到此标题。">#</a></h1>
+<p>评分卡在开发、验证和生产中必须以同样的方式对每个变量分组和编码。 <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 一次调用即可对开发样本的所有列分箱，并计算每个分组的 WOE。得到的 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec" title="kivi.spec.BinningSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinningSpec</span></code></a> 用同样的边界和 WOE 值对任意其他样本分组和编码。它可以保存为 JSON，并在生产环境中重新加载，且不会改变分组和编码。</p>
+<p>每一列都用 <a class="reference internal" href="binning.html"><span class="doc">分箱</span></a> 和 <a class="reference internal" href="woe_iv.html"><span class="doc">证据权重与信息值</span></a> 中的函数拟合，因此分箱方案中某一列的边界和 WOE 表，与单独对该列执行这些步骤的结果完全相同。确定 <a class="reference internal" href="strategy.html"><span class="doc">信贷策略</span></a> 及其 <a class="reference internal" href="rules.html"><span class="doc">政策规则</span></a> 之后，分箱方案把模型带入生产，它分组的样本再用 <a class="reference internal" href="psi.html"><span class="doc">群体稳定性指标</span></a> 监控。</p>
+<section id="screening-the-candidates">
+<h2>筛选候选变量<a class="headerlink" href="#screening-the-candidates" title="链接到此标题。">#</a></h2>
+<p>使用默认设置时，每个数值列分为五个等频箱，其他列保留其标签。各列的信息值由 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.summary" title="kivi.spec.BinningSpec.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> 从 WOE 表中读出，给出初步排序。如果重合的分位数使某一列的箱数少于期望值，警告会指明该列：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_bank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinningSpec</span><span class="p">,</span> <span class="n">fit_spec</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">load_bank</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">development</span><span class="p">,</span> <span class="n">monitoring</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">3000</span><span class="p">],</span> <span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">3000</span><span class="p">:]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">quick</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span><span class="n">development</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"target"</span><span class="p">),</span> <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">warning</span><span class="o">.</span><span class="n">message</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">warning</span> <span class="ow">in</span> <span class="n">caught</span><span class="p">]</span>
+<span class="go">["column 'campaign'", "column 'pdays'", "column 'previous'"]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summary</span> <span class="o">=</span> <span class="n">quick</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summary</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"iv"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)[[</span><span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"bins"</span><span class="p">,</span> <span class="s2">"iv"</span><span class="p">,</span> <span class="s2">"trend"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="go">                 kind  bins     iv       trend</span>
+<span class="go">variable</span>
+<span class="go">duration      numeric     5  1.594  increasing</span>
+<span class="go">poutcome  categorical     4  0.423        None</span>
+<span class="go">month     categorical    12  0.334        None</span>
+<span class="go">contact   categorical     3  0.215        None</span>
+<span class="go">job       categorical    12  0.137        None</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">quick.tables</span></code> 把每一列映射到其 <a class="reference internal" href="../api/woe.html#kivi.woe.woe_table" title="kivi.woe.woe_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">woe_table()</span></code></a> 结果，汇总中的 <code class="docutils literal notranslate"><span class="pre">iv</span></code> 就是其 <code class="docutils literal notranslate"><span class="pre">iv</span></code> 列之和； <a class="reference internal" href="#spec-adjusting"><span class="std std-ref">检查和调整分箱</span></a> 介绍其他各列。除非 <code class="docutils literal notranslate"><span class="pre">columns</span></code> 指定了部分列，否则会拟合 <code class="docutils literal notranslate"><span class="pre">frame</span></code> 的所有列。请排除目标变量：如果某一列与 <code class="docutils literal notranslate"><span class="pre">target</span></code> Series 同名， <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 会引发错误。</p>
+<p>哪些列会被分箱取决于其 dtype。数值列（布尔列除外）会被分箱；其他 dtype 的列（例如字符串、类别或布尔列）以其标签作为分组。若要把整数编码当作标签，请在拟合前把该列转换为 <code class="docutils literal notranslate"><span class="pre">category</span></code> dtype。只含数值的 <code class="docutils literal notranslate"><span class="pre">object</span></code> dtype 列会引发警告，因为每个不同的数值都会各成一组；若要对其分箱，请用 <code class="docutils literal notranslate"><span class="pre">pandas.to_numeric</span></code> 转换。</p>
+</section>
+<section id="choosing-the-binning-of-each-column">
+<h2>为每一列选择分箱方式<a class="headerlink" href="#choosing-the-binning-of-each-column" title="链接到此标题。">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">method</span></code> 、 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 、 <code class="docutils literal notranslate"><span class="pre">special</span></code> 和 <code class="docutils literal notranslate"><span class="pre">options</span></code> 都可以是按列的 dict。这里 <code class="docutils literal notranslate"><span class="pre">balance</span></code> 合并到 WOE 单调为止， <code class="docutils literal notranslate"><span class="pre">pdays</span></code> 用决策树切分，并让 <code class="docutils literal notranslate"><span class="pre">-1</span></code> 编码（“之前未联系过”）单独成组， <code class="docutils literal notranslate"><span class="pre">age</span></code> 使用政策分段。 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 中的边界列表按原样使用；它必须从 <code class="docutils literal notranslate"><span class="pre">-inf</span></code> 延伸到 <code class="docutils literal notranslate"><span class="pre">inf</span></code> ，以确保之后的任何取值都能落入某个箱：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shortlist</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"balance"</span><span class="p">,</span> <span class="s2">"pdays"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"poutcome"</span><span class="p">,</span> <span class="s2">"contact"</span><span class="p">,</span> <span class="s2">"housing"</span><span class="p">,</span> <span class="s2">"job"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="n">shortlist</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">method</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="s2">"monotonic"</span><span class="p">,</span> <span class="s2">"pdays"</span><span class="p">:</span> <span class="s2">"tree"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">bins</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">]},</span>
+<span class="gp">... </span>    <span class="n">special</span><span class="o">=</span><span class="p">{</span><span class="s2">"pdays"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]},</span>
+<span class="gp">... </span>    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"pdays"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"min_bin_share"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span>
+<span class="go">BinningSpec(columns=['balance', 'pdays', 'age', 'poutcome', 'contact', 'housing', 'job'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="s2">"pdays"</span><span class="p">]</span>
+<span class="go">array([-inf, 100., 176., 192., 356.,  inf])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"pdays"</span><span class="p">][[</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"event_rate"</span><span class="p">,</span> <span class="s2">"woe"</span><span class="p">,</span> <span class="s2">"iv"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">                total  event_rate    woe     iv</span>
+<span class="go">bin</span>
+<span class="go">-1               2475       0.092 -0.257  0.049</span>
+<span class="go">(-inf, 100.0]      95       0.495  2.010  0.235</span>
+<span class="go">(100.0, 176.0]    121       0.149  0.287  0.004</span>
+<span class="go">(176.0, 192.0]     53       0.509  2.069  0.140</span>
+<span class="go">(192.0, 356.0]    188       0.080 -0.414  0.009</span>
+<span class="go">(356.0, inf]       68       0.191  0.588  0.010</span>
+</pre></div>
+</div>
+<p>数值列的特殊值编码必须是数值，无穷值必须作为特殊值传入，与 <a class="reference internal" href="../api/binning.html#kivi.binning.bin_edges" title="kivi.binning.bin_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">bin_edges()</span></code></a> 相同。方法 <code class="docutils literal notranslate"><span class="pre">&quot;quantile&quot;</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&quot;uniform&quot;</span></code> 对应 <code class="docutils literal notranslate"><span class="pre">bin_edges</span></code> ， <code class="docutils literal notranslate"><span class="pre">&quot;chimerge&quot;</span></code> 、 <code class="docutils literal notranslate"><span class="pre">&quot;tree&quot;</span></code> 、 <code class="docutils literal notranslate"><span class="pre">&quot;ks&quot;</span></code> 、 <code class="docutils literal notranslate"><span class="pre">&quot;monotonic&quot;</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&quot;optimal&quot;</span></code> 对应有监督分箱函数。 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 作为 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">bin_edges</span></code> ，作为 <code class="docutils literal notranslate"><span class="pre">max_bins</span></code> 传给其他函数； <code class="docutils literal notranslate"><span class="pre">options</span></code> 存放它们的其余参数，例如 <code class="docutils literal notranslate"><span class="pre">alpha</span></code> 、 <code class="docutils literal notranslate"><span class="pre">min_bin_share</span></code> 或 <a class="reference internal" href="../api/binning.html#kivi.binning.optimal_edges" title="kivi.binning.optimal_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimal_edges()</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">trend</span></code> 。 <code class="docutils literal notranslate"><span class="pre">&quot;monotonic&quot;</span></code> 使用分箱方案的 <code class="docutils literal notranslate"><span class="pre">smoothing</span></code> ，因此其单调趋势在 WOE 表中同样成立； <code class="docutils literal notranslate"><span class="pre">&quot;optimal&quot;</span></code> 不需要平滑，因为它的每个箱都含有两类。 <code class="docutils literal notranslate"><span class="pre">weights</span></code> 把样本权重传给每个分箱函数和 <a class="reference internal" href="../api/woe.html#kivi.woe.woe_table" title="kivi.woe.woe_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">woe_table()</span></code></a> 。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 从不自行重新分箱。旧版的 <code class="docutils literal notranslate"><span class="pre">WOEBatch</span></code> 会不断减少箱数，直到 WOE 单调；这里由方法及其选项决定，需要单调的列请用 <code class="docutils literal notranslate"><span class="pre">&quot;monotonic&quot;</span></code> 拟合。</p>
+</div>
+<section id="grouping-categorical-columns">
+<span id="spec-category-groups"></span><h3>对类别列分组<a class="headerlink" href="#grouping-categorical-columns" title="链接到此标题。">#</a></h3>
+<p>类别列保留其标签，除非 <code class="docutils literal notranslate"><span class="pre">method</span></code> 用 <code class="docutils literal notranslate"><span class="pre">&quot;rare&quot;</span></code> （用 <a class="reference internal" href="../api/binning.html#kivi.binning.category_groups" title="kivi.binning.category_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">category_groups()</span></code></a> 归并稀有类别）或 <code class="docutils literal notranslate"><span class="pre">&quot;chimerge&quot;</span></code> （用 <a class="reference internal" href="../api/binning.html#kivi.binning.chimerge_groups" title="kivi.binning.chimerge_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">chimerge_groups()</span></code></a> 合并事件率相近的类别）指定该列；见 <a class="reference internal" href="binning.html#category-groups"><span class="std std-ref">类别分组</span></a> 。此时 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 是 <code class="docutils literal notranslate"><span class="pre">&quot;chimerge&quot;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">max_groups</span></code> ， <code class="docutils literal notranslate"><span class="pre">special</span></code> 存放 <code class="docutils literal notranslate"><span class="pre">&quot;unknown&quot;</span></code> 这类标签，它们不参与分组，各自单独成组， <code class="docutils literal notranslate"><span class="pre">options</span></code> 存放分组函数的其他参数，例如 <code class="docutils literal notranslate"><span class="pre">min_share</span></code> 或 <code class="docutils literal notranslate"><span class="pre">min_group_share</span></code> 。字符串形式的 <code class="docutils literal notranslate"><span class="pre">method</span></code> 只作用于数值列，因此只有 dict 指定的类别列才会分组：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"job"</span><span class="p">,</span> <span class="s2">"education"</span><span class="p">,</span> <span class="s2">"poutcome"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">method</span><span class="o">=</span><span class="p">{</span><span class="s2">"job"</span><span class="p">:</span> <span class="s2">"chimerge"</span><span class="p">,</span> <span class="s2">"education"</span><span class="p">:</span> <span class="s2">"rare"</span><span class="p">,</span> <span class="s2">"poutcome"</span><span class="p">:</span> <span class="s2">"chimerge"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">special</span><span class="o">=</span><span class="p">{</span><span class="s2">"job"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"unknown"</span><span class="p">]},</span>
+<span class="gp">... </span>    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"education"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"min_share"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">},</span> <span class="s2">"poutcome"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"min_group_share"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="s2">"education"</span><span class="p">]</span>
+<span class="go">{'primary': 'primary', 'secondary': 'secondary', 'tertiary': 'tertiary', 'unknown': 'other'}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"poutcome"</span><span class="p">][[</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"event_rate"</span><span class="p">,</span> <span class="s2">"woe"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">                total  event_rate    woe</span>
+<span class="go">bin</span>
+<span class="go">unknown          2475       0.092 -0.257</span>
+<span class="go">failure, other    442       0.154  0.326</span>
+<span class="go">success            83       0.627  2.548</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">grouped.groups</span></code> 把每个已分组的列映射到其从类别到组的 dict，即分组函数的结果， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.cut" title="kivi.spec.BinningSpec.cut"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cut()</span></code></a> 和 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.woe_transform" title="kivi.spec.BinningSpec.woe_transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">woe_transform()</span></code></a> 会应用它。分组映射中没有的类别在 <code class="docutils literal notranslate"><span class="pre">cut</span></code> 中保留自身标签，这样 <a class="reference internal" href="../api/stability.html#kivi.stability.psi_table" title="kivi.stability.psi_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">psi_table()</span></code></a> 会把它显示为一个新组；在 <code class="docutils literal notranslate"><span class="pre">woe_transform</span></code> 中则按该列的 <code class="docutils literal notranslate"><span class="pre">unseen</span></code> 策略处理，默认会引发错误：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">new_job</span> <span class="o">=</span> <span class="n">monitoring</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">job</span><span class="o">=</span><span class="s2">"astronaut"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">new_job</span><span class="p">)[</span><span class="s2">"job"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">['astronaut', 'astronaut']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">new_job</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">column 'job': 2 value(s) have categories that its grouping does not map, ...</span>
+</pre></div>
+</div>
+<p>若要手工修改分组，请编辑该 dict，再用 <code class="docutils literal notranslate"><span class="pre">groups</span></code> 重新拟合该列，见 <a class="reference internal" href="#spec-adjusting"><span class="std std-ref">检查和调整分箱</span></a> 。</p>
+<p>分箱方案会记录类别列的特殊值编码，使 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.summary" title="kivi.spec.BinningSpec.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> 能把这些组与其他组区分开；见 <a class="reference internal" href="#spec-adjusting"><span class="std std-ref">检查和调整分箱</span></a> 。 <code class="docutils literal notranslate"><span class="pre">special</span></code> 也接受未分组类别列的编码。这类列的标签本身就是分组，因此编码不改变任何组，但分箱方案同样会记录它们：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">special</span><span class="p">[</span><span class="s2">"job"</span><span class="p">]</span>
+<span class="go">('unknown',)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit_spec</span><span class="p">(</span><span class="n">development</span><span class="p">,</span> <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"contact"</span><span class="p">],</span> <span class="n">special</span><span class="o">=</span><span class="p">{</span><span class="s2">"contact"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"unknown"</span><span class="p">]})</span><span class="o">.</span><span class="n">special</span>
+<span class="go">{'contact': ('unknown',)}</span>
+</pre></div>
+</div>
+<p>若要让新类别使用某个组（例如稀有类别组）的 WOE，请在 <code class="docutils literal notranslate"><span class="pre">unseen</span></code> 中用 <code class="docutils literal notranslate"><span class="pre">{&quot;group&quot;:</span> <span class="pre">label}</span></code> 指定该组。此时 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.cut" title="kivi.spec.BinningSpec.cut"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cut()</span></code></a> 把新类别分配到该组， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.woe_transform" title="kivi.spec.BinningSpec.woe_transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">woe_transform()</span></code></a> 让它们使用该组的 WOE；重新拟合该列后，它们使用的仍是该组新的 WOE。开发样本没有缺失值时，缺失值也使用该组的 WOE：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">to_other</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"education"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">method</span><span class="o">=</span><span class="p">{</span><span class="s2">"education"</span><span class="p">:</span> <span class="s2">"rare"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"education"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"min_share"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}},</span>
+<span class="gp">... </span>    <span class="n">unseen</span><span class="o">=</span><span class="p">{</span><span class="s2">"education"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"group"</span><span class="p">:</span> <span class="s2">"other"</span><span class="p">}},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">new_education</span> <span class="o">=</span> <span class="n">monitoring</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">education</span><span class="o">=</span><span class="p">[</span><span class="s2">"doctorate"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">to_other</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">new_education</span><span class="p">)[</span><span class="s2">"education"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">['other', 'primary']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">to_other</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">new_education</span><span class="p">)[</span><span class="s2">"education"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[-0.411, -0.348]</span>
+</pre></div>
+</div>
+</section>
+<section id="putting-missing-values-in-a-group">
+<span id="spec-missing"></span><h3>把缺失值放入某一组<a class="headerlink" href="#putting-missing-values-in-a-group" title="链接到此标题。">#</a></h3>
+<p>每一列的缺失值都单独成组，其 WOE 只取决于这一组自己的计数， <code class="docutils literal notranslate"><span class="pre">min_bin_share</span></code> 等分箱约束也不作用于它。缺失值很少时，这个 WOE 主要是噪声。这里开发样本中有 30 个余额缺失，其中唯一的一个事件使缺失值组的 WOE 超出了所有区间的范围：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">gaps</span> <span class="o">=</span> <span class="n">development</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">balance</span><span class="o">=</span><span class="n">development</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">]</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">development</span><span class="o">.</span><span class="n">index</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">separate</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">gaps</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">gaps</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">method</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="s2">"monotonic"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">bins</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="mi">4</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">separate</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">][[</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"event_rate"</span><span class="p">,</span> <span class="s2">"woe"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">                 total  event_rate    woe</span>
+<span class="go">bin</span>
+<span class="go">(-inf, 68.25]      743       0.069 -0.577</span>
+<span class="go">(68.25, 195.15]    297       0.098 -0.193</span>
+<span class="go">(195.15, 889.0]    891       0.113 -0.026</span>
+<span class="go">(889.0, inf]      1039       0.160  0.371</span>
+<span class="go">NaN                 30       0.033 -1.336</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">missing</span></code> 则把一列的缺失值放入某个取值所在的组。这里把缺失的余额当作零余额：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">merged</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">gaps</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">gaps</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">method</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="s2">"monotonic"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">bins</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="mi">4</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">missing</span><span class="o">=</span><span class="p">{</span><span class="s2">"balance"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">merged</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">][[</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"event_rate"</span><span class="p">,</span> <span class="s2">"woe"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">                 total  event_rate    woe</span>
+<span class="go">bin</span>
+<span class="go">(-inf, 68.25]      773       0.067 -0.599</span>
+<span class="go">(68.25, 195.15]    297       0.098 -0.193</span>
+<span class="go">(195.15, 889.0]    891       0.113 -0.026</span>
+<span class="go">(889.0, inf]      1039       0.160  0.371</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">merged</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">],</span> <span class="n">separate</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">])</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>边界和分组映射的拟合不使用缺失值，与不传 <code class="docutils literal notranslate"><span class="pre">missing</span></code> 时相同；只有 WOE 表改变，它就是 <code class="docutils literal notranslate"><span class="pre">gaps[&quot;balance&quot;].fillna(0)</span></code> 的表。 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.cut" title="kivi.spec.BinningSpec.cut"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cut()</span></code></a> 和 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.woe_transform" title="kivi.spec.BinningSpec.woe_transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">woe_transform()</span></code></a> 把之后每个样本的缺失值放入同一组，开发样本没有缺失值时也是如此，因此它们不依赖 <code class="docutils literal notranslate"><span class="pre">unseen</span></code> 策略：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">merged</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">monitoring</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">balance</span><span class="o">=</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))[</span><span class="s2">"balance"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[Interval(-inf, 68.25, closed='right'), Interval(-inf, 68.25, closed='right')]</span>
+</pre></div>
+</div>
+<p>数值列的取值是一个数或其特殊值编码之一；类别列的取值是其分组映射中的类别，没有分组映射时是其标签之一。该取值所在的组必须有开发样本的观测。由哪一组接收缺失值是建模判断，例如把缺失的收入按最低收入处理，因此 kivi 从不按事件率自动选择，而对于很小的缺失值组，事件率主要是噪声。汇总表中的 <code class="docutils literal notranslate"><span class="pre">missing_share</span></code> 指出哪些列值得做这一判断。</p>
+</section>
+</section>
+<section id="reviewing-and-adjusting-the-bins">
+<span id="spec-adjusting"></span><h2>检查和调整分箱<a class="headerlink" href="#reviewing-and-adjusting-the-bins" title="链接到此标题。">#</a></h2>
+<p>在把分箱方案用于模型之前，应检查每一列的分箱。 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.summary" title="kivi.spec.BinningSpec.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> 为每列给出一行，依据该列的 WOE 表计算：箱数（包括特殊值编码组和缺失值组）、信息值，以及数值列各区间的 <a class="reference internal" href="../api/woe.html#kivi.woe.woe_trend" title="kivi.woe.woe_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">woe_trend()</span></code></a> ：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">summary</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summary</span><span class="p">[[</span><span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"bins"</span><span class="p">,</span> <span class="s2">"iv"</span><span class="p">,</span> <span class="s2">"trend"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">                 kind  bins     iv       trend</span>
+<span class="go">variable</span>
+<span class="go">balance       numeric     4  0.124  increasing</span>
+<span class="go">pdays         numeric     6  0.447   irregular</span>
+<span class="go">age           numeric     6  0.061    u_shaped</span>
+<span class="go">poutcome  categorical     4  0.423        None</span>
+<span class="go">contact   categorical     3  0.215        None</span>
+<span class="go">housing   categorical     2  0.108        None</span>
+<span class="go">job       categorical    12  0.137        None</span>
+</pre></div>
+</div>
+<p>其余各列描述箱的大小。 <code class="docutils literal notranslate"><span class="pre">min_bin_share</span></code> 是区间或类别中样本占比的最小值， <code class="docutils literal notranslate"><span class="pre">min_bin_events</span></code> 是其中事件数或非事件数的最小值，与 <a class="reference internal" href="../api/binning.html#kivi.binning.optimal_edges" title="kivi.binning.optimal_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimal_edges()</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">min_bin_events</span></code> 含义相同；为 0 说明某个箱的 WOE 依赖平滑。两者都不计缺失值组和特殊值编码组，这两类组的占比见 <code class="docutils literal notranslate"><span class="pre">missing_share</span></code> 和 <code class="docutils literal notranslate"><span class="pre">special_share</span></code> 。 <code class="docutils literal notranslate"><span class="pre">missing</span></code> 中的列没有缺失值组，因此其 <code class="docutils literal notranslate"><span class="pre">missing_share</span></code> 为 0，其缺失值计入接收它们的组的 <code class="docutils literal notranslate"><span class="pre">min_*</span></code> ：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">summary</span><span class="p">[[</span><span class="s2">"min_bin_share"</span><span class="p">,</span> <span class="s2">"min_bin_events"</span><span class="p">,</span> <span class="s2">"missing_share"</span><span class="p">,</span> <span class="s2">"special_share"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">          min_bin_share  min_bin_events  missing_share  special_share</span>
+<span class="go">variable</span>
+<span class="go">balance           0.050            14.0            0.0          0.000</span>
+<span class="go">pdays             0.018            13.0            0.0          0.825</span>
+<span class="go">age               0.016            14.0            0.0          0.000</span>
+<span class="go">poutcome          0.028            23.0            0.0            NaN</span>
+<span class="go">contact           0.060            25.0            0.0            NaN</span>
+<span class="go">housing           0.433           147.0            0.0            NaN</span>
+<span class="go">job               0.008             4.0            0.0            NaN</span>
+</pre></div>
+</div>
+<p>特殊值编码 -1 占 <code class="docutils literal notranslate"><span class="pre">pdays</span></code> 的 82.5%，而六个 <code class="docutils literal notranslate"><span class="pre">age</span></code> 年龄段中年龄最大的一段只占样本的 1.6%。 <code class="docutils literal notranslate"><span class="pre">spec</span></code> 没有为其类别列记录特殊值编码，因此这些列的 <code class="docutils literal notranslate"><span class="pre">special_share</span></code> 为 NaN，其所有组都计入 <code class="docutils literal notranslate"><span class="pre">min_bin_share</span></code> 和 <code class="docutils literal notranslate"><span class="pre">min_bin_events</span></code> 。在 <code class="docutils literal notranslate"><span class="pre">special</span></code> 中给出编码的类别列，例如 <a class="reference internal" href="#spec-category-groups"><span class="std std-ref">对类别列分组</span></a> 中的 <code class="docutils literal notranslate"><span class="pre">job</span></code> ，汇总方式与数值列相同：其 <code class="docutils literal notranslate"><span class="pre">&quot;unknown&quot;</span></code> 组占样本的 0.8%，不计入 <code class="docutils literal notranslate"><span class="pre">min_*</span></code> 列：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">grouped</span><span class="o">.</span><span class="n">summary</span><span class="p">()[[</span><span class="s2">"min_bin_share"</span><span class="p">,</span> <span class="s2">"min_bin_events"</span><span class="p">,</span> <span class="s2">"missing_share"</span><span class="p">,</span> <span class="s2">"special_share"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">           min_bin_share  min_bin_events  missing_share  special_share</span>
+<span class="go">variable</span>
+<span class="go">job                0.070            44.0            0.0          0.008</span>
+<span class="go">education          0.042            10.0            0.0            NaN</span>
+<span class="go">poutcome           0.028            31.0            0.0            NaN</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">special_share</span></code> 为 NaN 表示分箱方案没有为该列记录特殊值编码，而不是该列没有特殊值。kivi 1.11 及更早版本保存的分箱方案从不记录类别列的编码，因此即使拟合时 <code class="docutils literal notranslate"><span class="pre">special</span></code> 给出了这类编码，这些列的该值也为 NaN；这类组的大小请在该列的 WOE 表中查看。</p>
+<p>若要修改某一列的分箱，请在开发样本上用新设置重新拟合该列，再用 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.replace_columns" title="kivi.spec.BinningSpec.replace_columns"><code class="xref py py-meth docutils literal notranslate"><span class="pre">replace_columns()</span></code></a> 替换原来的列。 <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 的任何方法和选项都可以用来重新拟合一列。这里 <code class="docutils literal notranslate"><span class="pre">age</span></code> 改为三个年龄段，箱更大，仍保持 U 形：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">bins</span><span class="o">=</span><span class="p">{</span><span class="s2">"age"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">]},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">adjusted</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">replace_columns</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">adjusted</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"age"</span><span class="p">][[</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"event_rate"</span><span class="p">,</span> <span class="s2">"woe"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">              total  event_rate    woe</span>
+<span class="go">bin</span>
+<span class="go">(-inf, 25.0]     80       0.225  0.794</span>
+<span class="go">(25.0, 60.0]   2843       0.108 -0.084</span>
+<span class="go">(60.0, inf]      77       0.312  1.239</span>
+</pre></div>
+</div>
+<p>其他列的分箱和位置不变。由于 <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 对每一列单独拟合， <code class="docutils literal notranslate"><span class="pre">adjusted</span></code> 与在单次调用中为 <code class="docutils literal notranslate"><span class="pre">age</span></code> 指定这些边界得到的分箱方案相同。分箱方案不记录样本权重，因此重新拟合时要传入与首次拟合相同的 <code class="docutils literal notranslate"><span class="pre">weights</span></code> 、 <code class="docutils literal notranslate"><span class="pre">special</span></code> 编码和 <code class="docutils literal notranslate"><span class="pre">missing</span></code> 取值。</p>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">groups</span></code> 参数为类别列手工设定分组映射：从类别到组的 dict，与 <a class="reference internal" href="../api/binning.html#kivi.binning.category_groups" title="kivi.binning.category_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">category_groups()</span></code></a> 的结果形式相同。分箱方案会保存它， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.cut" title="kivi.spec.BinningSpec.cut"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cut()</span></code></a> 在每个样本上应用它。若要修改自动分组，请编辑其 dict，再用它重新拟合该列。这里教育程度未知的客户并入初等教育组：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">moved</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">grouped</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="s2">"education"</span><span class="p">],</span> <span class="s2">"unknown"</span><span class="p">:</span> <span class="s2">"primary"</span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">education</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"education"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">groups</span><span class="o">=</span><span class="p">{</span><span class="s2">"education"</span><span class="p">:</span> <span class="n">moved</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">edited</span> <span class="o">=</span> <span class="n">grouped</span><span class="o">.</span><span class="n">replace_columns</span><span class="p">(</span><span class="n">education</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">edited</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="s2">"education"</span><span class="p">]</span>
+<span class="go">{'primary': 'primary', 'unknown': 'primary', 'secondary': 'secondary', 'tertiary': 'tertiary'}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">edited</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"education"</span><span class="p">][</span><span class="s2">"total"</span><span class="p">]</span>
+<span class="go">bin</span>
+<span class="go">primary       573</span>
+<span class="go">secondary    1512</span>
+<span class="go">tertiary      915</span>
+<span class="go">Name: total, dtype: int64</span>
+</pre></div>
+</div>
+<p>分组映射必须覆盖开发样本中的每个类别（缺失值、特殊值编码以及所有行权重均为零的类别除外），否则 <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 会引发错误。分组映射中没有的特殊值编码会单独成组，与自动分组相同。 <code class="docutils literal notranslate"><span class="pre">method</span></code> 、 <code class="docutils literal notranslate"><span class="pre">bins</span></code> 和 <code class="docutils literal notranslate"><span class="pre">options</span></code> 不能指定 <code class="docutils literal notranslate"><span class="pre">groups</span></code> 中的列， <code class="docutils literal notranslate"><span class="pre">unseen</span></code> 策略与自动分组相同。</p>
+</section>
+<section id="grouping-and-encoding-a-sample">
+<h2>对样本分组和编码<a class="headerlink" href="#grouping-and-encoding-a-sample" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.cut" title="kivi.spec.BinningSpec.cut"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cut()</span></code></a> 对样本的每一列分组， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.woe_transform" title="kivi.spec.BinningSpec.woe_transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">woe_transform()</span></code></a> 把每个分组替换为其 WOE。二者都按分箱方案的顺序返回其中的列，索引与样本相同：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">monitoring</span><span class="p">)[[</span><span class="s2">"balance"</span><span class="p">,</span> <span class="s2">"pdays"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"job"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">             balance pdays           age         job</span>
+<span class="go">3000  (125.7, 895.7]    -1  (35.0, 45.0]      admin.</span>
+<span class="go">3001   (-inf, 68.75]    -1  (35.0, 45.0]  management</span>
+<span class="go">3002    (895.7, inf]    -1  (25.0, 35.0]    services</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">X_mon</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">monitoring</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">X_mon</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">      balance  pdays    age  poutcome  contact  housing    job</span>
+<span class="go">3000   -0.045 -0.257 -0.166    -0.257    0.206    0.333  0.052</span>
+<span class="go">3001   -0.587 -0.257 -0.166    -0.257   -0.917   -0.327  0.271</span>
+<span class="go">3002    0.358 -0.257 -0.032    -0.257    0.241   -0.327 -0.339</span>
+</pre></div>
+</div>
+<p>按数值列拟合的列在每个样本中都必须是数值 dtype。如果按字符串读入，编码 <code class="docutils literal notranslate"><span class="pre">&quot;-1&quot;</span></code> 就无法匹配其特殊值分组，因此 <code class="docutils literal notranslate"><span class="pre">cut</span></code> 和 <code class="docutils literal notranslate"><span class="pre">woe_transform</span></code> 会引发错误；请用 <code class="docutils literal notranslate"><span class="pre">pandas.to_numeric</span></code> 转换这样的列：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">monitoring</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">pdays</span><span class="o">=</span><span class="n">monitoring</span><span class="p">[</span><span class="s2">"pdays"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">column 'pdays' was fitted as numeric but has dtype ...</span>
+</pre></div>
+</div>
+<p>分组不在该列 WOE 表中的取值（例如新类别）默认会引发错误，因此不会悄无声息地变成 NaN：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">new</span> <span class="o">=</span> <span class="n">monitoring</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">job</span><span class="o">=</span><span class="s2">"astronaut"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">column 'job': 1 group(s) are not in table, such as 'astronaut'; ...</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">unseen</span></code> 参数为这类取值指定 WOE，可以对所有列统一指定，也可以按列指定。开发样本中没有观测值的特殊值或区间，以及开发样本没有缺失值时的缺失值，也同样处理。分箱方案不可变，因此请用 <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> 修改已拟合方案的策略：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lenient</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">unseen</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">spec</span><span class="o">.</span><span class="n">unseen</span><span class="p">,</span> <span class="s2">"job"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lenient</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">new</span><span class="p">)[</span><span class="s2">"job"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 0.0]</span>
+</pre></div>
+</div>
+</section>
+<section id="keeping-the-model-variables">
+<h2>保留模型变量<a class="headerlink" href="#keeping-the-model-variables" title="链接到此标题。">#</a></h2>
+<p>完成变量筛选后，在为生产环境保存分箱方案之前，只保留模型中的变量：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">stepwise</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">selected</span> <span class="o">=</span> <span class="n">stepwise</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">development</span><span class="p">),</span> <span class="n">development</span><span class="p">[</span><span class="s2">"target"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">production</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">production</span>
+<span class="go">BinningSpec(columns=['balance', 'pdays', 'poutcome', 'contact', 'housing', 'job'])</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">production.tables</span></code> 可以直接传给 <a class="reference internal" href="../api/scorecard.html#kivi.scorecard.points_table" title="kivi.scorecard.points_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">points_table()</span></code></a> ；参见 <a class="reference internal" href="scorecard.html"><span class="doc">评分卡</span></a> 。</p>
+</section>
+<section id="saving-and-loading-a-specification">
+<span id="spec-saving"></span><h2>保存和加载分箱方案<a class="headerlink" href="#saving-and-loading-a-specification" title="链接到此标题。">#</a></h2>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.to_json" title="kivi.spec.BinningSpec.to_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_json()</span></code></a> 把分箱方案写成 JSON 文本， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.from_json" title="kivi.spec.BinningSpec.from_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_json()</span></code></a> 将其读回为相等的分箱方案，对每个样本的分组和编码完全相同。两个分箱方案的 JSON 文本相同时二者相等，文本中包含拟合它们的 kivi 版本：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="n">production</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span> <span class="o">=</span> <span class="n">BinningSpec</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span> <span class="o">==</span> <span class="n">production</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loaded</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">monitoring</span><span class="p">)</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">production</span><span class="o">.</span><span class="n">woe_transform</span><span class="p">(</span><span class="n">monitoring</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>由 kivi 较早版本保存的分箱方案仍按原样加载和编码，但它与今天做出的同一拟合结果不相等，因为相等比较包含 <code class="docutils literal notranslate"><span class="pre">kivi_version</span></code> 。若只比较内容，可用 <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> 把新方案的版本赋给已保存的方案。这里的 <code class="docutils literal notranslate"><span class="pre">saved</span></code> 代表由 kivi 0.7.0 写出的文件：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">saved</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">loaded</span><span class="p">,</span> <span class="n">kivi_version</span><span class="o">=</span><span class="s2">"0.7.0"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">saved</span> <span class="o">==</span> <span class="n">production</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">saved</span><span class="p">,</span> <span class="n">kivi_version</span><span class="o">=</span><span class="n">production</span><span class="o">.</span><span class="n">kivi_version</span><span class="p">)</span> <span class="o">==</span> <span class="n">production</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>相等比较的是每一位数字，而 NumPy 根据处理器选择向量化例程，因此在另一台计算机上重复同一拟合时，WOE 的最后一位数字可能不同，比较结果便为不相等。</p>
+<p><a class="reference internal" href="../api/compatibility.html"><span class="doc">兼容性</span></a> 列出了以后的版本对已保存文件的承诺。</p>
+<p>同一个分箱方案总是得到相同的文本，因此可以纳入版本控制并相互比较。标签按原样写出（包括非 ASCII 标签），因此请以 UTF-8 保存文本：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">Path</span><span class="p">(</span><span class="s2">"scorecard_spec.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">production</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="n">production</span> <span class="o">=</span> <span class="n">BinningSpec</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"scorecard_spec.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.to_dict" title="kivi.spec.BinningSpec.to_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dict()</span></code></a> 以 dict 给出相同的内容。每一列是 <code class="docutils literal notranslate"><span class="pre">variables</span></code> 中的一项：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span> <span class="o">=</span> <span class="n">production</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">"variables"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"unseen"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"special"</span><span class="p">]</span>
+<span class="go">('pdays', 'numeric', 'raise', [-1])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span><span class="p">[</span><span class="s2">"edges"</span><span class="p">]</span>
+<span class="go">[{'float': '-inf'}, 100.0, 176.0, 192.0, 356.0, {'float': 'inf'}]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span><span class="p">[</span><span class="s2">"table"</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">"bin"</span><span class="p">]</span>
+<span class="go">{'interval': [{'float': '-inf'}, 100.0], 'closed': 'right'}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span><span class="p">[</span><span class="s2">"table"</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">"woe"</span><span class="p">]</span>
+<span class="go">2.0098134623334465</span>
+</pre></div>
+</div>
+<figure class="align-default" id="id1">
+<img alt="pdays 列从开发样本到拟合出的分箱方案、方案的 JSON 文本，以及用加载后的方案编码的监控样本" class="plot-directive" src="../_images/spec-1.svg" />
+<figcaption>
+<p><span class="caption-text">以 <code class="docutils literal notranslate"><span class="pre">pdays</span></code> 为例，跟踪分箱方案从拟合到投产的过程。 <code class="docutils literal notranslate"><span class="pre">fit_spec</span></code> 在开发样本上拟合边界和 WOE 表， <code class="docutils literal notranslate"><span class="pre">to_json</span></code> 按精确的边界写出它们，用 <code class="docutils literal notranslate"><span class="pre">from_json</span></code> 加载的方案以完全相同的方式对监控样本分组和编码。</span><a class="headerlink" href="#id1" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="the-format">
+<h2>格式<a class="headerlink" href="#the-format" title="链接到此标题。">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>键</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">format</span></code></p></td>
+<td><p>始终为 <code class="docutils literal notranslate"><span class="pre">&quot;kivi.BinningSpec&quot;</span></code> 。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">format_version</span></code></p></td>
+<td><p>格式的版本，取能容纳该分箱方案的最低版本，使早期版本的 kivi 也能读取：有类别列的特殊值编码或有 <code class="docutils literal notranslate"><span class="pre">missing</span></code> 的列时为 3，否则有已分组的列时为 2，其余为 1。 <code class="docutils literal notranslate"><span class="pre">BinningSpec.FORMAT_VERSION</span></code> 是最新的版本。版本更新的文件会引发错误，提示升级 kivi，而不会只读取其中一部分。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kivi_version</span></code></p></td>
+<td><p>拟合该分箱方案的 kivi 版本。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">smoothing</span></code></p></td>
+<td><p>WOE 表的平滑参数。它只记录拟合时的设置：修改它（例如用 <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> ）不会重新计算任何内容。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">variables</span></code></p></td>
+<td><p>每列一项，按顺序排列，包含 <code class="docutils literal notranslate"><span class="pre">name</span></code> 、 <code class="docutils literal notranslate"><span class="pre">kind</span></code> （ <code class="docutils literal notranslate"><span class="pre">&quot;numeric&quot;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&quot;categorical&quot;</span></code> ）、 <code class="docutils literal notranslate"><span class="pre">unseen</span></code> （ <code class="docutils literal notranslate"><span class="pre">&quot;raise&quot;</span></code> 、数值，或对已分组的列为 <code class="docutils literal notranslate"><span class="pre">{&quot;group&quot;:</span> <span class="pre">label}</span></code> ）和 <code class="docutils literal notranslate"><span class="pre">table</span></code> ；数值列另有 <code class="docutils literal notranslate"><span class="pre">edges</span></code> ，数值列和有特殊值编码的类别列另有 <code class="docutils literal notranslate"><span class="pre">special</span></code> ，已分组的类别列另有 <code class="docutils literal notranslate"><span class="pre">groups</span></code> ， <code class="docutils literal notranslate"><span class="pre">missing</span></code> 中的列另有 <code class="docutils literal notranslate"><span class="pre">missing</span></code> 。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">special</span></code></p></td>
+<td><p>该列特殊值编码的列表。每个数值列都有这个键，列表可以为空；类别列只在有编码时才有这个键（格式版本 3）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missing</span></code></p></td>
+<td><p>接收该列缺失值的组所对应的取值（格式版本 3）。这样的列的 WOE 表没有 <code class="docutils literal notranslate"><span class="pre">null</span></code> 组。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">groups</span></code></p></td>
+<td><p>每组一项，按顺序排列，包含其标签 <code class="docutils literal notranslate"><span class="pre">group</span></code> 和类别列表 <code class="docutils literal notranslate"><span class="pre">categories</span></code> 。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">table</span></code></p></td>
+<td><p>每个分组一项，包含其标签 <code class="docutils literal notranslate"><span class="pre">bin</span></code> 和 <a class="reference internal" href="../api/woe.html#kivi.woe.woe_table" title="kivi.woe.woe_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">woe_table()</span></code></a> 的各列。数值列的区间用界定它的两个精确边界写出。编码只读取 <code class="docutils literal notranslate"><span class="pre">bin</span></code> 和 <code class="docutils literal notranslate"><span class="pre">woe</span></code> ；其他列描述拟合结果，按写入时的内容加载，每一项的键都必须相同。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>JSON 没有无穷数值，在某些语言中也无法区分标签的类型，因此标签和边界按以下方式写出：</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>取值</p></th>
+<th class="head"><p>JSON</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>字符串、整数和布尔值</p></td>
+<td><p>按原样写出： <code class="docutils literal notranslate"><span class="pre">&quot;yes&quot;</span></code> 、 <code class="docutils literal notranslate"><span class="pre">1</span></code> 、 <code class="docutils literal notranslate"><span class="pre">true</span></code> 。</p></td>
+</tr>
+<tr class="row-odd"><td><p>浮点数</p></td>
+<td><p>带小数点或指数，例如 <code class="docutils literal notranslate"><span class="pre">1.0</span></code> ，以便与整数区分。</p></td>
+</tr>
+<tr class="row-even"><td><p>无穷数值</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;float&quot;:</span> <span class="pre">&quot;inf&quot;}</span></code> 和 <code class="docutils literal notranslate"><span class="pre">{&quot;float&quot;:</span> <span class="pre">&quot;-inf&quot;}</span></code> 。</p></td>
+</tr>
+<tr class="row-odd"><td><p>区间</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;interval&quot;:</span> <span class="pre">[left,</span> <span class="pre">right],</span> <span class="pre">&quot;closed&quot;:</span> <span class="pre">&quot;right&quot;}</span></code> 。</p></td>
+</tr>
+<tr class="row-even"><td><p>缺失组</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code> 。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>类别列的标签必须是字符串、整数、浮点数、布尔值或区间； <a class="reference internal" href="../api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_spec()</span></code></a> 会拒绝其他标签，例如日期。 <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.from_json" title="kivi.spec.BinningSpec.from_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_json()</span></code></a> 会检查每个值，并拒绝文本中的 <code class="docutils literal notranslate"><span class="pre">NaN</span></code> 或 <code class="docutils literal notranslate"><span class="pre">Infinity</span></code> ，因此损坏的文件会报错，而不会编码出错误的值。</p>
+<p>表中的区间标签来自 <code class="docutils literal notranslate"><span class="pre">pandas.cut</span></code> ，其边界为便于显示而经过舍入。文件改用两个精确边界写出数值列的每个区间， <code class="docutils literal notranslate"><span class="pre">from_json</span></code> 再把它们还原为 <code class="docutils literal notranslate"><span class="pre">pandas.cut</span></code> 的标签：</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">production</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">][</span><span class="mi">2</span><span class="p">])</span>
+<span class="go">125.70000000000016</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">production</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"balance"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="go">Interval(68.75, 125.7, closed='right')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">production</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">"variables"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"table"</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">"bin"</span><span class="p">]</span>
+<span class="go">{'interval': [68.75, 125.70000000000016], 'closed': 'right'}</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>在 kivi 之外读取该文件的软件应使用 <code class="docutils literal notranslate"><span class="pre">edges</span></code> 分箱，像 <a class="reference internal" href="../api/binning.html#kivi.binning.cut" title="kivi.binning.cut"><code class="xref py py-func docutils literal notranslate"><span class="pre">kivi.binning.cut()</span></code></a> 一样先匹配 <code class="docutils literal notranslate"><span class="pre">special</span></code> 编码再匹配区间，并按两个边界找到每个区间对应的行。开发样本中没有观测值的区间没有对应的行。区间为左开右闭。不属于特殊值编码的无穷值不落入任何组， <a class="reference internal" href="../api/spec.html#kivi.spec.BinningSpec.woe_transform" title="kivi.spec.BinningSpec.woe_transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">woe_transform()</span></code></a> 把它视为未见分组。对于已分组的列，先在 <code class="docutils literal notranslate"><span class="pre">groups</span></code> 中查到每个取值的类别所属的组，再找到该组对应的行； <code class="docutils literal notranslate"><span class="pre">groups</span></code> 中没有列出的类别视为未见类别。缺失值属于 <code class="docutils literal notranslate"><span class="pre">null</span></code> 行；如果该列有 <code class="docutils literal notranslate"><span class="pre">missing</span></code> ，则属于该取值所在的组。</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="rules.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">政策规则</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="psi.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">群体稳定性指标</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#screening-the-candidates">筛选候选变量</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-binning-of-each-column">为每一列选择分箱方式</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grouping-categorical-columns">对类别列分组</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#putting-missing-values-in-a-group">把缺失值放入某一组</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reviewing-and-adjusting-the-bins">检查和调整分箱</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#grouping-and-encoding-a-sample">对样本分组和编码</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeping-the-model-variables">保留模型变量</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-loading-a-specification">保存和加载分箱方案</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-format">格式</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

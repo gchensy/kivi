@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>API reference &#8212; kivi</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/kivi.css?v=3feb58ef" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=533fed6b"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/kivi-mark.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Conventions" href="api/conventions.html" />
+    <link rel="prev" title="Example data" href="user_guide/datasets.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.12.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/kivi-mark.svg" class="logo__image only-light" alt="kivi"/>
+    <img src="_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi"/>
+  
+  
+    <p class="title logo__title">kivi</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi 1.12.0">1.12.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tutorial/index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="release/index.html">
+    Release notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="zh-CN"
+   hreflang="zh-CN"
+   href="../zh/api.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>中文</span>
+</a></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tutorial/index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="release/index.html">
+    Release notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="zh-CN"
+   hreflang="zh-CN"
+   href="../zh/api.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>中文</span>
+</a></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">API reference</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="api-reference">
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
+<p>Import each function from its module, as in <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">kivi.woe</span> <span class="pre">import</span> <span class="pre">woe_table</span></code>. <a class="reference internal" href="api/conventions.html"><span class="doc">Conventions</span></a> describes the rules that every function follows for its arguments, results and errors, <a class="reference internal" href="api/compatibility.html"><span class="doc">Compatibility</span></a> what a release may change and how it announces the change, and <a class="reference internal" href="api/glossary.html"><span class="doc">Glossary</span></a> defines the terms of the guides. Each of the other pages documents one module, in the order of the user guide; the sections below list the functions and classes of each module, with the first line of their documentation.</p>
+<div class="toctree-wrapper compound">
+</div>
+<section id="time-window-features">
+<h2>Time-window features<a class="headerlink" href="#time-window-features" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/features.html#module-kivi.features" title="kivi.features"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.features</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/features.html#kivi.features.window_features" title="kivi.features.window_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">window_features</span></code></a>(events, observations, *, id, ...)</p></td>
+<td><p>Aggregate the events of each entity over windows before an observation time.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/features.html#kivi.features.panel_features" title="kivi.features.panel_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel_features</span></code></a>(panel, observations, *, id, ...)</p></td>
+<td><p>Summarize the monthly repayment status of each entity before an observation time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/features.html#kivi.features.FeatureSpec" title="kivi.features.FeatureSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureSpec</span></code></a>(id, observation_time[, events, ...])</p></td>
+<td><p>Definitions of time-window features, to compute them the same way again.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="univariate-profile">
+<h2>Univariate profile<a class="headerlink" href="#univariate-profile" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/univariate.html#module-kivi.univariate" title="kivi.univariate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.univariate</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/univariate.html#kivi.univariate.profile_table" title="kivi.univariate.profile_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profile_table</span></code></a>(frame[, target, columns, ...])</p></td>
+<td><p>Summarize each column of a data frame in one row.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="binning">
+<h2>Binning<a class="headerlink" href="#binning" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/binning.html#module-kivi.binning" title="kivi.binning"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.binning</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.bin_edges" title="kivi.binning.bin_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bin_edges</span></code></a>(values[, bins, method, special, ...])</p></td>
+<td><p>Fit numeric bin edges on a reference sample.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.cut" title="kivi.binning.cut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cut</span></code></a>(values, edges, *[, special])</p></td>
+<td><p>Assign values to bins, with a separate group for each special value.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.chimerge_edges" title="kivi.binning.chimerge_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chimerge_edges</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>Fit edges by merging adjacent quantile bins with ChiMerge.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.tree_edges" title="kivi.binning.tree_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tree_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>Fit edges with the splits of a decision tree on one variable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.ks_edges" title="kivi.binning.ks_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ks_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>Fit edges by splitting the values where the classes separate most (Best-KS).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.monotonic_edges" title="kivi.binning.monotonic_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monotonic_edges</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>Fit edges by merging adjacent quantile bins until the WOE is monotonic.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.optimal_edges" title="kivi.binning.optimal_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optimal_edges</span></code></a>(values, target, *[, max_bins, ...])</p></td>
+<td><p>Fit the edges with the largest information value under constraints.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.variance_edges" title="kivi.binning.variance_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">variance_edges</span></code></a>(values, response, *[, ...])</p></td>
+<td><p>Fit the edges that best separate the means of a continuous response.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.category_groups" title="kivi.binning.category_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">category_groups</span></code></a>(values, *[, min_share, ...])</p></td>
+<td><p>Fit a grouping that pools the rare categories of a reference sample.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.chimerge_groups" title="kivi.binning.chimerge_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chimerge_groups</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>Fit a grouping that merges categories with similar event rates by ChiMerge.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.ordinal_groups" title="kivi.binning.ordinal_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ordinal_groups</span></code></a>(values, target, *[, ...])</p></td>
+<td><p>Fit the grouping of adjacent levels with the largest information value under constraints.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/binning.html#kivi.binning.group_categories" title="kivi.binning.group_categories"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_categories</span></code></a>(values, groups, *[, unseen])</p></td>
+<td><p>Assign category labels to the groups of a fitted grouping.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="weight-of-evidence-and-information-value">
+<h2>Weight of evidence and information value<a class="headerlink" href="#weight-of-evidence-and-information-value" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/woe.html#module-kivi.woe" title="kivi.woe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.woe</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_table" title="kivi.woe.woe_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_table</span></code></a>(groups, target, *[, smoothing, ...])</p></td>
+<td><p>Compute weight of evidence and information value for observed groups.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_transform" title="kivi.woe.woe_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_transform</span></code></a>(groups, table, *[, unseen])</p></td>
+<td><p>Replace each group with its weight of evidence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe" title="kivi.woe.woe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe</span></code></a>(event_counts, non_event_counts, *[, ...])</p></td>
+<td><p>Compute the weight of evidence of each group from its counts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.iv" title="kivi.woe.iv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iv</span></code></a>(event_counts, non_event_counts, *[, ...])</p></td>
+<td><p>Compute the information value from counts per group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/woe.html#kivi.woe.woe_trend" title="kivi.woe.woe_trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_trend</span></code></a>(table)</p></td>
+<td><p>Name the shape of the WOE over the bins of a numeric variable.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="variable-selection">
+<h2>Variable selection<a class="headerlink" href="#variable-selection" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/selection.html#module-kivi.selection" title="kivi.selection"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.selection</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.correlation_filter" title="kivi.selection.correlation_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correlation_filter</span></code></a>(X, *[, method, ...])</p></td>
+<td><p>Drop one variable of each strongly correlated pair.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.vif" title="kivi.selection.vif"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vif</span></code></a>(X)</p></td>
+<td><p>Compute the variance inflation factor of each variable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.vif_filter" title="kivi.selection.vif_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vif_filter</span></code></a>(X, *[, threshold, priority])</p></td>
+<td><p>Drop the variable with the largest VIF until no VIF exceeds a threshold.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.logistic_regression" title="kivi.selection.logistic_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logistic_regression</span></code></a>(X, target, *[, weights])</p></td>
+<td><p>Fit a logistic regression and test each coefficient.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.stepwise" title="kivi.selection.stepwise"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stepwise</span></code></a>(X, target, *[, p_enter, p_remove, ...])</p></td>
+<td><p>Select variables for a logistic regression by their p-values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.selection_path" title="kivi.selection.selection_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_path</span></code></a>(X, target, *[, order, ...])</p></td>
+<td><p>Fit a logistic regression on each leading part of an order of variables.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/selection.html#kivi.selection.SeparationError" title="kivi.selection.SeparationError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SeparationError</span></code></a></p></td>
+<td><p>The classes are separated, so the logistic regression has no estimates.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="reject-inference">
+<h2>Reject inference<a class="headerlink" href="#reject-inference" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/reject_inference.html#module-kivi.reject_inference" title="kivi.reject_inference"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.reject_inference</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.fuzzy_augmentation" title="kivi.reject_inference.fuzzy_augmentation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fuzzy_augmentation</span></code></a>(probability, *[, factor])</p></td>
+<td><p>Split each rejected applicant into a bad and a good row with fractional weights.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.parceling" title="kivi.reject_inference.parceling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parceling</span></code></a>(score, target, reject_score, *[, ...])</p></td>
+<td><p>Label rejected applicants bad or good at the bad rate of their score band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/reject_inference.html#kivi.reject_inference.reweighting" title="kivi.reject_inference.reweighting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reweighting</span></code></a>(score, reject_score, *[, bins])</p></td>
+<td><p>Weight accepted applicants to stand in for the rejected applicants of their score band.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="scorecard">
+<h2>Scorecard<a class="headerlink" href="#scorecard" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/scorecard.html#module-kivi.scorecard" title="kivi.scorecard"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.scorecard</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.score_scaling" title="kivi.scorecard.score_scaling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_scaling</span></code></a>(*, pdo, base_score, base_odds)</p></td>
+<td><p>Return the factor and offset that turn log odds into a score.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.pd_to_score" title="kivi.scorecard.pd_to_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pd_to_score</span></code></a>(probability, *, pdo, base_score, ...)</p></td>
+<td><p>Convert event probabilities to scorecard scores.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.score_to_pd" title="kivi.scorecard.score_to_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_to_pd</span></code></a>(score, *, pdo, base_score, base_odds)</p></td>
+<td><p>Convert scorecard scores to event probabilities.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.points_table" title="kivi.scorecard.points_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">points_table</span></code></a>(tables, coefficients, ...)</p></td>
+<td><p>Turn a logistic regression on WOE values into points for each group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.woe_to_points" title="kivi.scorecard.woe_to_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_to_points</span></code></a>(woe, coefficients, intercept, ...)</p></td>
+<td><p>Give each applicant the points of each variable from its WOE values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.reason_codes" title="kivi.scorecard.reason_codes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reason_codes</span></code></a>(points, table, *[, top, atol, ...])</p></td>
+<td><p>Name the variables that cost each applicant the most points.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/scorecard.html#kivi.scorecard.ScorecardSpec" title="kivi.scorecard.ScorecardSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ScorecardSpec</span></code></a>(binning, table, *, pdo, ...[, ...])</p></td>
+<td><p>A whole scorecard, to score, calibrate and grade any sample the same way.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="expert-scorecards">
+<h2>Expert scorecards<a class="headerlink" href="#expert-scorecards" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/expert.html#module-kivi.expert" title="kivi.expert"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.expert</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.ahp_weights" title="kivi.expert.ahp_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ahp_weights</span></code></a>(matrix, *[, method, rtol])</p></td>
+<td><p>Weigh factors from a pairwise comparison matrix, as the analytic hierarchy process does.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.ahp_consistency" title="kivi.expert.ahp_consistency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ahp_consistency</span></code></a>(matrix, *[, rtol])</p></td>
+<td><p>Measure how consistent the judgments of a pairwise comparison matrix are.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/expert.html#kivi.expert.combine_weights" title="kivi.expert.combine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_weights</span></code></a>(parent, children)</p></td>
+<td><p>Combine the weights of factors and of their sub-factors into global weights.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="model-performance">
+<h2>Model performance<a class="headerlink" href="#model-performance" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/metrics.html#module-kivi.metrics" title="kivi.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.metrics</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_auc" title="kivi.metrics.roc_auc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_auc</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>Compute the area under the ROC curve of a score.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.gini" title="kivi.metrics.gini"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gini</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>Compute the Gini coefficient of a score.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.ks" title="kivi.metrics.ks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ks</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>Compute the Kolmogorov-Smirnov statistic of a score.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_table" title="kivi.metrics.roc_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_table</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>Tabulate the ROC curve of a score, with one row per distinct score.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.roc_auc_interval" title="kivi.metrics.roc_auc_interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_auc_interval</span></code></a>(score, target, *[, level, ...])</p></td>
+<td><p>Estimate the standard error and a confidence interval of the AUC.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.delong_test" title="kivi.metrics.delong_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delong_test</span></code></a>(current, new, target, *[, ...])</p></td>
+<td><p>Test whether two scores of the same observations have the same AUC.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.generalized_auc" title="kivi.metrics.generalized_auc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generalized_auc</span></code></a>(estimated, realized, *[, ...])</p></td>
+<td><p>Measure how well estimated segments rank realized ones, with a standard error.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.gains_table" title="kivi.metrics.gains_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gains_table</span></code></a>(score, target, *[, bins, weights])</p></td>
+<td><p>Summarize events by score band, from the highest scores to the lowest.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.brier_score" title="kivi.metrics.brier_score"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brier_score</span></code></a>(probability, target, *[, weights])</p></td>
+<td><p>Compute the Brier score of predicted event probabilities.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/metrics.html#kivi.metrics.expected_maximum_profit" title="kivi.metrics.expected_maximum_profit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_maximum_profit</span></code></a>(score, target, *[, ...])</p></td>
+<td><p>Compute the expected maximum profit of a credit score.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="calibration">
+<h2>Calibration<a class="headerlink" href="#calibration" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/calibration.html#module-kivi.calibration" title="kivi.calibration"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.calibration</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.prior_correction" title="kivi.calibration.prior_correction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prior_correction</span></code></a>(probability, *, ...)</p></td>
+<td><p>Correct event probabilities for a development sample with another event rate.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.corrected_intercept" title="kivi.calibration.corrected_intercept"><code class="xref py py-obj docutils literal notranslate"><span class="pre">corrected_intercept</span></code></a>(intercept, *, ...)</p></td>
+<td><p>Correct a logistic intercept for a development sample with another event rate.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.central_tendency_shift" title="kivi.calibration.central_tendency_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">central_tendency_shift</span></code></a>(probability, *, ...)</p></td>
+<td><p>Find the shift of the log odds that brings the mean PD to a central tendency.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.quasi_moment_fit" title="kivi.calibration.quasi_moment_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quasi_moment_fit</span></code></a>(score, *, central_tendency, ...)</p></td>
+<td><p>Fit a logistic PD curve to a central tendency and an accuracy ratio.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.long_run_interval" title="kivi.calibration.long_run_interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">long_run_interval</span></code></a>(table, *[, level, lags])</p></td>
+<td><p>Estimate the long-run average default rate of each grade with a confidence interval.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.calibration_table" title="kivi.calibration.calibration_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibration_table</span></code></a>(groups, target, probability, *)</p></td>
+<td><p>Compare the predicted and observed event rates of each group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.binomial_test" title="kivi.calibration.binomial_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">binomial_test</span></code></a>(event, total, probability)</p></td>
+<td><p>Test whether each grade has more events than its probability predicts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.jeffreys_test" title="kivi.calibration.jeffreys_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jeffreys_test</span></code></a>(event, total, probability)</p></td>
+<td><p>Test each grade's probability against its event rate with the Jeffreys prior.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.hosmer_lemeshow" title="kivi.calibration.hosmer_lemeshow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hosmer_lemeshow</span></code></a>(event, total, probability, *)</p></td>
+<td><p>Test the calibration of all groups at once with the Hosmer-Lemeshow statistic.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.spiegelhalter_test" title="kivi.calibration.spiegelhalter_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spiegelhalter_test</span></code></a>(probability, target, *[, ...])</p></td>
+<td><p>Test the calibration of individual probabilities with Spiegelhalter's z statistic.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.brier_decomposition" title="kivi.calibration.brier_decomposition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brier_decomposition</span></code></a>(groups, target, ...[, ...])</p></td>
+<td><p>Split the Brier score into reliability, resolution, uncertainty and two within-group terms.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.herfindahl_index" title="kivi.calibration.herfindahl_index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">herfindahl_index</span></code></a>(counts, *[, normalize])</p></td>
+<td><p>Measure how concentrated a portfolio is across grades.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.concentration_test" title="kivi.calibration.concentration_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concentration_test</span></code></a>(counts, *[, ...])</p></td>
+<td><p>Test whether the grades of a rating scale are more concentrated than at development.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.backtest_table" title="kivi.calibration.backtest_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backtest_table</span></code></a>(groups, realized, estimated, *)</p></td>
+<td><p>Back-test continuous estimates, such as LGDs or CCFs, against realized values.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.master_scale" title="kivi.calibration.master_scale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">master_scale</span></code></a>(probability, *[, boundary, labels])</p></td>
+<td><p>Build a master scale from the PD of each grade.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.fit_grade_pd" title="kivi.calibration.fit_grade_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_grade_pd</span></code></a>(event, total, *[, smoothing])</p></td>
+<td><p>Fit the PD of each grade to observed default rates, log-linear in the grade.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.assign_grades" title="kivi.calibration.assign_grades"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_grades</span></code></a>(probability, scale)</p></td>
+<td><p>Give each predicted PD the grade of a master scale.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.platt_fit" title="kivi.calibration.platt_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platt_fit</span></code></a>(score, target, *[, weights])</p></td>
+<td><p>Fit Platt scaling, a logistic curve from a score to event probabilities.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.platt_predict" title="kivi.calibration.platt_predict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platt_predict</span></code></a>(score, slope, intercept)</p></td>
+<td><p>Turn scores into event probabilities with a fitted Platt scaling.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.isotonic_fit" title="kivi.calibration.isotonic_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isotonic_fit</span></code></a>(score, target, *[, weights, ...])</p></td>
+<td><p>Fit an isotonic calibration, a step function from a score to event probabilities.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/calibration.html#kivi.calibration.isotonic_predict" title="kivi.calibration.isotonic_predict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isotonic_predict</span></code></a>(score, edges, probability)</p></td>
+<td><p>Give each score the probability of its band from an isotonic calibration.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="lgd-and-ead">
+<h2>LGD and EAD<a class="headerlink" href="#lgd-and-ead" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/lgd.html#module-kivi.lgd" title="kivi.lgd"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.lgd</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.workout_lgd" title="kivi.lgd.workout_lgd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">workout_lgd</span></code></a>(loan, default_date, ead, ...)</p></td>
+<td><p>Compute the realized LGD of defaulted loans from their workout cash flows.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.conversion_factor" title="kivi.lgd.conversion_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conversion_factor</span></code></a>(ead, drawn, limit)</p></td>
+<td><p>Compute the realized credit conversion factor of each credit line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.lgd_table" title="kivi.lgd.lgd_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgd_table</span></code></a>(groups, lgd, *[, floor, weights])</p></td>
+<td><p>Summarize realized LGDs by group.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lgd.html#kivi.lgd.fractional_regression" title="kivi.lgd.fractional_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fractional_regression</span></code></a>(X, response, *[, weights])</p></td>
+<td><p>Fit a fractional logit regression of a response between 0 and 1.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="credit-strategy">
+<h2>Credit strategy<a class="headerlink" href="#credit-strategy" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/strategy.html#module-kivi.strategy" title="kivi.strategy"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.strategy</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.cutoff_table" title="kivi.strategy.cutoff_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cutoff_table</span></code></a>(score, target, *[, cutoffs, ...])</p></td>
+<td><p>Summarize the approved book and the rejected events at each cut-off.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.confusion_table" title="kivi.strategy.confusion_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">confusion_table</span></code></a>(score, target, *[, cutoffs, ...])</p></td>
+<td><p>Count the declined events and non-events at each cut-off, with precision, recall and F1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.swap_set" title="kivi.strategy.swap_set"><code class="xref py py-obj docutils literal notranslate"><span class="pre">swap_set</span></code></a>(current, new[, target, weights])</p></td>
+<td><p>Compare the decisions of a current and a new score at their cut-offs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.expected_loss" title="kivi.strategy.expected_loss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_loss</span></code></a>(probability, lgd, ead)</p></td>
+<td><p>Compute the expected loss of each exposure from its PD, LGD and EAD.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/strategy.html#kivi.strategy.expected_loss_table" title="kivi.strategy.expected_loss_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_loss_table</span></code></a>(groups, probability, ...)</p></td>
+<td><p>Summarize exposure and expected loss by grade or other group.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="policy-rules">
+<h2>Policy rules<a class="headerlink" href="#policy-rules" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/rules.html#module-kivi.rules" title="kivi.rules"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.rules</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_candidates" title="kivi.rules.rule_candidates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_candidates</span></code></a>(frame, target, *[, columns, ...])</p></td>
+<td><p>Search each numeric column for thresholds that make a risky policy rule.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.apply_rules" title="kivi.rules.apply_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_rules</span></code></a>(frame, rules, *[, special])</p></td>
+<td><p>Turn threshold rules, such as the candidates of <cite>rule_candidates</cite>, into rule columns.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_table" title="kivi.rules.rule_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_table</span></code></a>(rules[, target, weights])</p></td>
+<td><p>Count the hits of each rule, those it alone hits and, with a target, their events.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/rules.html#kivi.rules.rule_set_table" title="kivi.rules.rule_set_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_set_table</span></code></a>(rules[, target, weights])</p></td>
+<td><p>Apply the rules in order and summarize what each adds and what they leave approved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="binning-specifications">
+<h2>Binning specifications<a class="headerlink" href="#binning-specifications" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/spec.html#module-kivi.spec" title="kivi.spec"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.spec</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/spec.html#kivi.spec.fit_spec" title="kivi.spec.fit_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_spec</span></code></a>(frame, target, *[, columns, ...])</p></td>
+<td><p>Fit the binning and WOE of every column of a development sample.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/spec.html#kivi.spec.BinningSpec" title="kivi.spec.BinningSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BinningSpec</span></code></a>(kinds, edges, special, tables, ...)</p></td>
+<td><p>Binning and WOE encoding of every column, fitted on a development sample.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="population-stability-index">
+<h2>Population stability index<a class="headerlink" href="#population-stability-index" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/stability.html#module-kivi.stability" title="kivi.stability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.stability</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.psi_table" title="kivi.stability.psi_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi_table</span></code></a>(reference, current, *[, ...])</p></td>
+<td><p>Compare two samples using their population stability index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.psi" title="kivi.stability.psi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi</span></code></a>(reference_counts, current_counts, *[, ...])</p></td>
+<td><p>Compute the population stability index from counts per group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/stability.html#kivi.stability.csi_table" title="kivi.stability.csi_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">csi_table</span></code></a>(reference, current, points, *[, ...])</p></td>
+<td><p>Measure how much a variable's shift moves the average score.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="model-monitoring">
+<h2>Model monitoring<a class="headerlink" href="#model-monitoring" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/monitoring.html#module-kivi.monitoring" title="kivi.monitoring"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.monitoring</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.monitoring_table" title="kivi.monitoring.monitoring_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_table</span></code></a>(score, period[, target, ...])</p></td>
+<td><p>Monitor the population, event rate, discrimination and stability of a score.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.stability_table" title="kivi.monitoring.stability_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stability_table</span></code></a>(groups, period, *[, ...])</p></td>
+<td><p>Monitor the population stability of grouped variables over time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/monitoring.html#kivi.monitoring.information_table" title="kivi.monitoring.information_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">information_table</span></code></a>(groups, target, period, *)</p></td>
+<td><p>Monitor the information value of grouped variables over time.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="regulatory-capital">
+<h2>Regulatory capital<a class="headerlink" href="#regulatory-capital" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/capital.html#module-kivi.capital" title="kivi.capital"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.capital</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.asset_correlation" title="kivi.capital.asset_correlation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asset_correlation</span></code></a>(probability, *, asset_class)</p></td>
+<td><p>Compute the asset correlation of the IRB risk-weight function.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.capital_requirement" title="kivi.capital.capital_requirement"><code class="xref py py-obj docutils literal notranslate"><span class="pre">capital_requirement</span></code></a>(probability, lgd, *, ...)</p></td>
+<td><p>Compute the capital requirement K of the IRB approach, as a share of the exposure.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.conditional_pd" title="kivi.capital.conditional_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_pd</span></code></a>(probability, *, correlation)</p></td>
+<td><p>Compute the PD of the one-factor model given the state of the economy.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.systematic_factor" title="kivi.capital.systematic_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">systematic_factor</span></code></a>(default_rate, probability, ...)</p></td>
+<td><p>Compute the systematic factor that an observed default rate implies.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.vasicek_fit" title="kivi.capital.vasicek_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vasicek_fit</span></code></a>(default_rate)</p></td>
+<td><p>Estimate the long-run PD and the asset correlation from a series of default rates.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/capital.html#kivi.capital.most_prudent_pd" title="kivi.capital.most_prudent_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">most_prudent_pd</span></code></a>(event, total, *[, level, ...])</p></td>
+<td><p>Compute the most prudent upper bounds of Pluto and Tasche for the PD of each grade.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vintage-and-roll-rate-analysis">
+<h2>Vintage and roll-rate analysis<a class="headerlink" href="#vintage-and-roll-rate-analysis" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/vintage.html#module-kivi.vintage" title="kivi.vintage"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.vintage</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.delinquency_panel" title="kivi.vintage.delinquency_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delinquency_panel</span></code></a>(loan, due_date, ...[, ...])</p></td>
+<td><p>Build a monthly delinquency panel from instalment schedules and payments.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.vintage_table" title="kivi.vintage.vintage_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vintage_table</span></code></a>(loan, cohort, month_on_book, ...)</p></td>
+<td><p>Tabulate the cumulative bad rate of each cohort by month on book.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.default_rate_table" title="kivi.vintage.default_rate_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_rate_table</span></code></a>(loan, month, grade, ...)</p></td>
+<td><p>Tabulate the one-year default rate of each grade by the cohort approach.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.transition_matrix" title="kivi.vintage.transition_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_matrix</span></code></a>(before, after, *[, ...])</p></td>
+<td><p>Count the movements of entities between two states.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.roll_rates" title="kivi.vintage.roll_rates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roll_rates</span></code></a>(before, after, *[, states, weights])</p></td>
+<td><p>Compute the share of each state's entities that rolled to the next state.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.migration_bandwidth" title="kivi.vintage.migration_bandwidth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">migration_bandwidth</span></code></a>(before, after, *, grades)</p></td>
+<td><p>Measure how far customers migrate between rating grades, upwards and downwards.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/vintage.html#kivi.vintage.migration_test" title="kivi.vintage.migration_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">migration_test</span></code></a>(before, after, *, grades[, ...])</p></td>
+<td><p>Test whether the migration frequencies fall away from the diagonal of the matrix.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="lifetime-pd-and-expected-credit-loss">
+<h2>Lifetime PD and expected credit loss<a class="headerlink" href="#lifetime-pd-and-expected-credit-loss" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/lifetime.html#module-kivi.lifetime" title="kivi.lifetime"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.lifetime</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.convert_pd" title="kivi.lifetime.convert_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_pd</span></code></a>(probability, *, kind, to)</p></td>
+<td><p>Convert a PD term structure between cumulative, marginal and conditional PDs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.transition_pd" title="kivi.lifetime.transition_pd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_pd</span></code></a>(matrix, *, horizons[, ...])</p></td>
+<td><p>Project the cumulative PD of each state from a transition matrix.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.conditional_matrix" title="kivi.lifetime.conditional_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_matrix</span></code></a>(matrix, *, correlation, ...)</p></td>
+<td><p>Shift a transition matrix to the state of the economy in a one-factor model.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.matrix_factor" title="kivi.lifetime.matrix_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matrix_factor</span></code></a>(counts, matrix, *, correlation)</p></td>
+<td><p>Estimate the systematic factor of a period from its movements between states.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.matrix_correlation" title="kivi.lifetime.matrix_correlation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matrix_correlation</span></code></a>(counts, matrix, *[, ...])</p></td>
+<td><p>Estimate the asset correlation from the movements of several periods.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.survival_table" title="kivi.lifetime.survival_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_table</span></code></a>(duration, event, *[, ...])</p></td>
+<td><p>Estimate a cumulative PD term structure from censored and truncated accounts.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.expected_credit_loss" title="kivi.lifetime.expected_credit_loss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expected_credit_loss</span></code></a>(probability, lgd, ead, ...)</p></td>
+<td><p>Compute the 12-month or lifetime expected credit loss of each account.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.significant_increase" title="kivi.lifetime.significant_increase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">significant_increase</span></code></a>(probability, ...)</p></td>
+<td><p>Flag a significant increase in credit risk since initial recognition.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.assign_stages" title="kivi.lifetime.assign_stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_stages</span></code></a>(significant_increase[, ...])</p></td>
+<td><p>Allocate exposures to the three stages of IFRS 9.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/lifetime.html#kivi.lifetime.stage_table" title="kivi.lifetime.stage_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage_table</span></code></a>(stage, exposure, allowance, *[, ...])</p></td>
+<td><p>Summarize the exposure and the expected credit loss of each stage.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="charts">
+<h2>Charts<a class="headerlink" href="#charts" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/plotting.html#module-kivi.plotting" title="kivi.plotting"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.plotting</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.woe_chart" title="kivi.plotting.woe_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">woe_chart</span></code></a>(table, *[, line, ax])</p></td>
+<td><p>Draw the population share of each group with its event rate or WOE.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.correlation_chart" title="kivi.plotting.correlation_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correlation_chart</span></code></a>(matrix, *[, ax])</p></td>
+<td><p>Draw a correlation matrix as a heatmap with the value in each cell.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.roc_chart" title="kivi.plotting.roc_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roc_chart</span></code></a>(table, *[, ks, label, ax])</p></td>
+<td><p>Draw the ROC curve, with the largest gap between the two rates marked.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.precision_recall_chart" title="kivi.plotting.precision_recall_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">precision_recall_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>Draw the precision against the recall of every threshold of a score.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.gains_chart" title="kivi.plotting.gains_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gains_chart</span></code></a>(table, *[, ks, label, ax])</p></td>
+<td><p>Draw the cumulative shares of events and non-events by score band.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.distribution_chart" title="kivi.plotting.distribution_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distribution_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw the share of all non-events and of all events in each group side by side.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.calibration_chart" title="kivi.plotting.calibration_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibration_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>Draw the observed event rate of each group against its mean predicted PD.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.cutoff_chart" title="kivi.plotting.cutoff_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cutoff_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>Draw the event rate of the approved book against the approval rate.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.psi_chart" title="kivi.plotting.psi_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">psi_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw the reference and the current share of each group side by side.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.monitoring_chart" title="kivi.plotting.monitoring_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_chart</span></code></a>(table, *[, column, kind, ...])</p></td>
+<td><p>Draw one column of a monitoring report period by period.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.vintage_chart" title="kivi.plotting.vintage_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vintage_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw one curve per cohort of its cumulative bad rate by month on book.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.survival_chart" title="kivi.plotting.survival_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_chart</span></code></a>(table, *[, column, label, ax])</p></td>
+<td><p>Draw the cumulative PD or the survival curve of a survival table as steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.transition_chart" title="kivi.plotting.transition_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw a transition matrix as a heatmap with the value in each cell.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.rule_set_chart" title="kivi.plotting.rule_set_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_set_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw the share of the book that each rule declines and the approval rate left.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.profit_chart" title="kivi.plotting.profit_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">profit_chart</span></code></a>(table, *[, label, ax])</p></td>
+<td><p>Draw the profit against the approval rate and mark the best cut-off.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/plotting.html#kivi.plotting.lgd_chart" title="kivi.plotting.lgd_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgd_chart</span></code></a>(table, *[, ax])</p></td>
+<td><p>Draw the mean LGD of each group with its shares of zero and full losses.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="example-data">
+<h2>Example data<a class="headerlink" href="#example-data" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="api/datasets.html#module-kivi.datasets" title="kivi.datasets"><code class="xref py py-mod docutils literal notranslate"><span class="pre">kivi.datasets</span></code></a></p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.load_bank" title="kivi.datasets.load_bank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_bank</span></code></a>()</p></td>
+<td><p>Load 4,521 observations from UCI Bank Marketing.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_loan_panel" title="kivi.datasets.make_loan_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_loan_panel</span></code></a>(*[, n_loans, n_months, ...])</p></td>
+<td><p>Generate a synthetic monthly panel of instalment loans.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_applications" title="kivi.datasets.make_applications"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_applications</span></code></a>(*[, n_applicants, ...])</p></td>
+<td><p>Generate synthetic loan applications with an approval decision.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_transactions" title="kivi.datasets.make_transactions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_transactions</span></code></a>(applications, *, ...[, ...])</p></td>
+<td><p>Generate synthetic account transactions before the application dates.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_defaults" title="kivi.datasets.make_defaults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_defaults</span></code></a>(*[, n_defaults, rng])</p></td>
+<td><p>Generate synthetic defaulted loans with their exposures and workouts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/datasets.html#kivi.datasets.make_recoveries" title="kivi.datasets.make_recoveries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_recoveries</span></code></a>(defaults, *[, rng])</p></td>
+<td><p>Generate synthetic cash flows of the workouts of defaulted loans.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="user_guide/datasets.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Example data</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="api/conventions.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Conventions</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-window-features">Time-window features</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#univariate-profile">Univariate profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binning">Binning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#weight-of-evidence-and-information-value">Weight of evidence and information value</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variable-selection">Variable selection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reject-inference">Reject inference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scorecard">Scorecard</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#expert-scorecards">Expert scorecards</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-performance">Model performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">Calibration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lgd-and-ead">LGD and EAD</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#credit-strategy">Credit strategy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#policy-rules">Policy rules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#binning-specifications">Binning specifications</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#population-stability-index">Population stability index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-monitoring">Model monitoring</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regulatory-capital">Regulatory capital</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vintage-and-roll-rate-analysis">Vintage and roll-rate analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime-pd-and-expected-credit-loss">Lifetime PD and expected credit loss</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#charts">Charts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-data">Example data</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
