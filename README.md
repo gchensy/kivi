@@ -4,7 +4,7 @@
 
 # kivi
 
-**Credit risk modeling with pandas**
+**Open-source credit risk analytics**
 
 A toolkit for the whole scorecard project:<br>
 derive point-in-time features, screen and bin the variables, fit and scale the model, calibrate it, price the cut-offs, monitor and validate the model and provision for the loans it approves.
