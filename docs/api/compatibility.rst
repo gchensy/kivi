@@ -64,6 +64,9 @@ The index name, the column names and the order of the columns of every table are
    * - :func:`~kivi.stability.csi_table`
      - ``bin``
      - ``reference``, ``current``, ``reference_share``, ``current_share``, ``points``, ``csi``
+   * - :func:`~kivi.stability.comparison_table`
+     - ``bin``
+     - ``reference_count``, ``current_count``, ``reference_share``, ``current_share``, ``share_diff``, ``psi``, and with targets ``reference_event``, ``current_event``, ``reference_event_rate``, ``current_event_rate``, ``event_rate_diff``, ``reference_woe``, ``current_woe``, ``woe_diff``, ``reference_iv``, ``current_iv``, ``reference_lift``, ``current_lift``
    * - :func:`~kivi.calibration.calibration_table`
      - ``bin``
      - ``total``, ``event``, ``event_rate``, ``mean_probability``
@@ -253,7 +256,9 @@ The random indices of :func:`~kivi.expert.ahp_consistency`, the table of Tone (1
 Charts
 ------
 
-The functions of :mod:`kivi.plotting` keep the data that they draw from each table, which column goes on which axis, their arguments, the errors they raise and what they return: every function returns the ``matplotlib.axes.Axes`` it drew on, except :func:`~kivi.plotting.woe_chart`, the one chart with two y-axes, which returns the pair of Axes of its bars and its line. :func:`~kivi.plotting.rule_set_chart` draws its bars and its line on one axis and returns that Axes. Some charts promise more about their data:
+The functions of :mod:`kivi.plotting` keep the data that they draw from each table, which column goes on which axis, their arguments, the errors they raise and what they return: every function returns the ``matplotlib.axes.Axes`` it drew on, except :func:`~kivi.plotting.woe_chart` and :func:`~kivi.plotting.comparison_chart`, the charts with two y-axes, which return the pair of Axes of their bars and their lines. :func:`~kivi.plotting.rule_set_chart` draws its bars and its line on one axis and returns that Axes. Some charts promise more about their data:
+
+* :func:`~kivi.plotting.comparison_chart` draws ``reference_share`` and ``current_share`` as bars on the left axis, ``reference_<metric>`` and ``current_<metric>`` as lines on the right axis for ``metric`` in ``"event_rate"``, ``"woe"`` and ``"lift"``, and the total ``psi`` in the legend.
 
 * :func:`~kivi.plotting.distribution_chart` draws the shares of the raw ``non_event`` and ``event`` counts, not the smoothed share columns of a WOE table.
 * :func:`~kivi.plotting.precision_recall_chart` draws the rows of a ROC table that have a precision and a line at the precision of its last row, the event rate.

@@ -1,7 +1,7 @@
 Population stability index
 ==========================
 
-:func:`~kivi.stability.psi_table` compares the distribution of a variable in two samples, typically the development sample and a later monitoring sample. Group both samples with the same edges or labels before calling it. :func:`~kivi.stability.csi_table` measures how much such a change moves a scorecard's score; see :ref:`characteristic-stability`.
+:func:`~kivi.stability.psi_table` compares the distribution of a variable in two samples, typically the development sample and a later monitoring sample. Group both samples with the same edges or labels before calling it. :func:`~kivi.stability.csi_table` measures how much such a change moves a scorecard's score; see :ref:`characteristic-stability`. :func:`~kivi.stability.comparison_table` puts the shares, PSI and, when both samples have outcomes, the event rates, WOE, IV and lift of every group side by side; see :ref:`sample-comparison`.
 
 Stability is monitored once a model is in use, on samples grouped as its :doc:`binning specification <spec>` groups them. :doc:`monitoring` then repeats the PSI and the measures of :doc:`metrics` period by period.
 
@@ -208,7 +208,56 @@ age       0.5311 -0.4126
 
 A group without points, such as a category that the development sample did not have, raises an error unless ``unseen_points`` gives the points that its customers receive. These are points, not a WOE: if :func:`~kivi.woe.woe_transform` encoded the category with ``unseen=0.0``, pass the points of a WOE of 0, :func:`~kivi.scorecard.woe_to_points` of a one-row frame of zeros, which are the same for every variable.
 
+.. _sample-comparison:
+
+Sample comparison
+-----------------
+
+When both samples carry binary outcomes, such as a development sample and an out-of-time validation sample, :func:`~kivi.stability.comparison_table` puts population stability and risk performance in one table, bin by bin. Without targets it returns ``reference_count``, ``current_count``, ``reference_share``, ``current_share``, ``share_diff`` and ``psi``; with ``reference_target`` and ``current_target`` it appends the event counts, event rates, WOE, IV contributions and lift of both samples together with ``event_rate_diff`` and ``woe_diff``:
+
+>>> from kivi.stability import comparison_table
+>>> comparison = comparison_table(
+...     dev_groups["age"], mon_groups["age"], development["target"], monitoring["target"]
+... )
+>>> comparison[["reference_share", "current_share", "share_diff", "psi"]].round(4)
+              reference_share  current_share  share_diff     psi
+bin
+(-inf, 25.0]           0.0267         0.0204     -0.0063  0.0017
+(25.0, 35.0]           0.3460         0.3307     -0.0153  0.0007
+(35.0, 45.0]           0.3067         0.3077      0.0010  0.0000
+(45.0, 55.0]           0.2127         0.2288      0.0161  0.0012
+(55.0, 65.0]           0.0917         0.0901     -0.0016  0.0000
+(65.0, inf]            0.0163         0.0224      0.0060  0.0019
+>>> comparison[["reference_event_rate", "current_event_rate", "event_rate_diff"]].round(3)
+              reference_event_rate  current_event_rate  event_rate_diff
+bin
+(-inf, 25.0]                 0.225               0.161           -0.064
+(25.0, 35.0]                 0.113               0.113            0.001
+(35.0, 45.0]                 0.100               0.079           -0.021
+(45.0, 55.0]                 0.116               0.115           -0.001
+(55.0, 65.0]                 0.120               0.124            0.004
+(65.0, inf]                  0.286               0.500            0.214
+>>> comparison[["reference_woe", "current_woe", "woe_diff", "current_lift"]].round(3)
+              reference_woe  current_woe  woe_diff  current_lift
+bin
+(-inf, 25.0]          0.794        0.404    -0.390         1.418
+(25.0, 35.0]         -0.032       -0.004     0.028         0.996
+(35.0, 45.0]         -0.166       -0.402    -0.236         0.695
+(45.0, 55.0]         -0.000        0.012     0.012         1.011
+(55.0, 65.0]          0.038        0.099     0.060         1.091
+(65.0, inf]           1.115        2.053     0.939         4.396
+>>> print(f"IV: {comparison['reference_iv'].sum():.3f} -> {comparison['current_iv'].sum():.3f}")
+IV: 0.061 -> 0.223
+
+.. plot::
+   :alt: Reference and current shares of six age bins as bars, with their event rates on the left and WOE on the right
+   :caption: Side-by-side comparison of development and monitoring age bins drawn with ``comparison_chart``. Shares barely move (PSI 0.006), while the event rate and WOE of the oldest bin rise sharply.
+
+   kp.figure_comparison()
+
+Every share and PSI contribution matches :func:`~kivi.stability.psi_table`, each sample's event rate, WOE and IV contribution match :func:`~kivi.woe.woe_table` on that sample alone, and the lift matches :func:`~kivi.metrics.gains_table`. When a group appears in only one sample, its PSI shares are smoothed as in ``psi_table``, while its target columns in the absent sample stay NaN (with zero event count) so that every observed group keeps the exact WOE and IV of its sample. Pass the table to :func:`~kivi.plotting.comparison_chart` to plot the shares alongside ``event_rate``, ``woe`` or ``lift``, or to :func:`~kivi.plotting.psi_chart` when comparing without targets.
+
 Sample weights
 --------------
 
-For weighted samples, pass ``reference_weights`` and ``current_weights`` to :func:`~kivi.stability.psi_table`; the counts are then sums of weights. :func:`~kivi.stability.csi_table` takes the same two arguments, and its shares are then shares of the total weight of each sample.
+For weighted samples, pass ``reference_weights`` and ``current_weights`` to :func:`~kivi.stability.psi_table`; the counts are then sums of weights. :func:`~kivi.stability.csi_table` and :func:`~kivi.stability.comparison_table` take the same two arguments, and their counts, shares, rates, WOE, IV and lift are computed from the weighted sums.
