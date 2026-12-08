@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "API reference"
 msgstr "API 参考"
@@ -838,6 +838,16 @@ msgstr ""
 msgid "Measure how much a variable's shift moves the average score."
 msgstr "衡量变量分布的变化使平均分数移动了多少。"
 
+msgid ""
+":py:obj:`comparison_table <kivi.stability.comparison_table>`\\ \\(reference\\, current\\[\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`comparison_table <kivi.stability.comparison_table>`\\ \\(reference\\, current\\[\\, "
+"...\\]\\)"
+
+msgid "Compare two samples across the same groups side by side."
+msgstr "按相同分组并排比较两个样本。"
+
 msgid "Model monitoring"
 msgstr "模型监控"
 
@@ -1156,6 +1166,16 @@ msgid "Draw the reference and the current share of each group side by side."
 msgstr "并排绘制每个分组的基准占比和当前占比。"
 
 msgid ""
+":py:obj:`comparison_chart <kivi.plotting.comparison_chart>`\\ \\(table\\, \\*\\[\\, metric\\, "
+"ax\\]\\)"
+msgstr ""
+":py:obj:`comparison_chart <kivi.plotting.comparison_chart>`\\ \\(table\\, \\*\\[\\, metric\\, "
+"ax\\]\\)"
+
+msgid "Draw reference and current shares as bars with a risk metric as lines."
+msgstr "用柱形绘制基准与当前占比，并用折线绘制风险指标。"
+
+msgid ""
 ":py:obj:`monitoring_chart <kivi.plotting.monitoring_chart>`\\ \\(table\\, \\*\\[\\, column\\, "
 "kind\\, ...\\]\\)"
 msgstr ""
@@ -1204,6 +1224,101 @@ msgstr ":py:obj:`lgd_chart <kivi.plotting.lgd_chart>`\\ \\(table\\, \\*\\[\\, ax
 
 msgid "Draw the mean LGD of each group with its shares of zero and full losses."
 msgstr "绘制每个分组的平均 LGD，以及零损失和全额损失的占比。"
+
+msgid "Excel export"
+msgstr "Excel 导出"
+
+msgid ":py:obj:`CellRange <kivi.excel.CellRange>`\\ \\(sheet\\, first\\_row\\, first\\_col\\, ...\\)"
+msgstr ":py:obj:`CellRange <kivi.excel.CellRange>`\\ \\(sheet\\, first\\_row\\, first\\_col\\, ...\\)"
+
+msgid "Closed 0-based coordinates of a block written to a worksheet."
+msgstr "工作表中已写入区块的 0 基闭区间坐标。"
+
+msgid ":py:obj:`ColorScale <kivi.excel.ColorScale>`\\ \\(\\[low\\_color\\, mid\\_color\\, ...\\]\\)"
+msgstr ":py:obj:`ColorScale <kivi.excel.ColorScale>`\\ \\(\\[low\\_color\\, mid\\_color\\, ...\\]\\)"
+
+msgid "Two- or three-color heatmap conditional formatting rule."
+msgstr "双色或三色热力图条件格式规则。"
+
+msgid ":py:obj:`ColumnRule <kivi.excel.ColumnRule>`\\ \\(\\[num\\_format\\, align\\, width\\, ...\\]\\)"
+msgstr ":py:obj:`ColumnRule <kivi.excel.ColumnRule>`\\ \\(\\[num\\_format\\, align\\, width\\, ...\\]\\)"
+
+msgid "Explicit format and conditional formatting override for one column."
+msgstr "单列显式格式与条件格式覆写规则。"
+
+msgid ":py:obj:`DataBar <kivi.excel.DataBar>`\\ \\(\\[color\\, negative\\_color\\, solid\\, ...\\]\\)"
+msgstr ":py:obj:`DataBar <kivi.excel.DataBar>`\\ \\(\\[color\\, negative\\_color\\, solid\\, ...\\]\\)"
+
+msgid "Data-bar conditional formatting rule for numeric columns."
+msgstr "数值列的数据条条件格式规则。"
+
+msgid ":py:obj:`Theme <kivi.excel.Theme>`\\ \\(\\[font\\_name\\, font\\_size\\, text\\_color\\, ...\\]\\)"
+msgstr ":py:obj:`Theme <kivi.excel.Theme>`\\ \\(\\[font\\_name\\, font\\_size\\, text\\_color\\, ...\\]\\)"
+
+msgid "Visual theme for an Excel report, aligned with `kivi.plotting` colors."
+msgstr "与 `kivi.plotting` 配色对齐的 Excel 报告视觉主题。"
+
+msgid ""
+":py:obj:`ThresholdRule <kivi.excel.ThresholdRule>`\\ \\(operator\\, value\\[\\, bg\\_color\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`ThresholdRule <kivi.excel.ThresholdRule>`\\ \\(operator\\, value\\[\\, bg\\_color\\, "
+"...\\]\\)"
+
+msgid "Conditional highlight rule triggered by a cell's value."
+msgstr "基于单元格数值触发的条件高亮规则。"
+
+msgid ""
+":py:obj:`ExcelReport <kivi.excel.ExcelReport>`\\ \\(target\\, \\*\\[\\, theme\\, auto\\_format\\,"
+" ...\\]\\)"
+msgstr ""
+":py:obj:`ExcelReport <kivi.excel.ExcelReport>`\\ \\(target\\, \\*\\[\\, theme\\, auto\\_format\\,"
+" ...\\]\\)"
+
+msgid "Multi-sheet Excel report builder with automatic kivi formatting."
+msgstr "支持自动 kivi 语义格式化的多工作表 Excel 报告构建器。"
+
+msgid ":py:obj:`SheetWriter <kivi.excel.SheetWriter>`\\ \\(report\\, name\\, worksheet\\)"
+msgstr ":py:obj:`SheetWriter <kivi.excel.SheetWriter>`\\ \\(report\\, name\\, worksheet\\)"
+
+msgid "Flow- and anchor-based writer for one Excel worksheet."
+msgstr "单个 Excel 工作表的流式与定锚写入器。"
+
+msgid ""
+":py:obj:`write_table <kivi.excel.write_table>`\\ \\(table\\, target\\, \\*\\[\\, sheet\\_name\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`write_table <kivi.excel.write_table>`\\ \\(table\\, target\\, \\*\\[\\, sheet\\_name\\, "
+"...\\]\\)"
+
+msgid "Export a single kivi DataFrame or Series to a formatted Excel workbook."
+msgstr "将单个 kivi DataFrame 或 Series 导出为格式化 Excel 工作簿。"
+
+msgid ":py:obj:`write_workbook <kivi.excel.write_workbook>`\\ \\(sheets\\, target\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`write_workbook <kivi.excel.write_workbook>`\\ \\(sheets\\, target\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Export a mapping of named DataFrames or Series into one Excel workbook."
+msgstr "将命名 DataFrame 或 Series 的映射导出为一个 Excel 工作簿。"
+
+msgid ""
+":py:obj:`scorecard_report <kivi.excel.scorecard_report>`\\ \\(target\\, \\*\\[\\, scorecard\\, "
+"...\\]\\)"
+msgstr ""
+":py:obj:`scorecard_report <kivi.excel.scorecard_report>`\\ \\(target\\, \\*\\[\\, scorecard\\, "
+"...\\]\\)"
+
+msgid "Build a multi-sheet scorecard development and validation Excel report."
+msgstr "生成多工作表评分卡开发与验证 Excel 报告。"
+
+msgid ""
+":py:obj:`monitoring_report <kivi.excel.monitoring_report>`\\ \\(target\\, \\*\\[\\, monitoring\\,"
+" ...\\]\\)"
+msgstr ""
+":py:obj:`monitoring_report <kivi.excel.monitoring_report>`\\ \\(target\\, \\*\\[\\, monitoring\\,"
+" ...\\]\\)"
+
+msgid "Build a multi-sheet out-of-time monitoring and portfolio Excel report."
+msgstr "生成多工作表跨期监控与组合分析 Excel 报告。"
 
 msgid "Example data"
 msgstr "示例数据"
@@ -5097,13 +5212,16 @@ msgstr "支持的版本"
 msgid ""
 "kivi supports Python 3.11 or newer, NumPy 1.24 or newer and pandas 2.0 or newer, and its tests "
 "run on these oldest versions and on the newest releases. The charts of :mod:`kivi.plotting` also "
-"need matplotlib 3.7 or newer, which ``pip install \"kivi[plot]\"`` installs; no other module "
-"imports it. From 1.0, a minimum version rises only in a minor release, and the notes of the "
-"release before it announce the change. A patch release never raises a minimum."
+"need matplotlib 3.7 or newer, which ``pip install \"kivi[plot]\"`` installs, and Excel report "
+"export in :mod:`kivi.excel` needs xlsxwriter 3.1 or newer, which ``pip install \"kivi[excel]\"`` "
+"installs (add ``plot`` to embed figures); no other module imports either library. From 1.0, a "
+"minimum version rises only in a minor release, and the notes of the release before it announce "
+"the change. A patch release never raises a minimum."
 msgstr ""
 "kivi 支持 Python 3.11 或更高版本、NumPy 1.24 或更高版本，以及 pandas 2.0 或更高版本，其测试同时在这些最低版本和最新版本上运行。 "
-":mod:`kivi.plotting` 的图表还需要 matplotlib 3.7 或更高版本，可用 ``pip install \"kivi[plot]\"`` 安装；其他模块都不导入它。从"
-" 1.0 起，最低版本只会在次版本中提高，并由前一个版本的版本说明预先公布。补丁版本从不提高最低版本。"
+":mod:`kivi.plotting` 的图表还需要 matplotlib 3.7 或更高版本，可用 ``pip install \"kivi[plot]\"`` 安装； "
+":mod:`kivi.excel` 的 Excel 报告导出需要 xlsxwriter 3.1 或更高版本，可用 ``pip install \"kivi[excel]\"`` "
+"安装（如需嵌入图表，再加 ``plot`` ）；其他模块都不导入这两个库。从 1.0 起，最低版本只会在次版本中提高，并由前一个版本的版本说明预先公布。补丁版本从不提高最低版本。"
 
 msgid "What is public"
 msgstr "哪些属于公共 API"
@@ -5114,33 +5232,34 @@ msgid ""
 ":mod:`kivi.selection`, :mod:`kivi.scorecard`, :mod:`kivi.expert`, :mod:`kivi.metrics`, "
 ":mod:`kivi.calibration`, :mod:`kivi.lgd`, :mod:`kivi.strategy`, :mod:`kivi.rules`, "
 ":mod:`kivi.reject_inference`, :mod:`kivi.spec`, :mod:`kivi.monitoring`, :mod:`kivi.capital`, "
-":mod:`kivi.vintage`, :mod:`kivi.lifetime`, :mod:`kivi.plotting` and :mod:`kivi.datasets`. Each "
-"has a page in this reference that documents every such name. ``kivi.__version__`` is public too."
+":mod:`kivi.vintage`, :mod:`kivi.lifetime`, :mod:`kivi.plotting`, :mod:`kivi.excel` and "
+":mod:`kivi.datasets`. Each has a page in this reference that documents every such name. "
+"``kivi.__version__`` is public too."
 msgstr ""
 "公共模块在其 ``__all__`` 中列出的名称，这些模块是 :mod:`kivi.features` 、 :mod:`kivi.binning` 、 :mod:`kivi.woe` 、 "
 ":mod:`kivi.stability` 、 :mod:`kivi.univariate` 、 :mod:`kivi.selection` 、 :mod:`kivi.scorecard` 、 "
 ":mod:`kivi.expert` 、 :mod:`kivi.metrics` 、 :mod:`kivi.calibration` 、 :mod:`kivi.lgd` 、 "
 ":mod:`kivi.strategy` 、 :mod:`kivi.rules` 、 :mod:`kivi.reject_inference` 、 :mod:`kivi.spec` 、 "
 ":mod:`kivi.monitoring` 、 :mod:`kivi.capital` 、 :mod:`kivi.vintage` 、 :mod:`kivi.lifetime` 、 "
-":mod:`kivi.plotting` 和 :mod:`kivi.datasets` 。本参考中每个模块都有一页，记录所有这些名称。 ``kivi.__version__`` 也是公共的。"
+":mod:`kivi.plotting` 、 :mod:`kivi.excel` 和 :mod:`kivi.datasets` 。本参考中每个模块都有一页，记录所有这些名称。 "
+"``kivi.__version__`` 也是公共的。"
 
 msgid ""
 "The documented members of :class:`~kivi.spec.BinningSpec`: its fields, ``FORMAT_VERSION``, "
 "``format_version`` and ``columns``, its methods, and its equality, hashing, pickling and "
 "``dataclasses.replace``. The same holds for :class:`~kivi.features.FeatureSpec`, which has "
-"``FORMAT_VERSION`` and ``columns`` but no ``format_version``, because its format has one version "
-"so far, and for :class:`~kivi.scorecard.ScorecardSpec`, which has ``FORMAT_VERSION`` but neither "
+"``FORMAT_VERSION``, ``format_version`` and ``columns``, and for "
+":class:`~kivi.scorecard.ScorecardSpec`, which has ``FORMAT_VERSION`` but neither "
 "``format_version`` nor ``columns``: the columns of a scorecard are those of its ``binning``. "
 ":exc:`~kivi.selection.SeparationError`, which :func:`~kivi.calibration.platt_fit` raises as well,"
 " stays in :mod:`kivi.selection`."
 msgstr ""
 ":class:`~kivi.spec.BinningSpec` 有文档的成员：它的字段、 ``FORMAT_VERSION`` 、 ``format_version`` 和 "
 "``columns`` ，它的方法，以及它的相等比较、哈希、pickle 序列化和 ``dataclasses.replace`` 。 "
-":class:`~kivi.features.FeatureSpec` 同样如此，它有 ``FORMAT_VERSION`` 和 ``columns`` ，但没有 "
-"``format_version`` ，因为它的格式目前只有一个版本； :class:`~kivi.scorecard.ScorecardSpec` 也是如此，它有 "
-"``FORMAT_VERSION`` ，但既没有 ``format_version`` 也没有 ``columns`` ：评分卡的列就是其 ``binning`` 的列。 "
-":exc:`~kivi.selection.SeparationError` 也会由 :func:`~kivi.calibration.platt_fit` 引发，但它仍位于 "
-":mod:`kivi.selection` 。"
+":class:`~kivi.features.FeatureSpec` 同样如此，它有 ``FORMAT_VERSION`` 、 ``format_version`` 和 ``columns``"
+" ； :class:`~kivi.scorecard.ScorecardSpec` 也是如此，它有 ``FORMAT_VERSION`` ，但既没有 ``format_version`` 也没有"
+" ``columns`` ：评分卡的列就是其 ``binning`` 的列。 :exc:`~kivi.selection.SeparationError` 也会由 "
+":func:`~kivi.calibration.platt_fit` 引发，但它仍位于 :mod:`kivi.selection` 。"
 
 msgid ""
 "The names of the arguments, such as the ``response`` of :func:`~kivi.binning.variance_edges` and "
@@ -5273,6 +5392,21 @@ msgstr ":func:`~kivi.stability.csi_table`"
 
 msgid "``reference``, ``current``, ``reference_share``, ``current_share``, ``points``, ``csi``"
 msgstr "``reference``, ``current``, ``reference_share``, ``current_share``, ``points``, ``csi``"
+
+msgid ":func:`~kivi.stability.comparison_table`"
+msgstr ":func:`~kivi.stability.comparison_table`"
+
+msgid ""
+"``reference_count``, ``current_count``, ``reference_share``, ``current_share``, ``share_diff``, "
+"``psi``, and with targets ``reference_event``, ``current_event``, ``reference_event_rate``, "
+"``current_event_rate``, ``event_rate_diff``, ``reference_woe``, ``current_woe``, ``woe_diff``, "
+"``reference_iv``, ``current_iv``, ``reference_lift``, ``current_lift``"
+msgstr ""
+"``reference_count`` 、 ``current_count`` 、 ``reference_share`` 、 ``current_share`` 、 "
+"``share_diff`` 、 ``psi`` ；传入目标变量时追加 ``reference_event`` 、 ``current_event`` 、 "
+"``reference_event_rate`` 、 ``current_event_rate`` 、 ``event_rate_diff`` 、 ``reference_woe`` 、 "
+"``current_woe`` 、 ``woe_diff`` 、 ``reference_iv`` 、 ``current_iv`` 、 ``reference_lift`` 、 "
+"``current_lift``"
 
 msgid ":func:`~kivi.calibration.calibration_table`"
 msgstr ":func:`~kivi.calibration.calibration_table`"
@@ -5830,16 +5964,16 @@ msgstr "UCI 数据的 16 列和 ``target``"
 msgid ""
 "The feature names follow from the arguments. Column names and prefixes are kept as given, and "
 "kivi's own parts of the names, the aggregations, the windows and the names of the panel features,"
-" are in lower case, with windows written as ``3m``, ``90d`` or ``6m_3m``. The dtypes are public "
-"too: the ``events``, ``count`` and ``nunique`` features and the counts of "
+" are in lower case, with windows written as ``3m``, ``90d``, ``6m_3m`` or ``all``. The dtypes are"
+" public too: the ``events``, ``count`` and ``nunique`` features and the counts of "
 ":func:`~kivi.features.panel_features` are int64, ``worst_status`` has the dtype of the status "
 "column, and the other features are float64. A window without values gives 0 for these counts and "
 "for ``sum``, a missing status for ``worst_status``, and NaN for the other features."
 msgstr ""
-"特征名称由参数决定。列名和前缀保持原样，kivi 自己的部分，即聚合名、窗口和面板特征的名称，为小写，窗口写作 ``3m`` 、 ``90d`` 或 ``6m_3m`` 。数据类型同样是公共的："
-" ``events`` 、 ``count`` 和 ``nunique`` 特征以及 :func:`~kivi.features.panel_features` 的各项计数为 int64， "
-"``worst_status`` 的数据类型与状态列相同，其余特征为 float64。窗口内没有取值时，这些计数和 ``sum`` 为 0， ``worst_status`` "
-"为缺失的状态，其余特征为 NaN。"
+"特征名称由参数决定。列名和前缀保持原样，kivi 自己的部分，即聚合名、窗口和面板特征的名称，为小写，窗口写作 ``3m`` 、 ``90d`` 、 ``6m_3m`` 或 ``all`` "
+"。数据类型同样是公共的： ``events`` 、 ``count`` 和 ``nunique`` 特征以及 :func:`~kivi.features.panel_features` "
+"的各项计数为 int64， ``worst_status`` 的数据类型与状态列相同，其余特征为 float64。窗口内没有取值时，这些计数和 ``sum`` 为 0， "
+"``worst_status`` 为缺失的状态，其余特征为 NaN。"
 
 msgid ""
 ":func:`~kivi.datasets.load_bank` always returns the same data. "
@@ -5881,14 +6015,25 @@ msgstr ""
 msgid ""
 "The functions of :mod:`kivi.plotting` keep the data that they draw from each table, which column "
 "goes on which axis, their arguments, the errors they raise and what they return: every function "
-"returns the ``matplotlib.axes.Axes`` it drew on, except :func:`~kivi.plotting.woe_chart`, the one"
-" chart with two y-axes, which returns the pair of Axes of its bars and its line. "
-":func:`~kivi.plotting.rule_set_chart` draws its bars and its line on one axis and returns that "
-"Axes. Some charts promise more about their data:"
+"returns the ``matplotlib.axes.Axes`` it drew on, except :func:`~kivi.plotting.woe_chart` and "
+":func:`~kivi.plotting.comparison_chart`, the charts with two y-axes, which return the pair of "
+"Axes of their bars and their lines. :func:`~kivi.plotting.rule_set_chart` draws its bars and its "
+"line on one axis and returns that Axes. Some charts promise more about their data:"
 msgstr ""
 ":mod:`kivi.plotting` 的函数保持以下内容不变：从每张表绘制的数据、哪一列画在哪条轴上、参数、引发的错误以及返回值。每个函数都返回它所绘制的 "
-"``matplotlib.axes.Axes`` ，只有 :func:`~kivi.plotting.woe_chart` 例外：它是唯一有两个纵轴的图表，返回柱状图和折线各自的 Axes。 "
-":func:`~kivi.plotting.rule_set_chart` 把柱状图和折线画在同一个坐标轴上，返回这一个 Axes。有些图表对所画的数据还有更多承诺："
+"``matplotlib.axes.Axes`` ，只有 :func:`~kivi.plotting.woe_chart` 和 "
+":func:`~kivi.plotting.comparison_chart` 这两个带有双纵轴的图表例外，它们返回柱形和折线各自对应的 Axes 组成的二元组。 "
+":func:`~kivi.plotting.rule_set_chart` 把柱形和折线画在同一个坐标轴上，返回这一个 Axes。有些图表对所画的数据还有更多承诺："
+
+msgid ""
+":func:`~kivi.plotting.comparison_chart` draws ``reference_share`` and ``current_share`` as bars "
+"on the left axis, ``reference_<metric>`` and ``current_<metric>`` as lines on the right axis for "
+"``metric`` in ``\"event_rate\"``, ``\"woe\"`` and ``\"lift\"``, and the total ``psi`` in the "
+"legend."
+msgstr ""
+":func:`~kivi.plotting.comparison_chart` 在左侧纵轴上用柱形绘制 ``reference_share`` 和 ``current_share`` "
+"，在右侧纵轴上用折线绘制 ``reference_<metric>`` 和 ``current_<metric>`` （其中 ``metric`` 为 ``\"event_rate\"`` 、 "
+"``\"woe\"`` 或 ``\"lift\"`` ），并在图例中给出总 ``psi`` 。"
 
 msgid ""
 ":func:`~kivi.plotting.distribution_chart` draws the shares of the raw ``non_event`` and ``event``"
@@ -5985,12 +6130,15 @@ msgid ""
 "codes of a categorical column or a group for the missing values of a column (``missing``). A "
 "feature specification has version 1, the format of kivi 1.3.0, whose keys after ``kivi_version`` "
 "are the arguments of :class:`~kivi.features.FeatureSpec` as it takes them: ``id``, "
-"``observation_time``, ``events``, ``ratios`` and ``panel``, with every key of each group."
+"``observation_time``, ``events``, ``ratios`` and ``panel``, with every key of each group, and "
+"version 2 when an event group uses the ``\"all\"`` window or the ``\"days_since_first\"`` "
+"aggregation."
 msgstr ""
 "``format`` 总是 ``\"kivi.BinningSpec\"`` 、 ``\"kivi.FeatureSpec\"`` 或 ``\"kivi.ScorecardSpec\"`` ， "
 "``format_version`` 是整数。分箱方案没有类别分组时为版本 1，对某列做了分组时为版本 2，记录了类别列的特殊值或某列缺失值所并入的组（ ``missing`` ）时为版本 "
 "3。特征方案为版本 1，即 kivi 1.3.0 的格式，其 ``kivi_version`` 之后的键就是 :class:`~kivi.features.FeatureSpec` 接受的参数："
-" ``id`` 、 ``observation_time`` 、 ``events`` 、 ``ratios`` 和 ``panel`` ，每组都写出全部的键。"
+" ``id`` 、 ``observation_time`` 、 ``events`` 、 ``ratios`` 和 ``panel`` ，每组都写出全部的键；当某个事件组使用 "
+"``\"all\"`` 窗口或 ``\"days_since_first\"`` 聚合时为版本 2。"
 
 msgid ""
 "A scorecard specification has version 1, the format of kivi 1.10.0. Its keys are always "
@@ -6082,11 +6230,14 @@ msgstr "只有模块在 ``__all__`` 中列出的名称是公共的。 :doc:`comp
 
 msgid ""
 "kivi needs only NumPy and pandas. :mod:`kivi.plotting` also needs matplotlib, which the ``plot`` "
-"extra installs (``pip install \"kivi[plot]\"``); it imports matplotlib only when it draws a "
-"chart, so importing kivi never requires it."
+"extra installs (``pip install \"kivi[plot]\"``), and :mod:`kivi.excel` needs xlsxwriter, which "
+"the ``excel`` extra installs (``pip install \"kivi[excel]\"``; combine both as "
+"``kivi[excel,plot]`` to embed charts in workbooks). Both optional dependencies are imported "
+"lazily only when drawing or writing, so importing kivi never requires them."
 msgstr ""
 "kivi 只依赖 NumPy 和 pandas。 :mod:`kivi.plotting` 还需要 matplotlib，可通过 ``plot`` 附加依赖安装（ ``pip install "
-"\"kivi[plot]\"`` ）；它只在绘图时才导入 matplotlib，因此导入 kivi 从不需要 matplotlib。"
+"\"kivi[plot]\"`` ）； :mod:`kivi.excel` 需要 xlsxwriter，可通过 ``excel`` 附加依赖安装（ ``pip install "
+"\"kivi[excel]\"`` ；同时安装 ``kivi[excel,plot]`` 可在工作簿中嵌入图表）。两个可选依赖都在绘图或写入时延迟导入，因此导入 kivi 从不需要它们。"
 
 msgid "Arguments"
 msgstr "参数"
@@ -6582,6 +6733,15 @@ msgid ""
 msgstr ""
 ":mod:`kivi.plotting` 的图表函数先接收 kivi 函数返回的表，再以仅限关键字的 ``ax`` 接收要绘制的 Axes；不传 ``ax`` 时在新图形上绘制。它返回 "
 "Axes，从不显示图形，也不改动 matplotlib 的全局设置。它写入的文字只有列名、参数名和数值，因此一张图适用于所有语言。"
+
+msgid ""
+"The Excel exporters of :mod:`kivi.excel` follow the same presentation boundary: they export "
+"existing kivi tables, specifications and charts to a path or binary stream without recalculating "
+"statistics or mutating inputs, keeping data labels as given and leaving ``matplotlib.rcParams`` "
+"and caller figures untouched."
+msgstr ""
+":mod:`kivi.excel` 的 Excel 导出接口遵循同样的呈现边界：将已有的 kivi "
+"表格、规格和图表导出到文件路径或二进制流，不重新计算统计量，不修改输入，保留原有数据标签，也不改动 ``matplotlib.rcParams`` 或调用方创建的图形。"
 
 msgid ""
 "Functions do not modify their inputs. Random draws come from a local generator seeded by ``rng``,"
@@ -7894,6 +8054,1662 @@ msgid ""
 msgstr "第一笔贷款是有抵押贷款：经过几笔法律费用和借款人的两笔还款后，抵押品于结案日 2019 年 8 月 17 日处置，处置费用为所得的 3%。"
 
 msgid ""
+"Export kivi's result tables, specifications and charts to formatted ``.xlsx`` workbooks. "
+":func:`~kivi.excel.write_table` and :func:`~kivi.excel.write_workbook` write one or several "
+"tables in a single call, :class:`~kivi.excel.ExcelReport` and :class:`~kivi.excel.SheetWriter` "
+"compose custom multi-block sheets with headings, summaries, links and figures, and "
+":func:`~kivi.excel.scorecard_report` and :func:`~kivi.excel.monitoring_report` assemble multi-"
+"sheet scorecard and monitoring deliverables. ``xlsxwriter`` is an optional dependency: install it"
+" with ``pip install \"kivi[excel]\"``, or ``pip install \"kivi[excel,plot]\"`` to embed charts."
+msgstr ""
+"将 kivi 的结果表、规格和图表导出为格式化的 ``.xlsx`` 工作簿。 :func:`~kivi.excel.write_table` 和 "
+":func:`~kivi.excel.write_workbook` 一次调用即可写入单张或多张表， :class:`~kivi.excel.ExcelReport` 和 "
+":class:`~kivi.excel.SheetWriter` 用于编排包含标题、摘要、链接与图表的自定义多区块工作表， "
+":func:`~kivi.excel.scorecard_report` 和 :func:`~kivi.excel.monitoring_report` 组装多工作表评分卡与监控交付报告。 "
+"``xlsxwriter`` 是可选依赖：可通过 ``pip install \"kivi[excel]\"`` 安装，如需嵌入图表可安装 ``pip install "
+"\"kivi[excel,plot]\"`` 。"
+
+msgid "See :doc:`/user_guide/excel` for examples and semantic formatting rules."
+msgstr "示例和语义格式化规则见 :doc:`/user_guide/excel` 。"
+
+msgid ""
+"Every writing method of `SheetWriter` returns a `CellRange` so that later blocks, charts or "
+"hyperlinks can be anchored relative to an earlier table without off-by-one arithmetic."
+msgstr "`SheetWriter` 的每个写入方法都返回一个 `CellRange` ，便于后续区块、图表或超链接以前一张表为基准精确锚定，避免手工坐标偏移错误。"
+
+msgid "**sheet**"
+msgstr "**sheet**"
+
+msgid "str"
+msgstr "str"
+
+msgid "Name of the worksheet that holds the block."
+msgstr "包含该区块的工作表名称。"
+
+msgid "**first_row**"
+msgstr "**first_row**"
+
+msgid "int"
+msgstr "int"
+
+msgid "Zero-based index of the first row of the block."
+msgstr "区块起始行的 0 基索引。"
+
+msgid "**first_col**"
+msgstr "**first_col**"
+
+msgid "Zero-based index of the first column of the block."
+msgstr "区块起始列的 0 基索引。"
+
+msgid "**last_row**"
+msgstr "**last_row**"
+
+msgid "Zero-based index of the last row of the block, inclusive."
+msgstr "区块结束行的 0 基索引（含）。"
+
+msgid "**last_col**"
+msgstr "**last_col**"
+
+msgid "Zero-based index of the last column of the block, inclusive."
+msgstr "区块结束列的 0 基索引（含）。"
+
+msgid "**header_rows**"
+msgstr "**header_rows**"
+
+msgid "Number of header rows at the top of the block."
+msgstr "区块顶部的表头行数。"
+
+msgid "**total_rows**"
+msgstr "**total_rows**"
+
+msgid "Number of summary total rows at the bottom of the block."
+msgstr "区块底部的汇总行数。"
+
+msgid ""
+"If `sheet` is not a non-empty string, any coordinate or row count is not a non-negative integer, "
+"`last_row` is before `first_row`, `last_col` is before `first_col`, or `header_rows` plus "
+"`total_rows` exceeds the height of the block."
+msgstr ""
+"如果 `sheet` 不是非空字符串，任何坐标或行数不是非负整数， `last_row` 小于 `first_row` ， `last_col` 小于 `first_col` ，或 "
+"`header_rows` 与 `total_rows` 之和超过区块总行数。"
+
+msgid ":obj:`SheetWriter`"
+msgstr ":obj:`SheetWriter`"
+
+msgid "Returns a `CellRange` from each write method."
+msgstr "每个写入方法都返回一个 `CellRange` 。"
+
+msgid ":obj:`ExcelReport`"
+msgstr ":obj:`ExcelReport`"
+
+msgid "Manages the workbook and its sheets."
+msgstr "管理工作簿及其工作表。"
+
+msgid "Zero-based index of the first data row, below any header rows."
+msgstr "表头下方第一行数据行的 0 基索引。"
+
+msgid ""
+"Returns ``first_row + header_rows`` so conditional formatting and follow-up annotations can "
+"target the data body directly."
+msgstr "返回 ``first_row + header_rows`` ，便于条件格式和后续标注直接定位数据区。"
+
+msgid "``first_row + header_rows``."
+msgstr "``first_row + header_rows`` 。"
+
+msgid ":obj:`data_last_row`"
+msgstr ":obj:`data_last_row`"
+
+msgid "Last data row above any total rows."
+msgstr "汇总行上方最后一行数据行。"
+
+msgid "Zero-based index of the last data row, above any total rows."
+msgstr "汇总行上方最后一行数据行的 0 基索引。"
+
+msgid ""
+"Returns ``last_row - total_rows`` so filters and conditional formats automatically exclude "
+"summary total rows."
+msgstr "返回 ``last_row - total_rows`` ，使筛选器和条件格式自动排除汇总行。"
+
+msgid "``last_row - total_rows``."
+msgstr "``last_row - total_rows`` 。"
+
+msgid ":obj:`data_first_row`"
+msgstr ":obj:`data_first_row`"
+
+msgid "First data row below any header rows."
+msgstr "表头下方第一行数据行。"
+
+msgid ""
+"Shades cells along a color ramp between `low_color`, an optional `mid_color`, and `high_color`, "
+"with either automatic data extremes or fixed numeric anchor points."
+msgstr "沿 `low_color` 、可选的 `mid_color` 和 `high_color` 组成的色阶渐变填充单元格，支持自动数据极值或固定数值锚点。"
+
+msgid "**low_color**"
+msgstr "**low_color**"
+
+msgid "str, default '#ffffff'"
+msgstr "str，默认 '#ffffff'"
+
+msgid "Hex RGB color (``'#RRGGBB'``) at the low end of the scale."
+msgstr "色阶低端的十六进制 RGB 颜色（ ``'#RRGGBB'`` ）。"
+
+msgid "**mid_color**"
+msgstr "**mid_color**"
+
+msgid "str, optional"
+msgstr "str，可选"
+
+msgid "Hex RGB color at the midpoint for a three-color scale. Omit for a two-color scale."
+msgstr "三色阶中点的十六进制 RGB 颜色。省略则为双色阶。"
+
+msgid "**high_color**"
+msgstr "**high_color**"
+
+msgid "str, default '#2f5bd3'"
+msgstr "str，默认 '#2f5bd3'"
+
+msgid "Hex RGB color at the high end of the scale."
+msgstr "色阶高端的十六进制 RGB 颜色。"
+
+msgid "**min_value**"
+msgstr "**min_value**"
+
+msgid "Fixed numeric anchor for `low_color`."
+msgstr "`low_color` 对应的固定数值锚点。"
+
+msgid "**mid_value**"
+msgstr "**mid_value**"
+
+msgid "Fixed numeric anchor for `mid_color`; requires `mid_color`."
+msgstr "`mid_color` 对应的固定数值锚点；必须同时设置 `mid_color` 。"
+
+msgid "**max_value**"
+msgstr "**max_value**"
+
+msgid "Fixed numeric anchor for `high_color`."
+msgstr "`high_color` 对应的固定数值锚点。"
+
+msgid ""
+"If any color is not a ``'#RRGGBB'`` string, `mid_value` is given without `mid_color`, any numeric"
+" anchor is not finite, or the given anchors are not strictly increasing."
+msgstr "如果任意颜色不是 ``'#RRGGBB'`` 字符串、提供了 `mid_value` 却未设置 `mid_color` 、任意数值锚点非有限值，或所给锚点不是严格递增的。"
+
+msgid ":obj:`ColumnRule`"
+msgstr ":obj:`ColumnRule`"
+
+msgid "Attaches a `ColorScale` to a column."
+msgstr "为单列指定 `ColorScale` 。"
+
+msgid ":obj:`DataBar`"
+msgstr ":obj:`DataBar`"
+
+msgid "Bar-based conditional formatting rule."
+msgstr "数据条条件格式规则。"
+
+msgid ":obj:`ThresholdRule`"
+msgstr ":obj:`ThresholdRule`"
+
+msgid "Value-based highlight rule."
+msgstr "基于数值阈值的条件高亮规则。"
+
+msgid ""
+"Fields left as ``None`` inherit the rule inferred from the column's kivi semantic or dtype; "
+"passing ``data_bar=False``, ``color_scale=False`` or ``thresholds=()`` disables the corresponding"
+" automatic rule."
+msgstr ""
+"保留为 ``None`` 的字段会继承按 kivi 语义或 dtype 推断的规则；传入 ``data_bar=False`` 、 ``color_scale=False`` 或 "
+"``thresholds=()`` 可关闭对应的自动规则。"
+
+msgid "**num_format**"
+msgstr "**num_format**"
+
+msgid "Excel number format string, such as ``'0.00%'`` or ``'0.0000'``."
+msgstr "Excel 数字格式字符串，例如 ``'0.00%'`` 或 ``'0.0000'`` 。"
+
+msgid "**align**"
+msgstr "**align**"
+
+#, python-brace-format
+msgid "{'left', 'center', 'right'}, optional"
+msgstr "{'left', 'center', 'right'}，可选"
+
+msgid "Horizontal text alignment."
+msgstr "水平文本对齐方式。"
+
+msgid "**width**"
+msgstr "**width**"
+
+msgid "Explicit Excel column width in character units. Must be positive."
+msgstr "以字符为单位的显式 Excel 列宽，必须为正数。"
+
+msgid "**data_bar**"
+msgstr "**data_bar**"
+
+msgid "DataBar or bool, optional"
+msgstr "DataBar 或 bool，可选"
+
+msgid "A `DataBar` rule, ``True`` for a default accent bar, or ``False`` to suppress an automatic bar."
+msgstr "`DataBar` 规则、 ``True`` （使用默认强调色数据条）或 ``False`` （禁用自动数据条）。"
+
+msgid "**color_scale**"
+msgstr "**color_scale**"
+
+msgid "ColorScale or bool, optional"
+msgstr "ColorScale 或 bool，可选"
+
+msgid "A `ColorScale` rule or ``False`` to suppress an automatic color scale."
+msgstr "`ColorScale` 规则或 ``False`` （禁用自动色阶）。"
+
+msgid "**thresholds**"
+msgstr "**thresholds**"
+
+msgid "tuple of ThresholdRule, optional"
+msgstr "ThresholdRule 元组，可选"
+
+msgid ""
+"Threshold rules evaluated in order. Pass ``()`` to clear automatic thresholds, or leave as "
+"``None`` to keep them."
+msgstr "按顺序评估的阈值规则。传入 ``()`` 清除自动阈值，保持 ``None`` 则沿用自动阈值。"
+
+msgid ""
+"If `num_format` is empty or not a string, `align` is invalid, `width` is not positive and finite,"
+" `data_bar` or `color_scale` has an unsupported type, or `thresholds` is not a tuple of "
+"`ThresholdRule`."
+msgstr ""
+"如果 `num_format` 为空或不是字符串、 `align` 无效、 `width` 非有限正数、 `data_bar` 或 `color_scale` 类型不支持，或 "
+"`thresholds` 不是 `ThresholdRule` 元组。"
+
+msgid ":obj:`ColorScale`"
+msgstr ":obj:`ColorScale`"
+
+msgid "Gradient conditional formatting rule."
+msgstr "渐变色阶条件格式规则。"
+
+msgid ":obj:`SheetWriter.add_table`"
+msgstr ":obj:`SheetWriter.add_table`"
+
+msgid "Applies `column_rules` overrides when writing."
+msgstr "写入表格时应用 `column_rules` 覆写规则。"
+
+msgid ""
+"Supports solid fills and diverging positive/negative bars with a central axis, as used for weight"
+" of evidence, information value and share columns."
+msgstr "支持实心填充以及带中轴线的正负双向数据条，适用于证据权重（WOE）、信息价值（IV）和占比列。"
+
+msgid "**color**"
+msgstr "**color**"
+
+msgid ""
+"Hex RGB color (``'#RRGGBB'``) for positive bars. Uses the active `Theme` accent color when "
+"omitted."
+msgstr "正值数据条的十六进制 RGB 颜色（ ``'#RRGGBB'`` ）。省略时使用当前 `Theme` 的强调色。"
+
+msgid "**negative_color**"
+msgstr "**negative_color**"
+
+msgid "Hex RGB color for negative bars. Uses `color` when omitted."
+msgstr "负值数据条的十六进制 RGB 颜色。省略时使用 `color` 。"
+
+msgid "**solid**"
+msgstr "**solid**"
+
+msgid "Whether to use a solid fill rather than a gradient."
+msgstr "是否使用实心填充而非渐变填充。"
+
+msgid "**axis**"
+msgstr "**axis**"
+
+#, python-brace-format
+msgid "{'automatic', 'midpoint', 'none'}, default 'automatic'"
+msgstr "{'automatic', 'midpoint', 'none'}，默认 'automatic'"
+
+msgid "Placement of the zero axis for diverging bars."
+msgstr "双向数据条零轴的位置。"
+
+msgid "Fixed minimum bound of the bar scale. Auto-scaled when omitted."
+msgstr "数据条刻度的固定下界。省略时按数据自动缩放。"
+
+msgid "Fixed maximum bound of the bar scale. Auto-scaled when omitted."
+msgstr "数据条刻度的固定上界。省略时按数据自动缩放。"
+
+msgid ""
+"If a color is not a ``'#RRGGBB'`` string, `solid` is not a boolean, `axis` is not one of the "
+"allowed strings, a bound is not finite, or `min_value` is not less than `max_value`."
+msgstr "如果颜色不是 ``'#RRGGBB'`` 字符串、 `solid` 不是布尔值、 `axis` 不在允许值内、上下界非有限值，或 `min_value` 不小于 `max_value` 。"
+
+msgid "Attaches a `DataBar` to a specific column."
+msgstr "为指定列附加 `DataBar` 。"
+
+msgid "Two- or three-color gradient rule."
+msgstr "双色或三色渐变规则。"
+
+msgid ""
+"The default palette matches the blue, light blue, amber, red and slate colors of `kivi.plotting`,"
+" so tables and embedded figures share one look."
+msgstr "默认色板与 `kivi.plotting` 的蓝、浅蓝、琥珀、红和深灰配色一致，使表格与内嵌图表保持统一风格。"
+
+msgid "**font_name**"
+msgstr "**font_name**"
+
+msgid "str, default 'Calibri'"
+msgstr "str，默认 'Calibri'"
+
+msgid "Worksheet font family name."
+msgstr "工作表字体名称。"
+
+msgid "**font_size**"
+msgstr "**font_size**"
+
+msgid "int, default 10"
+msgstr "int，默认 10"
+
+msgid "Base body font size in points."
+msgstr "正文字号（单位：磅）。"
+
+msgid "**text_color**"
+msgstr "**text_color**"
+
+msgid "str, default '#1f2937'"
+msgstr "str，默认 '#1f2937'"
+
+msgid "Primary text color."
+msgstr "正文主文字颜色。"
+
+msgid "**primary_color**"
+msgstr "**primary_color**"
+
+msgid "Primary accent color, used for positive WOE bars, titles and links."
+msgstr "主强调色，用于正向 WOE 数据条、标题和超链接。"
+
+msgid "**accent_color**"
+msgstr "**accent_color**"
+
+msgid "str, default '#9fb4ee'"
+msgstr "str，默认 '#9fb4ee'"
+
+msgid "Secondary accent color, used for share, IV and KS data bars."
+msgstr "辅助强调色，用于占比、IV 和 KS 数据条。"
+
+msgid "**warning_color**"
+msgstr "**warning_color**"
+
+msgid "str, default '#d97706'"
+msgstr "str，默认 '#d97706'"
+
+msgid "Amber highlight color, used for negative WOE bars and moderate alerts."
+msgstr "琥珀高亮色，用于负向 WOE 数据条和中度预警。"
+
+msgid "**warning_bg**"
+msgstr "**warning_bg**"
+
+msgid "str, default '#fef3c7'"
+msgstr "str，默认 '#fef3c7'"
+
+msgid "Soft amber fill for warning threshold cells."
+msgstr "预警阈值单元格的浅琥珀背景填充色。"
+
+msgid "**warning_text**"
+msgstr "**warning_text**"
+
+msgid "str, default '#92400e'"
+msgstr "str，默认 '#92400e'"
+
+msgid "Dark amber text color on `warning_bg`."
+msgstr "`warning_bg` 上的深琥珀文字颜色。"
+
+msgid "**alert_color**"
+msgstr "**alert_color**"
+
+msgid "str, default '#dc2626'"
+msgstr "str，默认 '#dc2626'"
+
+msgid "Red highlight color for severe alerts and high-risk heatmaps."
+msgstr "用于严重告警和高风险热力图的红色高亮色。"
+
+msgid "**alert_bg**"
+msgstr "**alert_bg**"
+
+msgid "str, default '#fee2e2'"
+msgstr "str，默认 '#fee2e2'"
+
+msgid "Soft red fill for alert threshold cells."
+msgstr "告警阈值单元格的浅红背景填充色。"
+
+msgid "**alert_text**"
+msgstr "**alert_text**"
+
+msgid "str, default '#991b1b'"
+msgstr "str，默认 '#991b1b'"
+
+msgid "Dark red text color on `alert_bg`."
+msgstr "`alert_bg` 上的深红文字颜色。"
+
+msgid "**muted_color**"
+msgstr "**muted_color**"
+
+msgid "str, default '#6b7280'"
+msgstr "str，默认 '#6b7280'"
+
+msgid "Muted gray text color for notes, subtitles and weak IV markers."
+msgstr "用于备注、副标题和弱 IV 标记的柔和灰色。"
+
+msgid "**header_bg**"
+msgstr "**header_bg**"
+
+msgid "str, default '#1e3a8a'"
+msgstr "str，默认 '#1e3a8a'"
+
+msgid "Dark navy header background color."
+msgstr "深海军蓝表头背景色。"
+
+msgid "**header_text**"
+msgstr "**header_text**"
+
+msgid "Header text color."
+msgstr "表头文字颜色。"
+
+msgid "**stripe_bg**"
+msgstr "**stripe_bg**"
+
+msgid "str, default '#f8fafc'"
+msgstr "str，默认 '#f8fafc'"
+
+msgid "Alternating row fill when `zebra` is ``True``."
+msgstr "当 `zebra` 为 ``True`` 时的隔行条纹背景色。"
+
+msgid "**total_bg**"
+msgstr "**total_bg**"
+
+msgid "str, default '#eef2ff'"
+msgstr "str，默认 '#eef2ff'"
+
+msgid "Summary total row background fill."
+msgstr "汇总行背景填充色。"
+
+msgid "**border_color**"
+msgstr "**border_color**"
+
+msgid "str, default '#d1d5db'"
+msgstr "str，默认 '#d1d5db'"
+
+msgid "Light gray cell border color."
+msgstr "浅灰单元格边框颜色。"
+
+msgid "**zebra**"
+msgstr "**zebra**"
+
+msgid "Whether data rows use alternating `stripe_bg` shading."
+msgstr "数据行是否使用交替的 `stripe_bg` 条纹底色。"
+
+msgid "**min_col_width**"
+msgstr "**min_col_width**"
+
+msgid "float, default 8.0"
+msgstr "float，默认 8.0"
+
+msgid "Minimum automatic column width in Excel character units."
+msgstr "自动列宽的最小值（Excel 字符单位）。"
+
+msgid "**max_col_width**"
+msgstr "**max_col_width**"
+
+msgid "float, default 42.0"
+msgstr "float，默认 42.0"
+
+msgid "Maximum automatic column width in Excel character units."
+msgstr "自动列宽的最大值（Excel 字符单位）。"
+
+msgid ""
+"If `font_name` is empty, `font_size` is not a positive integer, any color is not a ``'#RRGGBB'`` "
+"string, `zebra` is not a boolean, or the column width bounds are not positive with "
+"``min_col_width <= max_col_width``."
+msgstr ""
+"如果 `font_name` 为空、 `font_size` 不是正整数、任意颜色不是 ``'#RRGGBB'`` 字符串、 `zebra` 不是布尔值，或列宽上下界非正数或满足 "
+"``min_col_width > max_col_width`` 。"
+
+msgid "Accepts a `Theme` to style every worksheet."
+msgstr "接收 `Theme` 以统一设置所有工作表的样式。"
+
+msgid ":obj:`write_table`"
+msgstr ":obj:`write_table`"
+
+msgid "Accepts a `Theme` for single-table exports."
+msgstr "单表导出时接收 `Theme` 。"
+
+msgid ""
+"Applies a background fill, font color and/or bold emphasis whenever a cell satisfies `operator` "
+"against `value`, such as PSI warning and alert thresholds or VIF cut-offs."
+msgstr "当单元格满足 `operator` 与 `value` 的比较条件时，施加背景填充、字体颜色或加粗高亮，适用于 PSI 预警/告警阈值或 VIF 截断阈值。"
+
+msgid "**operator**"
+msgstr "**operator**"
+
+msgid "{'>', '>=', '<', '<=', '==', '!=', 'between'}"
+msgstr "{'>', '>=', '<', '<=', '==', '!=', 'between'}"
+
+msgid "Comparison operator applied to each cell."
+msgstr "应用于每个单元格的比较运算符。"
+
+msgid "**value**"
+msgstr "**value**"
+
+msgid "float, str, bool or tuple of two float"
+msgstr "float、str、bool 或二元 float 元组"
+
+msgid ""
+"Comparison threshold. Pass a ``(low, high)`` pair with ``low <= high`` for ``'between'``, a "
+"finite number for ordering comparisons, or a finite number, string or boolean for ``'=='`` and "
+"``'!='``."
+msgstr ""
+"比较阈值。 ``'between'`` 传入满足 ``low <= high`` 的 ``(low, high)`` 二元组；大小比较传入有限数值； ``'=='`` 和 ``'!='`` "
+"可传入有限数值、字符串或布尔值。"
+
+msgid "**bg_color**"
+msgstr "**bg_color**"
+
+msgid "Hex RGB background fill color (``'#RRGGBB'``)."
+msgstr "十六进制 RGB 背景填充色（ ``'#RRGGBB'`` ）。"
+
+msgid "**font_color**"
+msgstr "**font_color**"
+
+msgid "Hex RGB font color (``'#RRGGBB'``)."
+msgstr "十六进制 RGB 字体颜色（ ``'#RRGGBB'`` ）。"
+
+msgid "**bold**"
+msgstr "**bold**"
+
+msgid "Whether matching cells are rendered in bold."
+msgstr "匹配单元格是否加粗显示。"
+
+msgid "**stop_if_true**"
+msgstr "**stop_if_true**"
+
+msgid ""
+"Whether Excel stops evaluating later rules on a matching cell. Set to ``True`` on a stricter rule"
+" that precedes an overlapping ``'between'`` rule."
+msgstr "单元格命中后 Excel 是否停止评估后续规则。置于重叠 ``'between'`` 规则之前的更严格规则应设为 ``True`` 。"
+
+msgid ""
+"If `operator` is unknown, `value` does not match `operator`, a color is not a ``'#RRGGBB'`` "
+"string, `bold` or `stop_if_true` is not a boolean, or none of `bg_color`, `font_color` and `bold`"
+" is set."
+msgstr ""
+"如果 `operator` 未知、 `value` 与 `operator` 不匹配、颜色不是 ``'#RRGGBB'`` 字符串、 `bold` 或 `stop_if_true` "
+"不是布尔值，或 `bg_color` 、 `font_color` 和 `bold` 全未设置。"
+
+msgid "Combines threshold rules with number format and alignment."
+msgstr "将阈值规则与数字格式、对齐方式组合在同一列。"
+
+msgid ""
+"Manages an in-memory ``xlsxwriter`` workbook, shared cell format pool, theme and worksheets. Use "
+"as a context manager so that column widths are applied and the workbook is flushed cleanly on "
+"exit; if an exception is raised inside the ``with`` block, the target file or stream is left "
+"untouched."
+msgstr ""
+"管理内存中的 ``xlsxwriter`` 工作簿、共享单元格格式池、主题和工作表。建议作为上下文管理器使用，以便正常退出时自动应用列宽并写出工作簿；如果 ``with`` "
+"代码块内抛出异常，目标文件或流将保持原样不被触动。"
+
+msgid "str, os.PathLike or binary file-like"
+msgstr "str、os.PathLike 或可写二进制流"
+
+msgid "Output ``.xlsx`` path or writable binary stream such as `io.BytesIO`."
+msgstr "输出 ``.xlsx`` 文件路径或可写二进制流（如 `io.BytesIO` ）。"
+
+msgid "**theme**"
+msgstr "**theme**"
+
+msgid "Theme, optional"
+msgstr "Theme，可选"
+
+msgid ""
+"Visual theme for fonts, colors and width bounds. Uses the default `Theme` aligned with "
+"`kivi.plotting` when omitted."
+msgstr "字体、配色与列宽边界的视觉主题。省略时使用与 `kivi.plotting` 对齐的默认 `Theme` 。"
+
+msgid "**auto_format**"
+msgstr "**auto_format**"
+
+msgid ""
+"Whether `SheetWriter.add_table` applies kivi semantic number formats and conditional formatting "
+"automatically."
+msgstr "`SheetWriter.add_table` 是否自动应用 kivi 语义数字格式与条件格式。"
+
+msgid "**created**"
+msgstr "**created**"
+
+msgid "datetime.datetime, optional"
+msgstr "datetime.datetime，可选"
+
+msgid ""
+"Fixed workbook creation timestamp for byte-for-byte deterministic output. Defaults to "
+"``2025-01-01 00:00:00``. Pass ``None`` to let ``xlsxwriter`` use the current UTC time."
+msgstr "用于保证逐字节确定性输出的固定工作簿创建时间戳，默认 ``2025-01-01 00:00:00`` 。传入 ``None`` 则让 ``xlsxwriter`` 使用当前 UTC 时间。"
+
+msgid "ImportError"
+msgstr "ImportError"
+
+msgid "If ``xlsxwriter`` is not installed."
+msgstr "如果未安装 ``xlsxwriter`` 。"
+
+msgid "If `target`, `theme`, `auto_format` or `created` is invalid."
+msgstr "如果 `target` 、 `theme` 、 `auto_format` 或 `created` 无效。"
+
+msgid "Writes headings, tables, figures and links onto a sheet."
+msgstr "向工作表写入标题、表格、图表和超链接。"
+
+msgid "Write one DataFrame or Series to a workbook in one call."
+msgstr "一次调用将单个 DataFrame 或 Series 写入工作簿。"
+
+msgid ":obj:`write_workbook`"
+msgstr ":obj:`write_workbook`"
+
+msgid "Write a mapping of named tables in one call."
+msgstr "一次调用将命名表格映射写入工作簿。"
+
+msgid ":obj:`scorecard_report`"
+msgstr ":obj:`scorecard_report`"
+
+msgid "Multi-sheet scorecard development and validation report."
+msgstr "多工作表评分卡开发与验证报告。"
+
+msgid ":obj:`monitoring_report`"
+msgstr ":obj:`monitoring_report`"
+
+msgid "Multi-sheet periodic monitoring and vintage report."
+msgstr "多工作表分期监控与账龄报告。"
+
+msgid ""
+"Strings are written with ``strings_to_formulas=False``, ``strings_to_numbers=False`` and "
+"``strings_to_urls=False`` so category labels such as ``\"-1\"`` or ``\"=A1\"`` are never coerced "
+"to numbers or evaluated as Excel formulas."
+msgstr ""
+"写入字符串时禁用 ``strings_to_formulas=False`` 、 ``strings_to_numbers=False`` 和 ``strings_to_urls=False``"
+" ，确保诸如 ``\"-1\"`` 或 ``\"=A1\"`` 等类别标签不会被静默转为数字或当作 Excel 公式执行。"
+
+msgid "Create and return a new `SheetWriter` for worksheet `name`."
+msgstr "创建并返回名为 `name` 的新 `SheetWriter` 。"
+
+msgid ""
+"Validates the worksheet name against Excel's 31-character, forbidden character and case-"
+"insensitive uniqueness rules before creating it."
+msgstr "创建前按 Excel 的 31 字符上限、禁用字符及大小写不敏感唯一性规则校验工作表名。"
+
+msgid "**name**"
+msgstr "**name**"
+
+msgid ""
+"Worksheet name, at most 31 characters and distinct (ignoring case) from existing sheets in the "
+"workbook."
+msgstr "工作表名，最多 31 个字符，且与工作簿中已有工作表名（忽略大小写）不重复。"
+
+msgid "**freeze_panes**"
+msgstr "**freeze_panes**"
+
+msgid "tuple of two int, optional"
+msgstr "二元 int 元组，可选"
+
+msgid "Zero-based ``(row, col)`` cell at which to freeze panes."
+msgstr "冻结窗格的 0 基 ``(row, col)`` 单元格坐标。"
+
+msgid "**gridlines**"
+msgstr "**gridlines**"
+
+msgid "Whether worksheet gridlines are visible."
+msgstr "是否显示工作表网格线。"
+
+msgid "SheetWriter"
+msgstr "SheetWriter"
+
+msgid "Flow- and anchor-capable writer bound to the new worksheet."
+msgstr "绑定到新工作表的流式/定锚写入器。"
+
+msgid ""
+"If the report is already closed, `name` is invalid or duplicates an existing sheet, "
+"`freeze_panes` is not a pair of non-negative integers, or `gridlines` is not a boolean."
+msgstr "如果报告已关闭、 `name` 无效或与已有工作表重名、 `freeze_panes` 不是非负整数二元组，或 `gridlines` 不是布尔值。"
+
+msgid "Methods available on the returned sheet writer."
+msgstr "返回的工作表写入器上可用的方法。"
+
+msgid ":obj:`close`"
+msgstr ":obj:`close`"
+
+msgid "Flush the workbook to disk or stream."
+msgstr "将工作簿写出到磁盘或流。"
+
+msgid "Apply column widths, finalize the OOXML archive and write to `target`."
+msgstr "应用列宽、完成 OOXML 打包并写入 `target` 。"
+
+msgid ""
+"Calling `close` more than once is a no-op. Prefer using `ExcelReport` as a context manager so "
+"closing happens automatically on normal exit."
+msgstr "多次调用 `close` 为无操作。建议将 `ExcelReport` 作为上下文管理器使用，在正常退出时自动关闭。"
+
+msgid ":obj:`sheet`"
+msgstr ":obj:`sheet`"
+
+msgid "Create worksheets before closing."
+msgstr "在关闭前创建工作表。"
+
+msgid ""
+"Maintains a vertical row cursor (`next_row`) so headings, key-value blocks, tables, links and "
+"figures stack cleanly without overlapping, while also accepting explicit ``row`` and ``col`` "
+"coordinates relative to any returned `CellRange`. Created by `ExcelReport.sheet`."
+msgstr ""
+"维护纵向行游标（ `next_row` ），使标题、键值摘要块、表格、超链接和图表依次排布而不重叠；同时支持相对任意已返回 `CellRange` 的显式 ``row`` 和 ``col`` "
+"定位。由 `ExcelReport.sheet` 创建。"
+
+msgid "**report**"
+msgstr "**report**"
+
+msgid "ExcelReport"
+msgstr "ExcelReport"
+
+msgid "Owning report instance."
+msgstr "所属的报告实例。"
+
+msgid "Validated worksheet name."
+msgstr "经过校验的工作表名称。"
+
+msgid "**worksheet**"
+msgstr "**worksheet**"
+
+msgid "object"
+msgstr "object"
+
+msgid "Underlying ``xlsxwriter`` worksheet handle."
+msgstr "底层的 ``xlsxwriter`` 工作表对象。"
+
+msgid ":obj:`ExcelReport.sheet`"
+msgstr ":obj:`ExcelReport.sheet`"
+
+msgid "Creates a `SheetWriter`."
+msgstr "创建 `SheetWriter` 。"
+
+msgid ":obj:`CellRange`"
+msgstr ":obj:`CellRange`"
+
+msgid "Coordinate block returned by every ``add_*`` method."
+msgstr "每个 ``add_*`` 方法返回的坐标区域。"
+
+msgid "Worksheet name."
+msgstr "工作表名称。"
+
+msgid ""
+"Matches the validated name passed to `ExcelReport.sheet` and appears in every `CellRange` "
+"returned by this writer."
+msgstr "与传给 `ExcelReport.sheet` 的已校验名称一致，并出现在该写入器返回的每个 `CellRange` 中。"
+
+msgid "Name of the worksheet."
+msgstr "工作表的名称。"
+
+msgid ":obj:`next_row`"
+msgstr ":obj:`next_row`"
+
+msgid "Next free row cursor on this sheet."
+msgstr "当前工作表的下一个空闲行游标。"
+
+msgid "Zero-based index of the next free row for automatic flow layout."
+msgstr "自动流式布局中下一个空闲行的 0 基索引。"
+
+msgid ""
+"Each writing method advances this cursor past its written block (and any side-by-side chart) so "
+"subsequent blocks never overlap."
+msgstr "每个写入方法都会将此游标推进到所写区块（及并排图表）之后，确保后续区块互不覆盖。"
+
+msgid "Row cursor advanced by every writing method and `advance`."
+msgstr "随每个写入方法和 `advance` 推进的行游标。"
+
+msgid ":obj:`advance`"
+msgstr ":obj:`advance`"
+
+msgid "Move the row cursor downward manually."
+msgstr "手动将行游标向下移动。"
+
+msgid "Move the automatic flow cursor down by `rows` empty rows."
+msgstr "将自动流式行游标向下推进 `rows` 个空行。"
+
+msgid "Useful for adding extra visual breathing room between sections."
+msgstr "适用于在各小节之间增加额外的视觉留白。"
+
+msgid "**rows**"
+msgstr "**rows**"
+
+msgid "int, default 1"
+msgstr "int，默认 1"
+
+msgid "Non-negative number of rows to advance."
+msgstr "向下推进的非负行数。"
+
+msgid "If the owning report is closed or `rows` is not a non-negative integer."
+msgstr "如果所属报告已关闭，或 `rows` 不是非负整数。"
+
+msgid "Current row cursor position."
+msgstr "当前行游标位置。"
+
+msgid "Write a styled section heading and optional subtitle."
+msgstr "写入带样式的标题和可选副标题。"
+
+msgid ""
+"Level 1 uses the theme's primary color and larger typography for sheet titles; levels 2 and 3 "
+"provide section and subsection headings."
+msgstr "1 级标题采用主题主色和较大字号作为工作表标题；2 级和 3 级用于分节与子节标题。"
+
+msgid "**text**"
+msgstr "**text**"
+
+msgid "Heading text."
+msgstr "标题文本。"
+
+#, python-brace-format
+msgid "{1, 2, 3}, default 1"
+msgstr "{1, 2, 3}，默认 1"
+
+msgid "Heading hierarchy level."
+msgstr "标题层级。"
+
+msgid "**subtitle**"
+msgstr "**subtitle**"
+
+msgid "Secondary muted line placed directly below the heading."
+msgstr "紧接标题下方的柔和灰色副标题。"
+
+msgid "**row**"
+msgstr "**row**"
+
+msgid "int, optional"
+msgstr "int，可选"
+
+msgid "Zero-based target row. Uses `next_row` when omitted."
+msgstr "0 基目标行号。省略时使用 `next_row` 。"
+
+msgid "**col**"
+msgstr "**col**"
+
+msgid "Zero-based target column."
+msgstr "0 基目标列号。"
+
+msgid "CellRange"
+msgstr "CellRange"
+
+msgid "Block spanned by the heading (and subtitle when given)."
+msgstr "标题（及给定时的副标题）占据的坐标块。"
+
+msgid ""
+"If the report is closed, `text` or `subtitle` is not a string, `level` is not 1, 2 or 3, or "
+"`row`/`col` is invalid."
+msgstr "如果报告已关闭、 `text` 或 `subtitle` 不是字符串、 `level` 不是 1、2 或 3，或 `row` / `col` 无效。"
+
+msgid ":obj:`add_note`"
+msgstr ":obj:`add_note`"
+
+msgid "Write muted explanatory text."
+msgstr "写入柔和灰色的说明文本。"
+
+msgid ":obj:`add_kv_block`"
+msgstr ":obj:`add_kv_block`"
+
+msgid "Write a key-value metadata summary block."
+msgstr "写入键值元数据摘要块。"
+
+msgid "Write a muted italic note line onto the worksheet."
+msgstr "向工作表写入一行柔和灰色的斜体备注。"
+
+msgid ""
+"Intended for model fit metadata (such as log-likelihood and convergence) or methodology footnotes"
+" below a table."
+msgstr "适用于表下方的模型拟合元数据（如对数似然与收敛状态）或口径脚注。"
+
+msgid "Note text."
+msgstr "备注文本。"
+
+msgid "Single-cell range where the note was written."
+msgstr "写入该备注的单单元格范围。"
+
+msgid "If the report is closed, `text` is not a string, or `row`/`col` is invalid."
+msgstr "如果报告已关闭、 `text` 不是字符串，或 `row` / `col` 无效。"
+
+msgid ":obj:`add_heading`"
+msgstr ":obj:`add_heading`"
+
+msgid "Write a section title."
+msgstr "写入分节标题。"
+
+msgid "Write structured key-value metrics."
+msgstr "写入结构化的键值指标块。"
+
+msgid "Write a compact key-value summary grid for KPIs or metadata."
+msgstr "写入紧凑的键值摘要网格，用于展示 KPI 或元数据。"
+
+msgid ""
+"Lays out ``(label, value)`` pairs across `columns` pair columns, each occupying two adjacent "
+"worksheet columns (shaded bold label and formatted value)."
+msgstr "将 ``(label, value)`` 键值按每行 `columns` 组排列，每组占两列相邻单元格（浅底加粗标签列与格式化数值列）。"
+
+msgid "**items**"
+msgstr "**items**"
+
+msgid "mapping or sequence of (str, object)"
+msgstr "mapping 或 (str, object) 序列"
+
+msgid "Key-value entries to display, in order. Must not be empty."
+msgstr "按顺序显示的键值条目，不能为空。"
+
+msgid "**title**"
+msgstr "**title**"
+
+msgid "Optional heading placed directly above the block."
+msgstr "紧接摘要块上方的可选标题。"
+
+msgid "**columns**"
+msgstr "**columns**"
+
+msgid "Number of key-value pairs per row. Must be a positive integer."
+msgstr "每行排列的键值对组数，必须为正整数。"
+
+msgid "**formats**"
+msgstr "**formats**"
+
+msgid "mapping of str to str, optional"
+msgstr "str 到 str 的映射，可选"
+
+#, python-brace-format
+msgid "Excel number format string per key, such as ``{\"Event Rate\": \"0.00%\"}``."
+msgstr "按键名指定的 Excel 数字格式字符串，例如 ``{\"Event Rate\": \"0.00%\"}`` 。"
+
+msgid "Zero-based starting row. Uses `next_row` when omitted."
+msgstr "0 基起始行号。省略时使用 `next_row` 。"
+
+msgid "Zero-based starting column."
+msgstr "0 基起始列号。"
+
+msgid "Closed coordinate range covered by the key-value grid."
+msgstr "键值网格覆盖的闭区间坐标范围。"
+
+msgid ""
+"If the report is closed, `items` is empty or malformed, `columns` is not a positive integer, "
+"`formats` is invalid, or `row`/`col` is invalid."
+msgstr "如果报告已关闭、 `items` 为空或格式错误、 `columns` 不是正整数、 `formats` 无效，或 `row` / `col` 无效。"
+
+msgid "Write a sheet or section title."
+msgstr "写入工作表或分节标题。"
+
+msgid ":obj:`add_table`"
+msgstr ":obj:`add_table`"
+
+msgid "Write a DataFrame or Series with semantic formatting."
+msgstr "写入带语义格式化的 DataFrame 或 Series。"
+
+msgid "Write a pandas DataFrame or Series with kivi semantic formatting."
+msgstr "写入带 kivi 语义格式化的 pandas DataFrame 或 Series。"
+
+msgid ""
+"Preserves single-level and multi-level indices (without merging outer labels so Excel filters "
+"stay usable), writes missing data cells as blanks, formats infinities and intervals safely, "
+"applies semantic number formats and conditional formatting strictly to data rows, and tracks CJK-"
+"aware column widths."
+msgstr "保留单层及多层索引（不合并外层标签，确保 Excel 筛选可用），缺失数据单元格写为空白，安全格式化无穷大与区间对象，严格仅对数据行施加语义数字格式和条件格式，并自动跟踪中英文混排列宽。"
+
+msgid "pandas.DataFrame or pandas.Series"
+msgstr "pandas.DataFrame 或 pandas.Series"
+
+msgid "Table to export. Never mutated."
+msgstr "要导出的表格，不会被修改。"
+
+msgid "Heading written one row above the table header."
+msgstr "写在表头上一行的标题。"
+
+msgid "**include_index**"
+msgstr "**include_index**"
+
+msgid "Whether to write the index as leftmost columns."
+msgstr "是否将索引作为最左侧列写出。"
+
+msgid "**semantic**"
+msgstr "**semantic**"
+
+msgid "str or None, default 'auto'"
+msgstr "str 或 None，默认 'auto'"
+
+msgid ""
+"Table semantic rule set: ``'auto'`` infers from index and columns, ``None`` disables semantic "
+"formatting, or pass an explicit semantic such as ``'woe'``, ``'psi'``, ``'comparison'``, "
+"``'stability'``, ``'information'``, ``'vintage'``, ``'transition'``, ``'transition_pd'``, "
+"``'correlation'``, ``'scorecard'`` or ``'master_scale'``."
+msgstr ""
+"表格语义规则集： ``'auto'`` 根据索引和列名自动推断， ``None`` 关闭语义格式化，或显式指定 ``'woe'`` 、 ``'psi'`` 、 ``'comparison'`` "
+"、 ``'stability'`` 、 ``'information'`` 、 ``'vintage'`` 、 ``'transition'`` 、 ``'transition_pd'`` 、 "
+"``'correlation'`` 、 ``'scorecard'`` 或 ``'master_scale'`` 。"
+
+msgid "**column_rules**"
+msgstr "**column_rules**"
+
+msgid "mapping of str to ColumnRule, optional"
+msgstr "str 到 ColumnRule 的映射，可选"
+
+msgid "Per-column format and conditional-formatting overrides."
+msgstr "按列覆写数字格式与条件格式的规则。"
+
+msgid "**matrix_scale**"
+msgstr "**matrix_scale**"
+
+msgid ""
+"Whole-matrix heatmap color scale. ``None`` uses the semantic default, ``False`` suppresses it, "
+"``True`` applies a default white to primary ramp, or pass a custom `ColorScale`."
+msgstr "整表热力图色阶。 ``None`` 使用语义默认色阶， ``False`` 禁用色阶， ``True`` 使用默认白到主色渐变，或传入自定义 `ColorScale` 。"
+
+msgid "**autofilter**"
+msgstr "**autofilter**"
+
+msgid "Whether to attach an Excel AutoFilter over the header and data rows (excluding any total row)."
+msgstr "是否为表头和数据行（不含汇总行）启用 Excel 自动筛选。"
+
+msgid "**freeze_header**"
+msgstr "**freeze_header**"
+
+msgid "Whether to freeze rows below the header and columns to the right of the index."
+msgstr "是否冻结表头行及索引列。"
+
+msgid "**totals**"
+msgstr "**totals**"
+
+msgid "bool or mapping, default False"
+msgstr "bool 或 mapping，默认 False"
+
+msgid ""
+"``True`` appends an automatic summary total row for additive columns; a mapping supplies explicit"
+" values by column name."
+msgstr "``True`` 为可加总列自动追加汇总行；传入映射则按列名显式指定汇总值。"
+
+msgid "Closed coordinate block of the written table (header, data and any total row)."
+msgstr "已写入表格的闭区间坐标块（包含表头、数据行及可选汇总行）。"
+
+msgid ""
+"If the report is closed or any argument has an invalid type or value, or if `table` has no "
+"columns when ``include_index=False``."
+msgstr "如果报告已关闭、任意参数类型或取值无效，或在 ``include_index=False`` 时 `table` 没有任何列。"
+
+msgid "Override formatting for individual columns."
+msgstr "覆写单列的格式规则。"
+
+msgid ":obj:`add_grouped_tables`"
+msgstr ":obj:`add_grouped_tables`"
+
+msgid "Write a collection of tables with group titles."
+msgstr "带分组标题地写入多张表格。"
+
+msgid "One-step export of a single table."
+msgstr "一步导出单张表格。"
+
+msgid "Stack a mapping of named tables or a grouped DataFrame with headings."
+msgstr "带标题纵向堆叠命名表格映射或按列/索引分组的 DataFrame。"
+
+msgid ""
+"Designed for variable-by-variable WOE tables (`BinningSpec.tables`) or long scorecard tables "
+"(`ScorecardSpec.table`), optionally placing each group's chart beside or below its table."
+msgstr "专为逐变量 WOE 表（ `BinningSpec.tables` ）或长评分卡表（ `ScorecardSpec.table` ）设计，并支持将每组配图放在表格右侧或下方。"
+
+msgid "**tables**"
+msgstr "**tables**"
+
+msgid "mapping of str to DataFrame, or DataFrame"
+msgstr "str 到 DataFrame 的映射，或 DataFrame"
+
+msgid "Named tables to stack, or a long DataFrame split by `by`."
+msgstr "待堆叠的命名表格映射，或按 `by` 拆分展示的长 DataFrame。"
+
+msgid "**by**"
+msgstr "**by**"
+
+msgid ""
+"Column or index level name used to split `tables` when it is a DataFrame. Must be ``None`` when "
+"`tables` is a mapping."
+msgstr "当 `tables` 为 DataFrame 时用于分组的列名或索引名。当 `tables` 为映射时必须为 ``None`` 。"
+
+msgid "Whether to write each sub-table's index."
+msgstr "是否写出每张子表的索引。"
+
+msgid "Semantic format setting passed to `add_table`."
+msgstr "传递给 `add_table` 的语义格式设置。"
+
+msgid "Per-column overrides passed to `add_table`."
+msgstr "传递给 `add_table` 的逐列格式覆写。"
+
+msgid "Whether to append an automatic totals row to each sub-table."
+msgstr "是否为每张子表追加自动汇总行。"
+
+msgid "**charts**"
+msgstr "**charts**"
+
+msgid "mapping of str to Figure, Axes or (Axes, Axes), optional"
+msgstr "str 到 Figure、Axes 或 (Axes, Axes) 的映射，可选"
+
+msgid "Optional matplotlib charts keyed by group name."
+msgstr "按键名对应的可选 matplotlib 图表。"
+
+msgid "**chart_position**"
+msgstr "**chart_position**"
+
+#, python-brace-format
+msgid "{'right', 'below'}, default 'right'"
+msgstr "{'right', 'below'}，默认 'right'"
+
+msgid "Where to place each group's chart relative to its table."
+msgstr "每组配图相对其表格的放置位置。"
+
+msgid "**spacing**"
+msgstr "**spacing**"
+
+msgid "Empty rows inserted between consecutive groups."
+msgstr "相邻分组之间插入的空行数。"
+
+msgid "dict of str to CellRange"
+msgstr "str 到 CellRange 的字典"
+
+msgid "Coordinate block written for each group table, in order."
+msgstr "按顺序记录每组表格所占区域的坐标字典。"
+
+msgid ""
+"If the report is closed, `tables` is empty or invalid, `by` is missing or unknown for a DataFrame"
+" or given for a mapping, or any layout argument is invalid."
+msgstr "如果报告已关闭、 `tables` 为空或无效、对 DataFrame 缺少或传错 `by` 、对映射传入了 `by` ，或任意布局参数无效。"
+
+msgid "Write a single table."
+msgstr "写入单张表格。"
+
+msgid ":obj:`add_figure`"
+msgstr ":obj:`add_figure`"
+
+msgid "Embed a matplotlib chart."
+msgstr "嵌入 matplotlib 图表。"
+
+msgid "Render a matplotlib Figure or Axes to PNG and embed it on the sheet."
+msgstr "将 matplotlib Figure 或 Axes 渲染为 PNG 并嵌入工作表。"
+
+msgid ""
+"Accepts a `matplotlib.figure.Figure`, a single `matplotlib.axes.Axes`, or the ``(Axes, Axes)`` "
+"pair returned by `kivi.plotting.woe_chart` and `kivi.plotting.comparison_chart`. Never closes or "
+"mutates the caller's figure."
+msgstr ""
+"支持 `matplotlib.figure.Figure` 、单个 `matplotlib.axes.Axes` ，以及 `kivi.plotting.woe_chart` 和 "
+"`kivi.plotting.comparison_chart` 返回的 ``(Axes, Axes)`` 双轴元组。不会关闭或修改调用方的图形。"
+
+msgid "**figure**"
+msgstr "**figure**"
+
+msgid "Figure, Axes or tuple of two Axes"
+msgstr "Figure、Axes 或二元 Axes 元组"
+
+msgid "Matplotlib object to render."
+msgstr "要渲染的 matplotlib 对象。"
+
+msgid "Zero-based anchor row. Uses `next_row` when omitted."
+msgstr "0 基锚点行号。省略时使用 `next_row` 。"
+
+msgid "Zero-based anchor column."
+msgstr "0 基锚点列号。"
+
+msgid "Positive display scale factor applied to both width and height."
+msgstr "同时作用于宽高的正数显示缩放比例。"
+
+msgid "**dpi**"
+msgstr "**dpi**"
+
+msgid "int, default 150"
+msgstr "int，默认 150"
+
+msgid "PNG rendering resolution in dots per inch."
+msgstr "PNG 渲染分辨率（每英寸点数）。"
+
+msgid "**alt_text**"
+msgstr "**alt_text**"
+
+msgid "Accessible description attached to the embedded picture."
+msgstr "附加到嵌入图片的无障碍替代文本。"
+
+msgid "Estimated closed coordinate block occupied by the embedded image."
+msgstr "估算的嵌入图片占据的闭区间坐标块。"
+
+msgid "If ``matplotlib`` is not installed."
+msgstr "如果未安装 ``matplotlib`` 。"
+
+msgid ""
+"If the report is closed, `figure` is not a supported matplotlib object, or `scale`, `dpi`, "
+"`alt_text`, `row` or `col` is invalid."
+msgstr "如果报告已关闭、 `figure` 不是受支持的 matplotlib 对象，或 `scale` 、 `dpi` 、 `alt_text` 、 `row` 或 `col` 无效。"
+
+msgid ":obj:`add_image`"
+msgstr ":obj:`add_image`"
+
+msgid "Embed an existing PNG or JPEG image without matplotlib."
+msgstr "无需 matplotlib 直接嵌入已有 PNG 或 JPEG 图片。"
+
+msgid ":obj:`kivi.plotting.woe_chart`"
+msgstr ":obj:`kivi.plotting.woe_chart`"
+
+msgid "Returns a ``(bars, line)`` Axes pair."
+msgstr "返回 ``(bars, line)`` 双轴元组。"
+
+msgid "Embed a PNG or JPEG image from a path, bytes or binary stream."
+msgstr "从文件路径、字节串或二进制流嵌入 PNG 或 JPEG 图片。"
+
+msgid ""
+"Requires neither ``matplotlib`` nor ``Pillow``: pixel dimensions and PNG DPI metadata are read "
+"directly from the image header to advance `next_row` past the embedded image."
+msgstr "既不需要 ``matplotlib`` 也不需要 ``Pillow`` ：直接从图片头部读取像素尺寸与 PNG DPI 元数据，从而将 `next_row` 推进到图片下方。"
+
+msgid "**source**"
+msgstr "**source**"
+
+msgid "str, os.PathLike, bytes or binary file-like"
+msgstr "str、os.PathLike、bytes 或可读二进制流"
+
+msgid "Image file path, raw image bytes or readable binary stream."
+msgstr "图片文件路径、原始字节串或可读二进制流。"
+
+msgid "Estimated closed coordinate block occupied by the image."
+msgstr "估算的图片占据的闭区间坐标块。"
+
+msgid ""
+"If the report is closed, `source` is empty or unsupported, or `scale`, `alt_text`, `row` or `col`"
+" is invalid."
+msgstr "如果报告已关闭、 `source` 为空或不受支持，或 `scale` 、 `alt_text` 、 `row` 或 `col` 无效。"
+
+msgid "Render and embed a matplotlib Figure or Axes."
+msgstr "渲染并嵌入 matplotlib Figure 或 Axes。"
+
+msgid "Write an internal hyperlink pointing to another worksheet."
+msgstr "写入指向另一工作表的内部超链接。"
+
+msgid ""
+"Properly escapes apostrophes and spaces in `target_sheet` so directory and overview links open "
+"cleanly in Excel and LibreOffice."
+msgstr "自动转义 `target_sheet` 中的撇号与空格，确保目录页和概览页链接在 Excel 和 LibreOffice 中都能正常跳转。"
+
+msgid "**target_sheet**"
+msgstr "**target_sheet**"
+
+msgid "Destination worksheet name."
+msgstr "目标工作表名称。"
+
+msgid "**label**"
+msgstr "**label**"
+
+msgid "Visible link text. Uses `target_sheet` when omitted."
+msgstr "显示的链接文字。省略时使用 `target_sheet` 。"
+
+msgid "**cell**"
+msgstr "**cell**"
+
+msgid "str, default 'A1'"
+msgstr "str，默认 'A1'"
+
+msgid "Destination cell reference in A1 notation."
+msgstr "A1 格式的目标单元格引用。"
+
+msgid "Zero-based row where the link is written. Uses `next_row` when omitted."
+msgstr "写入超链接的 0 基行号。省略时使用 `next_row` 。"
+
+msgid "Zero-based column where the link is written."
+msgstr "写入超链接的 0 基列号。"
+
+msgid "Single-cell range where the link was written."
+msgstr "写入该超链接的单单元格范围。"
+
+msgid ""
+"If the report is closed, `target_sheet` or `cell` is invalid, `label` is not a string, or "
+"`row`/`col` is invalid."
+msgstr "如果报告已关闭、 `target_sheet` 或 `cell` 无效、 `label` 不是字符串，或 `row` / `col` 无效。"
+
+msgid "Write a directory heading above a list of links."
+msgstr "在链接列表上方写入目录标题。"
+
+msgid ""
+"Convenience wrapper around `ExcelReport` and `SheetWriter.add_table` with ``autofilter=True`` and"
+" ``freeze_header=True`` enabled by default. All arguments are validated before creating or "
+"modifying `target`."
+msgstr ""
+"`ExcelReport` 与 `SheetWriter.add_table` 的便捷封装，默认启用 ``autofilter=True`` 和 ``freeze_header=True`` "
+"。在创建或修改 `target` 前会先校验全部参数。"
+
+msgid "**sheet_name**"
+msgstr "**sheet_name**"
+
+msgid "str, default 'Report'"
+msgstr "str，默认 'Report'"
+
+msgid "Name of the single worksheet."
+msgstr "单个工作表的名称。"
+
+msgid "Heading placed above the table."
+msgstr "置于表格上方的标题。"
+
+msgid "Semantic rule set: ``'auto'``, ``None``, or an explicit semantic name."
+msgstr "语义规则集： ``'auto'`` 、 ``None`` 或显式语义名。"
+
+msgid "Per-column formatting overrides."
+msgstr "逐列格式覆写规则。"
+
+msgid "Whether to enable Excel AutoFilter on the table."
+msgstr "是否为表格开启 Excel 自动筛选。"
+
+msgid "Whether to freeze the header rows and index columns."
+msgstr "是否冻结表头行和索引列。"
+
+msgid ""
+"``True`` adds an automatic summary total row; a mapping gives explicit total values by column "
+"name."
+msgstr "``True`` 添加自动汇总行；传入映射则按列名显式指定汇总值。"
+
+msgid "Visual theme for the workbook."
+msgstr "工作簿的视觉主题。"
+
+msgid "If any argument is invalid."
+msgstr "如果任意参数无效。"
+
+msgid "Export multiple named tables to separate worksheets."
+msgstr "将多张命名表格分别导出到独立工作表。"
+
+msgid "Build custom multi-block worksheets with figures and notes."
+msgstr "构建包含图表与备注的自定义多区块工作表。"
+
+msgid ""
+"Each entry in `sheets` becomes its own worksheet, formatted with kivi semantics unless overridden"
+" per sheet through `semantics` and `column_rules`. Optionally prepends a clickable ``Contents`` "
+"index sheet."
+msgstr ""
+"将 `sheets` 中的每个条目写入独立工作表，按 kivi 语义自动格式化，并支持通过 `semantics` 和 `column_rules` 按工作表覆写。可选在最前插入可点击的 "
+"``Contents`` 目录页。"
+
+msgid "**sheets**"
+msgstr "**sheets**"
+
+msgid "mapping of str to DataFrame or Series"
+msgstr "str 到 DataFrame 或 Series 的映射"
+
+msgid "Ordered mapping from worksheet name to table. Must not be empty."
+msgstr "从工作表名到表格的有序映射，不能为空。"
+
+msgid "Whether to include the index on every worksheet."
+msgstr "是否在每个工作表写出索引。"
+
+msgid "Whether to enable kivi semantic formatting across the workbook."
+msgstr "是否在整个工作簿启用 kivi 语义格式化。"
+
+msgid "**semantics**"
+msgstr "**semantics**"
+
+msgid "mapping of str to str or None, optional"
+msgstr "str 到 str 或 None 的映射，可选"
+
+#, python-brace-format
+msgid ""
+"Per-sheet `semantic` override keyed by worksheet name, such as ``{\"Feature_PSI\": \"stability\","
+" \"Feature_IV\": \"information\"}``."
+msgstr "按工作表名指定的 `semantic` 覆写，例如 ``{\"Feature_PSI\": \"stability\", \"Feature_IV\": \"information\"}`` 。"
+
+msgid "mapping of str to mapping of str to ColumnRule, optional"
+msgstr "str 到（str 到 ColumnRule 映射）的映射，可选"
+
+msgid "Per-sheet, per-column formatting overrides."
+msgstr "按工作表和列名指定的格式覆写。"
+
+msgid "Whether to enable AutoFilter on every table."
+msgstr "是否为每张表启用自动筛选。"
+
+msgid "Whether to freeze the header and index columns on every table."
+msgstr "是否为每张表冻结表头行和索引列。"
+
+msgid "**include_toc**"
+msgstr "**include_toc**"
+
+msgid "Whether to prepend a ``Contents`` worksheet with internal links to every sheet."
+msgstr "是否在最前面添加含所有工作表内部跳转链接的 ``Contents`` 目录页。"
+
+msgid ""
+"If `sheets` is empty or contains invalid sheet names or tables, if `semantics` or `column_rules` "
+"names an unknown sheet, or if any other argument is invalid."
+msgstr "如果 `sheets` 为空或包含无效的工作表名或表格、 `semantics` 或 `column_rules` 指定了不存在的工作表，或任意其他参数无效。"
+
+msgid "Export a single table to one worksheet."
+msgstr "将单张表格导出到一个工作表。"
+
+msgid "Full multi-block worksheet builder."
+msgstr "完整的多区块工作表构建器。"
+
+msgid ""
+"Creates an ``Overview`` directory sheet plus one formatted worksheet for each non-``None`` "
+"modeling artifact supplied. Never recalculates model statistics or mutates caller inputs."
+msgstr "创建 ``Overview`` 目录页，并为传入的每一项非 ``None`` 建模产物生成格式化工作表。绝不重新计算模型统计量，也不修改调用方输入。"
+
+msgid "**scorecard**"
+msgstr "**scorecard**"
+
+msgid "kivi.scorecard.ScorecardSpec, optional"
+msgstr "kivi.scorecard.ScorecardSpec，可选"
+
+msgid ""
+"Fitted scorecard specification. When given without `binning`, its ``scorecard.binning`` is also "
+"used for the binning summary and WOE tables."
+msgstr "已拟合的评分卡规格。未单独传入 `binning` 时，其 ``scorecard.binning`` 也会用于生成分箱摘要和 WOE 表。"
+
+msgid "**binning**"
+msgstr "**binning**"
+
+msgid "kivi.spec.BinningSpec, optional"
+msgstr "kivi.spec.BinningSpec，可选"
+
+msgid "Fitted binning specification for ``Binning_Summary`` and ``WOE_Tables``."
+msgstr "用于 ``Binning_Summary`` 和 ``WOE_Tables`` 工作表的已拟合分箱规格。"
+
+msgid "**profile**"
+msgstr "**profile**"
+
+msgid "pandas.DataFrame, optional"
+msgstr "pandas.DataFrame，可选"
+
+msgid "Univariate profile from `kivi.univariate.profile_table`."
+msgstr "来自 `kivi.univariate.profile_table` 的单变量画像表。"
+
+msgid "Correlation matrix such as ``X.corr()``."
+msgstr "相关系数矩阵，例如 ``X.corr()`` 。"
+
+msgid "**model**"
+msgstr "**model**"
+
+msgid "Regression table from `kivi.selection.logistic_regression`."
+msgstr "来自 `kivi.selection.logistic_regression` 的逻辑回归系数表。"
+
+msgid "**vif**"
+msgstr "**vif**"
+
+msgid "pandas.Series, optional"
+msgstr "pandas.Series，可选"
+
+msgid "Variance inflation factors from `kivi.selection.vif`."
+msgstr "来自 `kivi.selection.vif` 的方差膨胀因子。"
+
+msgid "**selection_path**"
+msgstr "**selection_path**"
+
+msgid "Nested model path from `kivi.selection.selection_path`."
+msgstr "来自 `kivi.selection.selection_path` 的嵌套模型选择路径。"
+
+msgid "**gains**"
+msgstr "**gains**"
+
+msgid "pandas.DataFrame or mapping, optional"
+msgstr "pandas.DataFrame 或映射，可选"
+
+#, python-brace-format
+msgid ""
+"One `kivi.metrics.gains_table` or a mapping by sample name (such as ``{\"Dev\": ..., \"OOT\": "
+"...}``)."
+msgstr "单个 `kivi.metrics.gains_table` 或按样本名组织的映射（如 ``{\"Dev\": ..., \"OOT\": ...}`` ）。"
+
+msgid "**roc**"
+msgstr "**roc**"
+
+msgid ""
+"One `kivi.metrics.roc_table` or a mapping by sample name. When ``charts=True``, multiple samples "
+"are overlaid on one ROC chart."
+msgstr "单个 `kivi.metrics.roc_table` 或按样本名组织的映射。当 ``charts=True`` 时，多个样本的 ROC 曲线会叠加绘制在同一张图上。"
+
+msgid "**calibration**"
+msgstr "**calibration**"
+
+msgid "One `kivi.calibration.calibration_table` or a mapping by sample name."
+msgstr "单个 `kivi.calibration.calibration_table` 或按样本名组织的映射。"
+
+msgid "**cutoff**"
+msgstr "**cutoff**"
+
+msgid "Cut-off table from `kivi.strategy.cutoff_table`."
+msgstr "来自 `kivi.strategy.cutoff_table` 的截断点策略表。"
+
+msgid "**psi**"
+msgstr "**psi**"
+
+msgid ""
+"One `kivi.stability.psi_table` (or `kivi.stability.comparison_table`) or a mapping by variable or"
+" sample name."
+msgstr "单个 `kivi.stability.psi_table` （或 `kivi.stability.comparison_table` ），或按变量/样本名组织的映射。"
+
+msgid "**comparison**"
+msgstr "**comparison**"
+
+msgid "One `kivi.stability.comparison_table` or a mapping by variable or sample name."
+msgstr "单个 `kivi.stability.comparison_table` 或按变量/样本名组织的映射。"
+
+msgid "**metadata**"
+msgstr "**metadata**"
+
+msgid "mapping of str to object, optional"
+msgstr "str 到 object 的映射，可选"
+
+msgid "Report metadata key-value entries shown on the ``Overview`` sheet."
+msgstr "展示在 ``Overview`` 工作表上的报告元数据键值对。"
+
+msgid "**sheet_names**"
+msgstr "**sheet_names**"
+
+msgid ""
+"Custom worksheet names keyed by section identifier (``'overview'``, ``'profile'``, "
+"``'binning_summary'``, ``'woe_tables'``, ``'selection'``, ``'scorecard'``, ``'performance'``, "
+"``'calibration_strategy'``, ``'stability'``, ``'comparison'``)."
+msgstr ""
+"按板块标识键自定义的各工作表名称（ ``'overview'`` 、 ``'profile'`` 、 ``'binning_summary'`` 、 ``'woe_tables'`` 、 "
+"``'selection'`` 、 ``'scorecard'`` 、 ``'performance'`` 、 ``'calibration_strategy'`` 、 "
+"``'stability'`` 、 ``'comparison'`` ）。"
+
+msgid ""
+"Whether to render and embed matching `kivi.plotting` charts. Requires ``matplotlib`` (``pip "
+"install \"kivi[excel,plot]\"``)."
+msgstr "是否渲染并嵌入对应的 `kivi.plotting` 图表。需要 ``matplotlib`` （ ``pip install \"kivi[excel,plot]\"`` ）。"
+
+msgid "If ``xlsxwriter`` is not installed, or if ``charts=True`` and ``matplotlib`` is not installed."
+msgstr "如果未安装 ``xlsxwriter`` ，或在 ``charts=True`` 时未安装 ``matplotlib`` 。"
+
+msgid "If no modeling artifact is provided or any argument is invalid."
+msgstr "如果未提供任何建模产物，或任意参数无效。"
+
+msgid "Build custom multi-sheet layouts directly."
+msgstr "直接构建自定义多工作表布局。"
+
+msgid ""
+"Creates an ``Overview`` sheet with PSI alert summaries and internal links, followed by formatted "
+"worksheets for each non-``None`` monitoring, vintage, migration, calibration or IFRS 9 ECL table "
+"supplied."
+msgstr "创建带有 PSI 预警摘要和内部目录链接的 ``Overview`` 页，并依次为传入的每一张非 ``None`` 监控、账龄、迁徙、校准或 IFRS 9 ECL 表格生成格式化工作表。"
+
+msgid "**monitoring**"
+msgstr "**monitoring**"
+
+msgid "Periodic score report from `kivi.monitoring.monitoring_table`."
+msgstr "来自 `kivi.monitoring.monitoring_table` 的分期评分监控报告。"
+
+msgid "**stability**"
+msgstr "**stability**"
+
+msgid ""
+"Variable PSI matrix from `kivi.monitoring.stability_table`. Explicitly formatted with "
+"``semantic='stability'`` (0.10 / 0.25 alerts)."
+msgstr "来自 `kivi.monitoring.stability_table` 的分变量 PSI 矩阵，显式套用 ``semantic='stability'`` （0.10 / 0.25 阈值告警）。"
+
+msgid "**information**"
+msgstr "**information**"
+
+msgid ""
+"Variable IV matrix from `kivi.monitoring.information_table`. Explicitly formatted with "
+"``semantic='information'``."
+msgstr "来自 `kivi.monitoring.information_table` 的分变量 IV 矩阵，显式套用 ``semantic='information'`` 。"
+
+msgid "**psi_details**"
+msgstr "**psi_details**"
+
+msgid "mapping of str to DataFrame, optional"
+msgstr "str 到 DataFrame 的映射，可选"
+
+msgid "Per-variable `kivi.stability.psi_table` or `kivi.stability.comparison_table` drill-down tables."
+msgstr "按变量组织的 `kivi.stability.psi_table` 或 `kivi.stability.comparison_table` 钻取明细表。"
+
+msgid "**csi_details**"
+msgstr "**csi_details**"
+
+msgid "Per-variable `kivi.stability.csi_table` drill-down tables."
+msgstr "按变量组织的 `kivi.stability.csi_table` 钻取明细表。"
+
+msgid "**vintage**"
+msgstr "**vintage**"
+
+msgid "Vintage table from `kivi.vintage.vintage_table`."
+msgstr "来自 `kivi.vintage.vintage_table` 的账龄表。"
+
+msgid "**transition**"
+msgstr "**transition**"
+
+msgid "Transition matrix from `kivi.vintage.transition_matrix`."
+msgstr "来自 `kivi.vintage.transition_matrix` 的状态迁徙矩阵。"
+
+msgid "**roll_rates**"
+msgstr "**roll_rates**"
+
+msgid "Roll rates from `kivi.vintage.roll_rates`."
+msgstr "来自 `kivi.vintage.roll_rates` 的滚动率序列。"
+
+msgid "**default_rates**"
+msgstr "**default_rates**"
+
+msgid "Default rate table from `kivi.vintage.default_rate_table`."
+msgstr "来自 `kivi.vintage.default_rate_table` 的违约率表。"
+
+msgid "**backtest**"
+msgstr "**backtest**"
+
+msgid "Back-test table from `kivi.calibration.backtest_table`."
+msgstr "来自 `kivi.calibration.backtest_table` 的回测表。"
+
+msgid "**stage**"
+msgstr "**stage**"
+
+msgid "IFRS 9 staging summary from `kivi.lifetime.stage_table`."
+msgstr "来自 `kivi.lifetime.stage_table` 的 IFRS 9 三阶段汇总表。"
+
+msgid "Report metadata key-value entries shown on ``Overview``."
+msgstr "展示在 ``Overview`` 上的报告元数据键值对。"
+
+msgid ""
+"Custom worksheet names keyed by section identifier (``'overview'``, ``'monitoring'``, "
+"``'feature_psi'``, ``'feature_iv'``, ``'vintage'``, ``'migration'``, ``'calibration_ecl'``)."
+msgstr ""
+"按板块标识键自定义的各工作表名称（ ``'overview'`` 、 ``'monitoring'`` 、 ``'feature_psi'`` 、 ``'feature_iv'`` 、 "
+"``'vintage'`` 、 ``'migration'`` 、 ``'calibration_ecl'`` ）。"
+
+msgid "If no monitoring table is provided or any argument is invalid."
+msgstr "如果未提供任何监控表，或任意参数无效。"
+
+msgid ""
 "Weigh the factors of an expert scorecard from pairwise comparisons, as the analytic hierarchy "
 "process does. :func:`~kivi.expert.ahp_weights` turns a matrix of comparisons into weights, "
 ":func:`~kivi.expert.ahp_consistency` measures how consistent the comparisons are, and "
@@ -8184,9 +10000,6 @@ msgstr "每行一个主体和观察时间，包含 `id` 和 `observation_time` �
 msgid "**id**"
 msgstr "**id**"
 
-msgid "str"
-msgstr "str"
-
 msgid ""
 "Column of both tables that names the entity, such as a customer number. Values are matched by "
 "equality, so ``1`` and ``\"1\"`` are different entities."
@@ -8213,15 +10026,16 @@ msgid "sequence, default (\"3M\", \"6M\", \"12M\")"
 msgstr "序列，默认 (\"3M\", \"6M\", \"12M\")"
 
 msgid ""
-"Windows before the observation time. ``\"3M\"`` is the last three calendar months and ``\"90D\"``"
-" the last 90 days. A pair such as ``(\"6M\", \"3M\")`` is the earlier period from six to three "
-"months before the observation time; its two bounds must have the same unit and the first must be "
-"further back. A pair is one window only as an item of the list, as in ``windows=[(\"6M\", "
-"\"3M\")]``: ``windows=(\"6M\", \"3M\")`` is the two windows ``\"6M\"`` and ``\"3M\"``."
+"Windows before the observation time. ``\"3M\"`` is the last three calendar months, ``\"90D\"`` "
+"the last 90 days and ``\"all\"`` every event before the observation time with no lower bound. A "
+"pair such as ``(\"6M\", \"3M\")`` is the earlier period from six to three months before the "
+"observation time; its two bounds must have the same unit and the first must be further back. A "
+"pair is one window only as an item of the list, as in ``windows=[(\"6M\", \"3M\")]``: "
+"``windows=(\"6M\", \"3M\")`` is the two windows ``\"6M\"`` and ``\"3M\"``."
 msgstr ""
-"观察时间之前的窗口。 ``\"3M\"`` 是最近三个自然月， ``\"90D\"`` 是最近 90 天。 ``(\"6M\", \"3M\")`` "
-"这样的一对表示观察时间之前六个月到三个月之间的较早时期；两个边界的单位必须相同，且第一个更早。一对边界只有作为列表中的一项时才是一个窗口，如 ``windows=[(\"6M\", "
-"\"3M\")]`` ； ``windows=(\"6M\", \"3M\")`` 是 ``\"6M\"`` 和 ``\"3M\"`` 两个窗口。"
+"观察时间之前的窗口。 ``\"3M\"`` 是最近三个自然月， ``\"90D\"`` 是最近 90 天， ``\"all\"`` 是观察时间之前不设下界的全部事件。 ``(\"6M\", "
+"\"3M\")`` 这样的一对表示观察时间之前六个月到三个月之间的较早时期；两个边界的单位必须相同，且第一个更早。一对边界只有作为列表中的一项时才是一个窗口，如 "
+"``windows=[(\"6M\", \"3M\")]`` ； ``windows=(\"6M\", \"3M\")`` 是 ``\"6M\"`` 和 ``\"3M\"`` 两个窗口。"
 
 msgid "**aggregations**"
 msgstr "**aggregations**"
@@ -8233,12 +10047,14 @@ msgstr "dict，可选"
 msgid ""
 "The aggregations of each column of `events`, such as ``{\"amount\": [\"count\", \"sum\", "
 "\"max\"]}``, among ``\"count\"``, ``\"sum\"``, ``\"mean\"``, ``\"min\"``, ``\"max\"``, "
-"``\"std\"``, ``\"nunique\"``, ``\"first\"``, ``\"last\"`` and ``\"days_since_last\"``; see the "
-"Notes. By default, only the number of events of each window is computed."
+"``\"std\"``, ``\"nunique\"``, ``\"first\"``, ``\"last\"``, ``\"days_since_first\"`` and "
+"``\"days_since_last\"``; see the Notes. By default, only the number of events of each window is "
+"computed."
 msgstr ""
 "`events` 每一列的聚合，例如 ``{\"amount\": [\"count\", \"sum\", \"max\"]}`` ，可选 ``\"count\"`` 、 "
 "``\"sum\"`` 、 ``\"mean\"`` 、 ``\"min\"`` 、 ``\"max\"`` 、 ``\"std\"`` 、 ``\"nunique\"`` 、 "
-"``\"first\"`` 、 ``\"last\"`` 和 ``\"days_since_last\"`` ；见“说明”。默认只计算每个窗口的事件数。"
+"``\"first\"`` 、 ``\"last\"`` 、 ``\"days_since_first\"`` 和 ``\"days_since_last\"`` "
+"；见“说明”。默认只计算每个窗口的事件数。"
 
 msgid "**ratios**"
 msgstr "**ratios**"
@@ -8262,12 +10078,14 @@ msgid "{\"left\", \"right\"}, default \"left\""
 msgstr "{\"left\", \"right\"}，默认 \"left\""
 
 msgid ""
-"``\"left\"`` takes the windows as :math:`[t - k, t)`, without the events at the observation time."
-" ``\"right\"`` takes them as :math:`(t - k, t]`, for events that are known at their own time, "
-"such as balances at the end of a day; whether they are known at the observation time is the "
-"caller's judgment. A pair of windows is closed on the same side."
+"``\"left\"`` takes the windows as :math:`[t - k, t)` and ``\"all\"`` as :math:`(-\\infty, t)`, "
+"without the events at the observation time. ``\"right\"`` takes them as :math:`(t - k, t]` and "
+":math:`(-\\infty, t]`, for events that are known at their own time, such as balances at the end "
+"of a day; whether they are known at the observation time is the caller's judgment. A pair of "
+"windows is closed on the same side."
 msgstr ""
-"``\"left\"`` 把窗口取为 :math:`[t - k, t)` ，不含观察时间当时的事件。 ``\"right\"`` 把窗口取为 :math:`(t - k, t]` "
+"``\"left\"`` 把窗口取为 :math:`[t - k, t)` ，把 ``\"all\"`` 取为 :math:`(-\\infty, t)` ，不含观察时间当时的事件。 "
+"``\"right\"`` 把它们取为 :math:`(t - k, t]` 和 :math:`(-\\infty, t]` "
 "，适用于在发生时即已可知的事件，例如日终余额；这些事件在观察时间是否已经可知，由调用者判断。窗口对也在同一侧闭合。"
 
 msgid "**prefix**"
@@ -8305,13 +10123,13 @@ msgid ""
 "not hold datetimes, or if the two time columns are not both tz-naive or in one time zone. Also if"
 " a window, an aggregation, a ratio, `closed` or `prefix` is invalid or repeated, if "
 "`aggregations` names a column that `events` lacks, if a column with an aggregation other than "
-"``count``, ``nunique`` and ``days_since_last`` holds values that are not numbers or are infinite,"
-" or if two columns of the result would have one name."
+"``count``, ``nunique``, ``days_since_first`` and ``days_since_last`` holds values that are not "
+"numbers or are infinite, or if two columns of the result would have one name."
 msgstr ""
 "如果 `events` 或 `observations` 不是 DataFrame，如果 `id` 、 `time` 或 `observation_time` "
 "不是所在表中唯一一列的名称，如果主体或时间有缺失，如果时间列不是 datetime，或者两个时间列不是同为无时区或处于同一时区。另外，如果某个窗口、聚合、比率、 `closed` 或 "
-"`prefix` 无效或重复，如果 `aggregations` 指定了 `events` 中没有的列，如果某列使用了 ``count`` 、 ``nunique`` 和 "
-"``days_since_last`` 以外的聚合但含有非数值或无穷值，或者结果中会有两列同名，也会引发此异常。"
+"`prefix` 无效或重复，如果 `aggregations` 指定了 `events` 中没有的列，如果某列使用了 ``count`` 、 ``nunique`` 、 "
+"``days_since_first`` 和 ``days_since_last`` 以外的聚合但含有非数值或无穷值，或者结果中会有两列同名，也会引发此异常。"
 
 msgid ":obj:`FeatureSpec`"
 msgstr ":obj:`FeatureSpec`"
@@ -8334,14 +10152,17 @@ msgstr "带日期、可作为观察表的申请样本。"
 msgid ""
 "A window of :math:`k` months starts :math:`k` calendar months before the observation time, as "
 "``pandas.DateOffset(months=k)`` counts them: one month before 31 March is 29 February in a leap "
-"year, and the time of day is kept. A window of :math:`k` days starts :math:`k` days before. With "
-"time zones, the bounds are computed on the local calendar and the events compared as instants. A "
-"bound that falls into the hour skipped when clocks go forward moves to the end of that hour, and "
-"one in the hour repeated when they go back takes its first occurrence."
+"year, and the time of day is kept. A window of :math:`k` days starts :math:`k` days before. The "
+"window ``\"all\"`` has no lower bound and takes every event before the observation time, or at or"
+" before it with ``closed=\"right\"``. With time zones, the bounds are computed on the local "
+"calendar and the events compared as instants. A bound that falls into the hour skipped when "
+"clocks go forward moves to the end of that hour, and one in the hour repeated when they go back "
+"takes its first occurrence."
 msgstr ""
 "长度为 :math:`k` 个月的窗口从观察时间之前 :math:`k` 个自然月开始，按 ``pandas.DateOffset(months=k)`` 的方式计算：闰年 3 月 31 "
-"日之前一个月是 2 月 29 日，且保留一天中的时间。长度为 :math:`k` 天的窗口从 :math:`k` "
-"天之前开始。有时区时，边界按当地日历计算，事件按绝对时刻比较。落在时钟拨快时跳过的那一小时内的边界移到该小时结束时，落在时钟拨回时重复的那一小时内的边界取其第一次出现。"
+"日之前一个月是 2 月 29 日，且保留一天中的时间。长度为 :math:`k` 天的窗口从 :math:`k` 天之前开始。窗口 ``\"all\"`` "
+"没有下界，取观察时间之前的全部事件，使用 ``closed=\"right\"`` "
+"时取观察时间及之前的全部事件。有时区时，边界按当地日历计算，事件按绝对时刻比较。落在时钟拨快时跳过的那一小时内的边界移到该小时结束时，落在时钟拨回时重复的那一小时内的边界取其第一次出现。"
 
 msgid ""
 "The aggregations leave out the missing values of their column; the ``events`` columns count every"
@@ -8367,38 +10188,40 @@ msgstr "``nunique`` ：不同取值的个数；"
 msgid "``first`` and ``last``: the value of the earliest and of the latest event;"
 msgstr "``first`` 和 ``last`` ：最早和最晚一个事件的值；"
 
-msgid "``days_since_last``: the days from the latest event to the observation time."
-msgstr "``days_since_last`` ：从最后一个事件到观察时间的天数。"
+msgid ""
+"``days_since_first`` and ``days_since_last``: the days from the earliest and from the latest "
+"event to the observation time."
+msgstr "``days_since_first`` 和 ``days_since_last`` ：从最早和最晚一个事件到观察时间的天数。"
 
 msgid ""
 "``std`` is NaN for fewer than two values. ``first`` and ``last`` take events of one time in the "
-"order of the rows of `events`. ``days_since_last`` counts fractions of a day, so an event twelve "
-"hours before the observation is 0.5 days old; for a pair of windows it is still measured from the"
-" observation time. It is the time that has passed, so with a time zone it can differ by the hour "
-"that clocks change from the local calendar days that windows such as ``\"90D\"`` count. "
-"``count``, ``nunique`` and ``days_since_last`` take columns of any dtype, such as the type of a "
-"merchant; the other aggregations need numbers, and booleans count as 0 and 1. A ratio is NaN "
-"where its denominator is 0 or NaN."
+"order of the rows of `events`. ``days_since_first`` and ``days_since_last`` count fractions of a "
+"day, so an event twelve hours before the observation is 0.5 days old; for a pair of windows both "
+"are still measured from the observation time. They are the time that has passed, so with a time "
+"zone they can differ by the hour that clocks change from the local calendar days that windows "
+"such as ``\"90D\"`` count. ``count``, ``nunique``, ``days_since_first`` and ``days_since_last`` "
+"take columns of any dtype, such as the type of a merchant; the other aggregations need numbers, "
+"and booleans count as 0 and 1. A ratio is NaN where its denominator is 0 or NaN."
 msgstr ""
-"少于两个值时 ``std`` 为 NaN。 ``first`` 和 ``last`` 对同一时刻的多个事件按 `events` 的行序取值。 ``days_since_last`` "
-"计入不足一天的部分，因此观察时间之前十二小时的事件距今 0.5 天；对窗口对，它仍从观察时间算起。它是经过的时间，因此有时区时，它与 ``\"90D\"`` "
-"这类窗口按当地日历计的天数可能相差时钟调整的那一小时。 ``count`` 、 ``nunique`` 和 ``days_since_last`` 接受任何 dtype "
-"的列，例如商户类型；其余聚合需要数值，布尔值按 0 和 1 计。分母为 0 或 NaN 时比率为 NaN。"
+"少于两个值时 ``std`` 为 NaN。 ``first`` 和 ``last`` 对同一时刻的多个事件按 `events` 的行序取值。 ``days_since_first`` 和 "
+"``days_since_last`` 计入不足一天的部分，因此观察时间之前十二小时的事件距今 0.5 天；对窗口对，两者仍从观察时间算起。它们是经过的时间，因此有时区时，它们与 "
+"``\"90D\"`` 这类窗口按当地日历计的天数可能相差时钟调整的那一小时。 ``count`` 、 ``nunique`` 、 ``days_since_first`` 和 "
+"``days_since_last`` 接受任何 dtype 的列，例如商户类型；其余聚合需要数值，布尔值按 0 和 1 计。分母为 0 或 NaN 时比率为 NaN。"
 
 msgid ""
 "Entities of `observations` without events get the values of empty windows, and events of entities"
 " that `observations` lacks are ignored. The events are sorted once, and the bounds of every "
-"window are found by binary search. Counts, sums, means, first and last values and "
-"``days_since_last`` then take a time that grows with the number of rows of the two tables, and a "
-"sum adds only values inside its window, so a large earlier value does not round away the small "
-"ones in it. ``min``, ``max``, ``std`` and ``nunique`` visit each event once for every window that"
-" contains it, so their time grows with the events of all windows together; they are expanded a "
-"bounded number at a time, so memory does not."
+"window are found by binary search. Counts, sums, means, first and last values, "
+"``days_since_first`` and ``days_since_last`` then take a time that grows with the number of rows "
+"of the two tables, and a sum adds only values inside its window, so a large earlier value does "
+"not round away the small ones in it. ``min``, ``max``, ``std`` and ``nunique`` visit each event "
+"once for every window that contains it, so their time grows with the events of all windows "
+"together; they are expanded a bounded number at a time, so memory does not."
 msgstr ""
 "`observations` 中没有事件的主体得到空窗口的取值， `observations` "
-"中没有的主体的事件被忽略。事件只排序一次，每个窗口的边界用二分查找确定。于是计数、和、均值、第一个和最后一个值以及 ``days_since_last`` "
-"的耗时随两张表的行数增长；每个和只累加其窗口内的值，因此之前的较大值不会把窗口内的较小值舍入掉。 ``min`` 、 ``max`` 、 ``std`` 和 ``nunique`` "
-"会在包含某个事件的每个窗口中各访问该事件一次，因此其耗时随所有窗口的事件总数增长；这些窗口每次只展开有限的一部分，因此内存不会随之增长。"
+"中没有的主体的事件被忽略。事件只排序一次，每个窗口的边界用二分查找确定。于是计数、和、均值、第一个和最后一个值、 ``days_since_first`` 和 "
+"``days_since_last`` 的耗时随两张表的行数增长；每个和只累加其窗口内的值，因此之前的较大值不会把窗口内的较小值舍入掉。 ``min`` 、 ``max`` 、 ``std`` "
+"和 ``nunique`` 会在包含某个事件的每个窗口中各访问该事件一次，因此其耗时随所有窗口的事件总数增长；这些窗口每次只展开有限的一部分，因此内存不会随之增长。"
 
 msgid ""
 "The event of 31 March is on the observation date, so no window uses it, and the month before 31 "
@@ -8409,6 +10232,11 @@ msgid ""
 "A pair of bounds is one window only as an item of the list of windows; on its own, it is two "
 "windows:"
 msgstr "一对边界只有作为窗口列表中的一项时才是一个窗口；单独给出时，它是两个窗口："
+
+msgid ""
+"``\"all\"`` covers the full history before the observation date, and ``\"days_since_first\"`` "
+"measures the days from the earliest event:"
+msgstr "``\"all\"`` 覆盖观察日之前的全部历史， ``\"days_since_first\"`` 衡量距最早事件的天数："
 
 msgid ""
 "For each row of `observations`, an entity and a time :math:`t`, every window collects the month-"
@@ -8622,9 +10450,6 @@ msgstr ""
 msgid "**kivi_version**"
 msgstr "**kivi_version**"
 
-msgid "str, optional"
-msgstr "str，可选"
-
 msgid "Version of kivi that wrote the specification. By default, or if None, the installed version."
 msgstr "写出该特征方案的 kivi 版本。默认或为 None 时取已安装的版本。"
 
@@ -8634,11 +10459,12 @@ msgstr "属性"
 msgid "**FORMAT_VERSION**"
 msgstr "**FORMAT_VERSION**"
 
-msgid "int"
-msgstr "int"
-
-msgid "Version of the JSON format that `to_json` writes and the newest that `from_json` reads."
-msgstr "`to_json` 写出的 JSON 格式的版本，也是 `from_json` 能读取的最新版本。"
+msgid ""
+"Newest version of the JSON format, which `from_json` reads and `to_json` writes for a "
+"specification that uses the ``\"all\"`` window or the ``\"days_since_first\"`` aggregation."
+msgstr ""
+"JSON 格式的最新版本， `from_json` 能读取该版本；使用 ``\"all\"`` 窗口或 ``\"days_since_first\"`` 聚合的特征方案由 `to_json` "
+"按该版本写出。"
 
 msgid ""
 "If `id` or `observation_time` is not a string, if `events` or `panel` is not a list of dicts with"
@@ -8669,6 +10495,25 @@ msgid ""
 "Two specifications are equal when `to_json` gives the same text for both, which includes "
 "`kivi_version`."
 msgstr "当 `to_json` 为两个特征方案给出相同的文本时，二者相等；文本中包含 `kivi_version` 。"
+
+msgid "Version of the JSON format that `to_json` writes."
+msgstr "`to_json` 写出的 JSON 格式的版本。"
+
+msgid ""
+"Version 2 adds the ``\"all\"`` window and the ``\"days_since_first\"`` aggregation to version 1. "
+"`to_json` writes the lowest version that holds the specification, which earlier versions of kivi "
+"read as well: version 2 when an event group uses ``\"all\"`` or ``\"days_since_first\"``, and "
+"version 1 otherwise. `FORMAT_VERSION` is the newest version."
+msgstr ""
+"版本 2 在版本 1 的基础上增加了 ``\"all\"`` 窗口和 ``\"days_since_first\"`` 聚合。 `to_json` 写出能容纳该特征方案的最低版本，使早期版本的 "
+"kivi 也能读取：当某个事件组使用 ``\"all\"`` 或 ``\"days_since_first\"`` 时为版本 2，其余为版本 1。 `FORMAT_VERSION` "
+"是最新的版本。"
+
+msgid ":obj:`to_json`"
+msgstr ":obj:`to_json`"
+
+msgid "Write the specification."
+msgstr "写出分箱方案。"
 
 msgid "Names of the columns that `compute` returns, in their order."
 msgstr "`compute` 返回的列的名称，按其顺序排列。"
@@ -8766,9 +10611,6 @@ msgstr ":obj:`from_dict`"
 msgid "Rebuild the feature specification."
 msgstr "重建特征方案。"
 
-msgid ":obj:`to_json`"
-msgstr ":obj:`to_json`"
-
 msgid "Write the dict as JSON."
 msgstr "把该 dict 写成 JSON。"
 
@@ -8796,8 +10638,9 @@ msgstr "特征方案，与写出 `data` 的那个相等。"
 
 msgid ""
 "If `data` is not a kivi feature specification, has a ``format_version`` newer than this version "
-"of kivi reads, lacks a key or has an unknown one, or holds an invalid value."
-msgstr "如果 `data` 不是 kivi 特征方案、其 ``format_version`` 比当前 kivi 版本能读取的更新、缺少某个键或含有未知的键，或含有无效的值。"
+"of kivi reads or too old for its contents, lacks a key or has an unknown one, or holds an invalid"
+" value."
+msgstr "如果 `data` 不是 kivi 特征方案、其 ``format_version`` 比当前 kivi 版本能读取的更新或过旧而无法容纳其内容、缺少某个键或含有未知的键，或含有无效的值。"
 
 msgid ":obj:`to_dict`"
 msgstr ":obj:`to_dict`"
@@ -8825,9 +10668,6 @@ msgstr ""
 msgid "**indent**"
 msgstr "**indent**"
 
-msgid "int, optional"
-msgstr "int，可选"
-
 msgid "Indentation of nested values, as in ``json.dumps``. By default the text is a single line."
 msgstr "嵌套值的缩进，含义与 ``json.dumps`` 相同。默认文本只有一行。"
 
@@ -8850,9 +10690,6 @@ msgid ""
 "A file written by a newer version of the format is rejected rather than read in part, and so is a"
 " JSON object that repeats a key, which ``json.loads`` would otherwise read as its last value."
 msgstr "由更新版本的格式写出的文件会被拒绝，而不会只读取其中一部分；重复某个键的 JSON 对象也会被拒绝，否则 ``json.loads`` 只会读到其最后一个值。"
-
-msgid "**text**"
-msgstr "**text**"
 
 msgid "str or bytes"
 msgstr "str 或 bytes"
@@ -12528,9 +14365,6 @@ msgid ""
 "coverage ratio that banks report by stage."
 msgstr "每行汇总一个阶段的敞口和损失准备，并给出二者之比，即银行按阶段披露的覆盖率。"
 
-msgid "**stage**"
-msgstr "**stage**"
-
 msgid "Stage of each exposure, 1, 2 or 3, such as the result of `assign_stages`."
 msgstr "每笔敞口的阶段，取 1、2 或 3，例如 `assign_stages` 的结果。"
 
@@ -13888,9 +15722,6 @@ msgstr "每一期都与之比较的那一期的标签，与 `monitoring_table` �
 msgid "**reference_groups**"
 msgstr "**reference_groups**"
 
-msgid "pandas.DataFrame, optional"
-msgstr "pandas.DataFrame，可选"
-
 msgid ""
 "The groups of a reference sample that every period is compared with, such as the development "
 "sample, with every column of `groups` and any index. Its other columns are ignored."
@@ -14070,12 +15901,12 @@ msgstr "基于内置数据的示例见 :doc:`/user_guide/plotting` 。"
 
 msgid ""
 "The bars show ``total_share``, the share of the sample in each group, on the left y-axis, and a "
-"line shows ``event_rate`` or ``woe`` on a second y-axis on the right. This is the one chart of "
-"the module with two y-axes, and so the one that returns two Axes. The groups keep the order of "
-"the table, and the legend gives the IV of the whole table."
+"line shows ``event_rate`` or ``woe`` on a second y-axis on the right. With two y-axes, the "
+"function returns two Axes, like `comparison_chart`. The groups keep the order of the table, and "
+"the legend gives the IV of the whole table."
 msgstr ""
-"柱形在左侧 y 轴上表示 ``total_share`` ，即每个分组在样本中的占比；折线在右侧的第二个 y 轴上表示 ``event_rate`` 或 ``woe`` "
-"。这是本模块中唯一带有两个 y 轴的图表，因此也是唯一返回两个 Axes 的图表。各分组保持表中的顺序，图例给出整张表的 IV。"
+"柱形在左侧 y 轴上表示 ``total_share`` ，即每个分组在样本中的占比；折线在右侧的第二个 y 轴上表示 ``event_rate`` 或 ``woe`` 。因为带有两个 y "
+"轴，该函数与 `comparison_chart` 一样返回两个 Axes。各分组保持表中的顺序，图例给出整张表的 IV。"
 
 msgid ""
 "A table from `kivi.woe.woe_table`, or one of the tables of a `kivi.spec.BinningSpec`. It needs "
@@ -14114,9 +15945,6 @@ msgstr "绘制柱形的 Axes；给出 `ax` 时即为 `ax` 。"
 
 msgid "Axes of the line, a twin of `bars` that shares its x-axis."
 msgstr "绘制折线的 Axes，是与 `bars` 共用 x 轴的孪生坐标轴。"
-
-msgid "ImportError"
-msgstr "ImportError"
 
 msgid "If matplotlib is not installed."
 msgstr "如果未安装 matplotlib。"
@@ -14213,9 +16041,6 @@ msgstr "**ks**"
 
 msgid "Whether to mark the KS statistic."
 msgstr "是否标出 KS 统计量。"
-
-msgid "**label**"
-msgstr "**label**"
 
 msgid "Legend entry of the curve. A legend is drawn only when a curve has a label."
 msgstr "曲线在图例中的名称。只有当某条曲线带有标签时才绘制图例。"
@@ -14485,6 +16310,12 @@ msgid ""
 "``current_share`` and ``psi``."
 msgstr "由 `kivi.stability.psi_table` 得到的表。需要包含 ``reference_share`` 、 ``current_share`` 和 ``psi`` 列。"
 
+msgid ":obj:`comparison_chart`"
+msgstr ":obj:`comparison_chart`"
+
+msgid "Compare both shares and a risk metric side by side."
+msgstr "并排比较两个样本的占比与风险指标。"
+
 msgid ":obj:`monitoring_chart`"
 msgstr ":obj:`monitoring_chart`"
 
@@ -14499,6 +16330,74 @@ msgstr "图中的占比就是表中的占比，因此在平滑之下，某个样
 
 msgid "The y-axis leaves room at the top for the legend, so that it covers no bar."
 msgstr "y 轴在顶部为图例留出空间，使图例不遮挡任何柱形。"
+
+msgid ""
+"Each group of the table gets a pair of bars on the left y-axis, ``reference_share`` and "
+"``current_share``, and two lines on a second y-axis on the right comparing the reference and "
+"current values of `metric` (``event_rate``, ``woe`` or ``lift``). The groups keep the order of "
+"the table, and the legend gives the PSI of the whole table."
+msgstr ""
+"表中的每个分组在左侧 y 轴上绘制一对柱形，表示 ``reference_share`` 和 ``current_share`` ；在右侧第二个 y 轴上绘制两条折线，比较 `metric` （"
+" ``event_rate`` 、 ``woe`` 或 ``lift`` ）的基准值与当前值。各分组保持表中的顺序，图例给出整张表的 PSI。"
+
+msgid ""
+"A table from `kivi.stability.comparison_table` computed with both `reference_target` and "
+"`current_target`. It needs the columns ``reference_share``, ``current_share``, ``psi`` and the "
+"pair ``reference_<metric>`` and ``current_<metric>``."
+msgstr ""
+"同时传入 `reference_target` 和 `current_target` 后由 `kivi.stability.comparison_table` 得到的表。需要包含 "
+"``reference_share`` 、 ``current_share`` 、 ``psi`` 列以及对应的 ``reference_<metric>`` 和 "
+"``current_<metric>`` 列。"
+
+msgid "**metric**"
+msgstr "**metric**"
+
+#, python-brace-format
+msgid "{'event_rate', 'woe', 'lift'}, default 'event_rate'"
+msgstr "{'event_rate', 'woe', 'lift'}，默认 'event_rate'"
+
+msgid "Risk metric drawn as the two lines on the right axis."
+msgstr "在右侧纵轴上以两条折线绘制的风险指标。"
+
+msgid "Axes of the lines, a twin of `bars` that shares its x-axis."
+msgstr "绘制折线的 Axes，是与 `bars` 共用 x 轴的孪生坐标轴。"
+
+msgid ""
+"If `table` is not a DataFrame, lacks a column it needs or has no rows, a column it needs is not "
+"numeric, `metric` is not one of ``'event_rate'``, ``'woe'`` and ``'lift'``, or `ax` is not a "
+"matplotlib Axes."
+msgstr ""
+"如果 `table` 不是 DataFrame、缺少所需的列或没有任何行，所需的列不是数值， `metric` 不是 ``'event_rate'`` 、 ``'woe'`` 或 "
+"``'lift'`` 之一，或者 `ax` 不是 matplotlib 的 Axes。"
+
+msgid ":obj:`kivi.stability.comparison_table`"
+msgstr ":obj:`kivi.stability.comparison_table`"
+
+msgid "Compare shares and PSI alone, including tables without targets."
+msgstr "仅比较占比与 PSI，包括不含目标变量的比较表。"
+
+msgid ":obj:`woe_chart`"
+msgstr ":obj:`woe_chart`"
+
+msgid "Draw the share and event rate or WOE of one sample."
+msgstr "绘制单个样本的占比以及事件率或 WOE。"
+
+msgid ""
+"The reference bars are light blue and the current bars blue; the reference line is dashed amber "
+"with circle markers and the current line solid red with square markers. A dotted horizontal guide"
+" marks 0 when `metric` is ``'woe'`` and 1 when `metric` is ``'lift'``. Missing metric values, "
+"such as for a group absent from one sample, leave a gap in that sample's line."
+msgstr ""
+"基准柱形为浅蓝色，当前柱形为蓝色；基准折线为带圆形标记的琥珀色虚线，当前折线为带方形标记的红色实线。当 `metric` 为 ``'woe'`` 时，用点状水平参考线标出 0；为 "
+"``'lift'`` 时标出 1。缺失的指标值（例如某个样本中未出现的分组）会在该样本的折线上留出空缺。"
+
+msgid ""
+"For a `kivi.stability.comparison_table` computed without targets, pass the table to `psi_chart`, "
+"which draws ``reference_share``, ``current_share`` and ``psi`` on one Axes. Both axes leave room "
+"at the top for the legend, so that it covers no bar and no point."
+msgstr ""
+"对于未传目标变量计算出的 `kivi.stability.comparison_table` ，可将其直接传给 `psi_chart` ，在单个 Axes 上绘制 "
+"``reference_share`` 、 ``current_share`` 和 ``psi`` 。左右两条纵轴都会在顶部为图例留出空间，避免遮挡任何柱形或数据点。"
 
 msgid ""
 "The periods of the table run along the x-axis in its order, and `column` is drawn as a line or as"
@@ -15158,9 +17057,6 @@ msgid ""
 "points are fit on the rows with a known outcome."
 msgstr "二元标签，1 表示事件，缺失值表示结果未知。如果 `target` 是 Series，其索引必须与 `frame` 相同；否则按位置对应。切点在结果已知的行上拟合。"
 
-msgid "**columns**"
-msgstr "**columns**"
-
 msgid "sequence of str, optional"
 msgstr "str 序列，可选"
 
@@ -15779,9 +17675,6 @@ msgid ""
 "gives for the model's probability. The intercept is spread evenly across the variables."
 msgstr "申请人在各变量上所属分组的分值（每个变量一个）之和，等于 `pd_to_score` 对模型概率给出的分数。截距平均分摊到各个变量。"
 
-msgid "**tables**"
-msgstr "**tables**"
-
 msgid ""
 "For each variable, its `kivi.woe.woe_table` result or a Series of WOE values indexed by group. "
 "Tables of variables without a coefficient are ignored."
@@ -16035,9 +17928,6 @@ msgstr ""
 "评分卡方案不可变。 ``table`` 和 ``scale`` 每次访问都返回新副本， ``unseen_points`` 和 ``calibration`` "
 "是只读映射。若要修改某个字段，请使用 `dataclasses.replace` ，它会重新校验结果。"
 
-msgid "**binning**"
-msgstr "**binning**"
-
 msgid "kivi.spec.BinningSpec"
 msgstr "kivi.spec.BinningSpec"
 
@@ -16066,9 +17956,6 @@ msgstr ""
 "所在分组不在其列的表中的取值的分值：只为 `binning` 中未见分组策略为 WOE 的列给出，且每个这样的列都要给出。策略为 ``\"raise\"`` "
 "的列遇到这类取值会报错，策略指定某个分组的列则给这类取值该分组的分值。"
 
-msgid "**calibration**"
-msgstr "**calibration**"
-
 #, python-brace-format
 msgid ""
 "Calibration of `probability`, one of ``{\"kind\": \"shift\", \"shift\": shift}``, ``{\"kind\": "
@@ -16085,6 +17972,9 @@ msgstr "`grade` 使用的主标尺，即 `kivi.calibration.master_scale` 返回�
 
 msgid "Version of kivi that built the specification. By default, or if None, the installed version."
 msgstr "构建该方案的 kivi 版本。默认或为 None 时取已安装的版本。"
+
+msgid "Version of the JSON format that `to_json` writes and the newest that `from_json` reads."
+msgstr "`to_json` 写出的 JSON 格式的版本，也是 `from_json` 能读取的最新版本。"
 
 msgid ""
 "If `binning` is not a `kivi.spec.BinningSpec`; if `table` is not a `points_table` result with one"
@@ -17521,9 +19411,6 @@ msgid ""
 "again is cheap."
 msgstr "当 `to_json` 为两个分箱方案给出相同的文本时，二者相等；文本中包含 `kivi_version` 。文本只计算一次并保留下来，因此再次比较或计算哈希的开销很小。"
 
-msgid "Version of the JSON format that `to_json` writes."
-msgstr "`to_json` 写出的 JSON 格式的版本。"
-
 msgid ""
 "Version 2 adds the groupings of categorical columns to version 1, and version 3 the special codes"
 " of categorical columns and the group of the missing values of the columns of ``missing``. "
@@ -17535,9 +19422,6 @@ msgstr ""
 "版本 2 在版本 1 的基础上增加了类别列的分组映射，版本 3 又增加了类别列的特殊值编码，以及 ``missing`` 中各列缺失值所在的组。 `to_json` "
 "写出能容纳该分箱方案的最低版本，早期版本的 kivi 也能读取：含类别列的特殊值编码或 ``missing`` 时为版本 3，否则有已分组的列时为版本 2，其余为版本 1。 "
 "`FORMAT_VERSION` 是最新的版本。"
-
-msgid "Write the specification."
-msgstr "写出分箱方案。"
 
 msgid "Names of the columns in the specification."
 msgstr "分箱方案中各列的名称。"
@@ -17925,12 +19809,14 @@ msgstr "由 dict 重建分箱方案。"
 
 msgid ""
 "Measure how far a distribution has shifted between two samples. :func:`~kivi.stability.psi_table`"
-" and :func:`~kivi.stability.psi` give the population stability index, and "
+" and :func:`~kivi.stability.psi` give the population stability index, "
 ":func:`~kivi.stability.csi_table` gives the change of a scorecard's average points that the shift"
-" causes."
+" causes, and :func:`~kivi.stability.comparison_table` puts the shares, PSI and, with targets, the"
+" event rates, WOE, IV and lift of two samples side by side."
 msgstr ""
 "衡量分布在两个样本之间偏移了多少。 :func:`~kivi.stability.psi_table` 和 :func:`~kivi.stability.psi` 给出群体稳定性指标， "
-":func:`~kivi.stability.csi_table` 给出这种偏移使评分卡平均分值发生的变化。"
+":func:`~kivi.stability.csi_table` 给出这种偏移使评分卡平均分值发生的变化， :func:`~kivi.stability.comparison_table` "
+"则并排展示两个样本的占比、PSI，以及传入目标变量时的事件率、WOE、IV 和提升度。"
 
 msgid "See :doc:`/user_guide/psi` for examples and the usual thresholds."
 msgstr "示例和常用阈值见 :doc:`/user_guide/psi` 。"
@@ -17984,6 +19870,12 @@ msgstr ":obj:`csi_table`"
 
 msgid "Weight the change of each group's share with its points."
 msgstr "以分组分值为权重衡量每组占比的变化。"
+
+msgid ":obj:`comparison_table`"
+msgstr ":obj:`comparison_table`"
+
+msgid "Compare shares, PSI, event rates, WOE, IV and lift side by side."
+msgstr "并排比较占比、PSI、事件率、WOE、IV 和提升度。"
 
 msgid "Fit edges on the reference sample."
 msgstr "在基准样本上拟合分箱边界。"
@@ -18183,6 +20075,138 @@ msgstr "[R05dcc8ea5547-1]_"
 
 msgid "The average points fall from 32.5 to 28.75, by the sum of the ``csi`` column, -3.75."
 msgstr "平均分值从 32.5 降到 28.75，降幅即 ``csi`` 列之和 -3.75。"
+
+msgid ""
+"Compares a reference sample, such as development, with a current sample, such as out-of-time "
+"validation, on the same discrete groups or score bands. Without targets, the table reports "
+"counts, smoothed shares, their difference and the PSI contribution of each group. With targets "
+"for both samples, it also reports event counts, event rates, weight of evidence, information "
+"value contributions and lift for each sample, together with the changes in event rate and WOE."
+msgstr ""
+"在相同的离散分组或评分段上，并排比较基准样本（如开发样本）与当前样本（如跨时间验证样本）。不传目标变量时，返回各分组的计数、平滑后的占比、占比差值和 PSI "
+"贡献；为两个样本同时传入目标变量时，还会给出各样本的事件数、事件率、证据权重（WOE）、信息值（IV）贡献和提升度，以及事件率和 WOE 的变化量。"
+
+msgid "**reference_target, current_target**"
+msgstr "**reference_target, current_target**"
+
+msgid ""
+"Binary labels for the reference and the current sample, with 1 indicating the event and both "
+"classes present in each sample. Pass both or neither. Within each sample, two Series must have "
+"identical indices; otherwise inputs are matched by position."
+msgstr ""
+"基准样本和当前样本的二分类标签，1 表示事件，且两个样本中都必须同时包含正负两类。两者必须同时传入或同时省略。在同一样本内部，若有两个 pandas "
+"Series，它们的索引必须完全相同；否则按位置对应。"
+
+msgid ""
+"Positive replacement for a zero count when calculating the PSI shares and each sample's WOE and "
+"IV."
+msgstr "计算 PSI 占比以及各样本的 WOE 和 IV 时，用来替代零计数的正数。"
+
+msgid ""
+"Non-negative weight of each observation in the reference and the current sample, matched like the"
+" samples and their targets. Counts become sums of weights, groups whose weights sum to zero in "
+"both samples are left out, and `smoothing` is in units of weight."
+msgstr "基准样本和当前样本中每个观测的非负权重，对应方式与样本及其目标变量相同。此时计数为权重之和，在两个样本中权重之和都为零的组会被排除，且 `smoothing` 以权重为单位。"
+
+msgid "One row per observed group, indexed by ``bin``, with the columns described in the Notes."
+msgstr "每个观测到的分组占一行，索引名为 ``bin`` ，各列含义见“说明”。"
+
+msgid ""
+"If either sample is empty or not one-dimensional, only one of `reference_target` and "
+"`current_target` is given, a target does not match its sample in length or index, has a label "
+"other than 0 and 1, or lacks one of the classes, or `smoothing` is not finite and positive. Also "
+"if a weight array is not numeric, does not give each observation of its sample one finite, non-"
+"negative weight with a positive total (and, with targets, a positive total in both classes), or "
+"has an index other than that of its sample or target."
+msgstr ""
+"如果任一样本为空或不是一维，只传入了 `reference_target` 和 `current_target` 中的一个，目标变量与对应样本的长度或索引不匹配、含有 0 和 1 "
+"以外的标签或缺少任一类别，或者 `smoothing` "
+"不是有限正数。此外，如果某个权重数组不是数值、没有为对应样本的每个观测给出一个有限非负且总和为正的权重（传入目标变量时两类总权重也必须均为正），或其索引与对应样本或目标变量不同，也会引发此异常。"
+
+msgid "Population shares and PSI of two samples."
+msgstr "两个样本的群体占比和 PSI。"
+
+msgid "Event rates, WOE and IV of one sample."
+msgstr "单个样本的事件率、WOE 和 IV。"
+
+msgid "Event rates, lift and KS by score band."
+msgstr "按评分段汇总的事件率、提升度和 KS。"
+
+msgid ":obj:`kivi.plotting.comparison_chart`"
+msgstr ":obj:`kivi.plotting.comparison_chart`"
+
+msgid "Draw the shares and a risk metric side by side."
+msgstr "并排绘制占比和风险指标。"
+
+msgid "The columns without targets are:"
+msgstr "不传目标变量时的列为："
+
+msgid "``reference_count`` and ``current_count``: observed counts in each group, or sums of weights;"
+msgstr "``reference_count`` 和 ``current_count`` ：各分组的观测计数，或权重之和；"
+
+msgid ""
+"``reference_share`` and ``current_share``: smoothed shares :math:`q_i` and :math:`p_i`, identical"
+" to `psi_table`;"
+msgstr "``reference_share`` 和 ``current_share`` ：平滑后的占比 :math:`q_i` 和 :math:`p_i` ，与 `psi_table` 完全一致；"
+
+msgid "``share_diff``: ``current_share`` minus ``reference_share``;"
+msgstr "``share_diff`` ： ``current_share`` 减去 ``reference_share`` ；"
+
+msgid "``psi``: :math:`(p_i - q_i) \\ln (p_i / q_i)`, identical to `psi_table`."
+msgstr "``psi`` ： :math:`(p_i - q_i) \\ln (p_i / q_i)` ，与 `psi_table` 完全一致。"
+
+msgid "When `reference_target` and `current_target` are both given, the table appends:"
+msgstr "当同时传入 `reference_target` 和 `current_target` 时，表末尾会追加："
+
+msgid "``reference_event`` and ``current_event``: observed event counts;"
+msgstr "``reference_event`` 和 ``current_event`` ：各分组的观测事件数；"
+
+msgid ""
+"``reference_event_rate`` and ``current_event_rate``: raw event counts divided by raw group "
+"counts, NaN where a sample has no observations in the group;"
+msgstr "``reference_event_rate`` 和 ``current_event_rate`` ：原始事件数除以原始分组计数；当某样本在该分组没有观测时为 NaN；"
+
+msgid "``event_rate_diff``: ``current_event_rate`` minus ``reference_event_rate``;"
+msgstr "``event_rate_diff`` ： ``current_event_rate`` 减去 ``reference_event_rate`` ；"
+
+msgid ""
+"``reference_woe`` and ``current_woe``: WOE of each group within its sample, identical to "
+"`kivi.woe.woe_table` on that sample's observed groups and NaN for groups absent from that sample;"
+msgstr ""
+"``reference_woe`` 和 ``current_woe`` ：各分组在各自样本内的 WOE，在该样本观测到的分组上与 `kivi.woe.woe_table` "
+"完全一致，在该样本未出现的分组上为 NaN；"
+
+msgid "``woe_diff``: ``current_woe`` minus ``reference_woe``;"
+msgstr "``woe_diff`` ： ``current_woe`` 减去 ``reference_woe`` ；"
+
+msgid ""
+"``reference_iv`` and ``current_iv``: IV contribution of each group within its sample, NaN where "
+"the sample has no observations, so each column sums to the sample's IV as `kivi.woe.woe_table` "
+"computes it;"
+msgstr ""
+"``reference_iv`` 和 ``current_iv`` ：各分组在各自样本内的 IV 贡献；当该样本没有观测时为 NaN，因此每列之和等于 `kivi.woe.woe_table` "
+"对该样本算出的总 IV；"
+
+msgid ""
+"``reference_lift`` and ``current_lift``: each sample's group event rate divided by its overall "
+"event rate, as in `kivi.metrics.gains_table`, NaN where the sample has no observations."
+msgstr ""
+"``reference_lift`` 和 ``current_lift`` ：各样本的分组事件率除以该样本整体事件率，与 `kivi.metrics.gains_table` "
+"一致；当该样本没有观测时为 NaN。"
+
+msgid ""
+"A group observed in only one sample gets smoothed shares in ``psi``, as in `psi_table`, while its"
+" target columns in the absent sample stay NaN (with zero event count) rather than being smoothed "
+"as an empty cell, so every non-empty group keeps the exact WOE and IV that `kivi.woe.woe_table` "
+"gives for that sample alone. Rows follow the order of `psi_table`: category order with missing "
+"values last when both samples share a categorical dtype, and first appearance otherwise."
+msgstr ""
+"仅在一个样本中出现的分组在 ``psi`` 中会像 `psi_table` 一样采用平滑占比，而在缺失样本一侧的目标相关列保持 NaN（事件数为 "
+"0），不会作为空单元格平滑，从而使每个非空分组都严格保持与单独调用 `kivi.woe.woe_table` 相同的 WOE 和 IV。行顺序与 `psi_table` "
+"相同：两个样本具有相同的分类 dtype 时按类别顺序排列且缺失值在最后，否则按首次出现顺序排列。"
+
+msgid "[R7f854489c5dd-1]_"
+msgstr "[R7f854489c5dd-1]_"
 
 msgid ""
 "Turn scores and PDs into credit decisions. :func:`~kivi.strategy.cutoff_table` shows what each "
@@ -19953,9 +21977,6 @@ msgid ""
 "with the same edges and ``pandas.cut``."
 msgstr "一维分组标签，划分方式须与传给 `woe_table` 的分组相同，例如使用同一组边界和 ``pandas.cut`` 。"
 
-msgid "pandas.DataFrame or pandas.Series"
-msgstr "pandas.DataFrame 或 pandas.Series"
-
 msgid ""
 "The result of `woe_table`, or a Series of WOE values indexed by group. A missing label in the "
 "index gives the WOE of missing values."
@@ -20116,9 +22137,6 @@ msgstr ":obj:`kivi.binning.monotonic_edges`"
 
 msgid "Fit edges whose WOE rises or falls from bin to bin."
 msgstr "拟合 WOE 逐箱上升或下降的分箱边界。"
-
-msgid ":obj:`kivi.plotting.woe_chart`"
-msgstr ":obj:`kivi.plotting.woe_chart`"
 
 msgid "Draw the WOE of each group."
 msgstr "绘制每个分组的 WOE。"
@@ -21019,8 +23037,18 @@ msgstr "检查已安装的版本："
 
 msgid ""
 "The charts of :mod:`kivi.plotting` need matplotlib 3.7 or newer. Install it together with kivi "
-"through the ``plot`` extra; the other modules never import matplotlib."
-msgstr ":mod:`kivi.plotting` 的图表需要 matplotlib 3.7 或更高版本。可通过 ``plot`` 附加依赖与 kivi 一起安装；其他模块从不导入 matplotlib。"
+"through the ``plot`` extra; the other modules never import matplotlib unless you embed figures "
+"with :mod:`kivi.excel`."
+msgstr ""
+":mod:`kivi.plotting` 的图表需要 matplotlib 3.7 或更高版本。可通过 ``plot`` 附加依赖与 kivi 一起安装；除非在 "
+":mod:`kivi.excel` 中嵌入图表，其他模块从不导入 matplotlib。"
+
+msgid ""
+"Excel report export in :mod:`kivi.excel` needs xlsxwriter 3.1 or newer through the ``excel`` "
+"extra. Combine both extras to embed :mod:`kivi.plotting` charts inside Excel reports:"
+msgstr ""
+":mod:`kivi.excel` 的 Excel 报告导出需要 xlsxwriter 3.1 或更高版本，可通过 ``excel`` 附加依赖安装。同时安装两个附加依赖即可在 Excel "
+"报告中嵌入 :mod:`kivi.plotting` 图表："
 
 msgid ""
 "To work on kivi itself, use an editable install with the test and documentation dependencies. See"
@@ -21343,6 +23371,67 @@ msgstr "未发布"
 msgid "Changes merged since the last release."
 msgstr "上次发布以来合并的改动。"
 
+msgid "New"
+msgstr "新增"
+
+msgid ""
+"Added :mod:`kivi.excel` (optional ``excel`` extra, ``xlsxwriter>=3.1``) for deterministic "
+"``.xlsx`` report export with automatic kivi semantic number formats, conditional formatting, CJK-"
+"aware column widths and optional :mod:`kivi.plotting` PNG embedding: "
+":func:`~kivi.excel.write_table`, :func:`~kivi.excel.write_workbook`, "
+":class:`~kivi.excel.ExcelReport`, :class:`~kivi.excel.SheetWriter`, "
+":func:`~kivi.excel.scorecard_report`, :func:`~kivi.excel.monitoring_report` and the immutable "
+"style/rule dataclasses :class:`~kivi.excel.Theme`, :class:`~kivi.excel.ColumnRule`, "
+":class:`~kivi.excel.DataBar`, :class:`~kivi.excel.ColorScale`, :class:`~kivi.excel.ThresholdRule`"
+" and :class:`~kivi.excel.CellRange`."
+msgstr ""
+"新增 :mod:`kivi.excel` （可选 ``excel`` 附加依赖， ``xlsxwriter>=3.1`` ），支持确定性 ``.xlsx`` 报告导出、自动 kivi "
+"语义数字格式、条件格式、中英文混排列宽以及可选的 :mod:`kivi.plotting` PNG 嵌图：包含 :func:`~kivi.excel.write_table` 、 "
+":func:`~kivi.excel.write_workbook` 、 :class:`~kivi.excel.ExcelReport` 、 "
+":class:`~kivi.excel.SheetWriter` 、 :func:`~kivi.excel.scorecard_report` 、 "
+":func:`~kivi.excel.monitoring_report` 及不可变样式与规则数据类 :class:`~kivi.excel.Theme` 、 "
+":class:`~kivi.excel.ColumnRule` 、 :class:`~kivi.excel.DataBar` 、 :class:`~kivi.excel.ColorScale` "
+"、 :class:`~kivi.excel.ThresholdRule` 和 :class:`~kivi.excel.CellRange` 。"
+
+msgid ""
+"``kivi.features.window_features`` and ``kivi.features.FeatureSpec`` add the "
+"``\"days_since_first\"`` aggregation (the days from the earliest event of a window to the "
+"observation time, accepting columns of any dtype like ``\"days_since_last\"``) and the unbounded "
+"``\"all\"`` window (every event before the observation time, or at or before it with "
+"``closed=\"right\"``, usable in cross-window ``ratios`` such as ``(\"amount_sum_3m\", "
+"\"amount_sum_all\")``)."
+msgstr ""
+"``kivi.features.window_features`` 和 ``kivi.features.FeatureSpec`` 新增 ``\"days_since_first\"`` "
+"聚合（窗口内最早事件到观察时间的天数，与 ``\"days_since_last\"`` 一样接受任何 dtype 的列）和无下界窗口 ``\"all\"`` （观察时间之前的全部事件，使用 "
+"``closed=\"right\"`` 时含观察时间当时的事件，可用于跨窗口的 ``ratios`` ，如 ``(\"amount_sum_3m\", "
+"\"amount_sum_all\")`` ）。"
+
+msgid ""
+"A ``FeatureSpec`` that uses ``\"all\"`` or ``\"days_since_first\"`` is saved in JSON format "
+"version 2, ``FeatureSpec.FORMAT_VERSION`` is 2 and ``FeatureSpec.format_version`` reports the "
+"version written. Every other specification is still saved in format version 1, which earlier "
+"versions of kivi read."
+msgstr ""
+"使用 ``\"all\"`` 或 ``\"days_since_first\"`` 的 ``FeatureSpec`` 以 JSON 格式版本 2 保存， "
+"``FeatureSpec.FORMAT_VERSION`` 为 2， ``FeatureSpec.format_version`` 返回写出的版本。其他特征方案仍以格式版本 1 "
+"保存，早期版本的 kivi 也能读取。"
+
+msgid ""
+"Added :func:`~kivi.stability.comparison_table` to compare a reference sample and a current sample"
+" side by side across the same discrete groups or score bands, reporting counts, smoothed shares, "
+"share differences and PSI, and when both targets are provided also event counts, event rates, "
+"WOE, IV contributions, lift and their changes."
+msgstr ""
+"新增 :func:`~kivi.stability.comparison_table` ，用于在相同的离散分组或评分段上并排比较基准样本与当前样本，给出计数、平滑占比、占比差值和 "
+"PSI；同时传入两个样本的目标变量时，还给出事件数、事件率、WOE、IV 贡献、提升度及其变化量。"
+
+msgid ""
+"Added :func:`~kivi.plotting.comparison_chart` to draw reference and current bin shares as side-"
+"by-side bars alongside ``event_rate``, ``woe`` or ``lift`` curves on a second y-axis."
+msgstr ""
+"新增 :func:`~kivi.plotting.comparison_chart` ，用于以并排柱形绘制基准与当前分箱占比，并在第二个 y 轴上叠加 ``event_rate`` 、 "
+"``woe`` 或 ``lift`` 折线。"
+
 msgid "Changed"
 msgstr "变更"
 
@@ -21371,9 +23460,6 @@ msgstr "文档首页、README 和包的描述都把 kivi 介绍为开源的风�
 
 msgid "1.12.0 (2026-11-30)"
 msgstr "1.12.0（2026-11-30）"
-
-msgid "New"
-msgstr "新增"
 
 msgid ""
 "``kivi.monitoring.information_table`` gives the information value of every grouped variable in "
@@ -24148,6 +26234,16 @@ msgstr ""
 "对应基于 ``roc_table`` 的 ``precision_recall_chart`` （1.4.0 起）。 ``plot_confusion_matrix`` 不迁移； "
 "``kivi.strategy.confusion_table`` 给出它的各项计数"
 
+msgid "``BeautyExcel``"
+msgstr "``BeautyExcel``"
+
+msgid ""
+"``kivi.excel``: ``write_table``, ``write_workbook``, ``ExcelReport``, ``SheetWriter``, "
+"``scorecard_report`` and ``monitoring_report`` (``pip install \"kivi[excel]\"``)"
+msgstr ""
+"``kivi.excel`` ： ``write_table`` 、 ``write_workbook`` 、 ``ExcelReport`` 、 ``SheetWriter`` 、 "
+"``scorecard_report`` 和 ``monitoring_report`` （ ``pip install \"kivi[excel]\"`` ）"
+
 msgid "``Dataset.bank_data()``"
 msgstr "``Dataset.bank_data()``"
 
@@ -24880,12 +26976,12 @@ msgid ""
 "Spark, SQL, model wrappers and application code are out of scope and remain in the historical "
 "revisions: the Spark sessions, partitions and Hive writers of ``spark``, ``index`` and "
 "``FeatureToolsV2``, whose features :mod:`kivi.features` computes with pandas instead, the "
-"wrappers of ``Model``, and the Excel, Markdown, logging and date helpers of ``utils``. These "
-"0.2.x tools have no replacement either:"
+"wrappers of ``Model``, and the Markdown, logging and date helpers of ``utils`` (while "
+"``BeautyExcel`` is replaced by :mod:`kivi.excel`). These 0.2.x tools have no replacement either:"
 msgstr ""
 "Spark、SQL、模型封装和应用代码不在范围之内，仍保留在历史版本中：包括 ``spark`` 、 ``index`` 和 ``FeatureToolsV2`` 中的 Spark 会话、分区和"
 " Hive 写入（它们所算的特征现在由 :mod:`kivi.features` 基于 pandas 计算）、 ``Model`` 中的模型封装，以及 ``utils`` 中的 "
-"Excel、Markdown、日志和日期工具。以下 0.2.x 工具同样没有替代："
+"Markdown、日志和日期工具（ ``BeautyExcel`` 现已由 :mod:`kivi.excel` 替代）。以下 0.2.x 工具同样没有替代："
 
 msgid ""
 "The binning classes ``KmeansBins``, which cut at the boundaries of k-means clusters, and "
@@ -24935,11 +27031,15 @@ msgstr ""
 "直接衡量变量取值对目标变量的排序能力。"
 
 msgid ""
-"``ODDS``, which computed a stability index of score bands, and ``StatsLogit``, a wrapper of "
-"statsmodels' logistic regression. Use ``psi_table`` and ``logistic_regression``."
+"``ODDS``, which binned a score and computed the bad:good odds, bad rate and log odds of each band"
+" (despite its copy-pasted PSI docstrings), and ``StatsLogit``, a wrapper of statsmodels' logistic"
+" regression. Use ``woe_table`` on score bands from ``bin_edges`` and ``kivi.binning.cut`` (with "
+"``event / non_event`` and its logarithm for the band odds and log odds) and "
+"``logistic_regression``."
 msgstr ""
-"``ODDS`` （计算评分区段的稳定性指数）和 ``StatsLogit`` （statsmodels 逻辑回归的封装）。请使用 ``psi_table`` 和 "
-"``logistic_regression`` 。"
+"``ODDS`` （尽管其文档字符串复制自 PSI，实际用于对分数分箱并计算每箱的好坏比坏账率与对数优势比）和 ``StatsLogit`` （statsmodels 逻辑回归的封装）。请先用 "
+"``bin_edges`` 与 ``kivi.binning.cut`` 切分分数段再调用 ``woe_table`` （由 ``event / non_event`` "
+"及其对数可得各箱优势比与对数优势比），回归拟合请使用 ``logistic_regression`` 。"
 
 msgid ""
 "``int_score`` in ``woe/utils``, which rounded a score to the nearest multiple of 5 from 0 to 100."
@@ -29766,6 +31866,251 @@ msgstr ""
 "<https://creativecommons.org/licenses/by/4.0/>`_。贷款面板、申请数据、交易流水、违约贷款及其现金流都是合成数据，没有需要注明的来源。"
 
 msgid ""
+"Credit risk reviews and monthly monitoring committees often expect formatted ``.xlsx`` workbooks "
+"alongside code and JSON specifications. :mod:`kivi.excel` exports the tables and specifications "
+"returned by the other modules — after :doc:`scorecard`, :doc:`monitoring` and :doc:`plotting` — "
+"without recalculating statistics or mutating inputs."
+msgstr ""
+"信用风控评审会与月度监控例会通常需要在代码和 JSON 规格之外交付格式规范的 ``.xlsx`` 工作簿。 :mod:`kivi.excel` 在 :doc:`scorecard` 、 "
+":doc:`monitoring` 和 :doc:`plotting` 之后直接导出其他模块返回的结果表和规格，不重算统计量，也不修改调用方输入。"
+
+msgid ""
+":func:`~kivi.excel.write_table` and :func:`~kivi.excel.write_workbook` export one or several "
+"tables in a single call. :class:`~kivi.excel.ExcelReport` and :class:`~kivi.excel.SheetWriter` "
+"build custom multi-block sheets with headings, key-value blocks, grouped tables, hyperlinks and "
+"embedded figures, returning a :class:`~kivi.excel.CellRange` for each block. "
+":class:`~kivi.excel.Theme`, :class:`~kivi.excel.ColumnRule`, :class:`~kivi.excel.DataBar`, "
+":class:`~kivi.excel.ColorScale` and :class:`~kivi.excel.ThresholdRule` control typography, colors"
+" and conditional formatting. :func:`~kivi.excel.scorecard_report` and "
+":func:`~kivi.excel.monitoring_report` assemble multi-sheet deliverables directly from kivi "
+"artifacts."
+msgstr ""
+":func:`~kivi.excel.write_table` 和 :func:`~kivi.excel.write_workbook` 一次调用即可导出单张或多张表。 "
+":class:`~kivi.excel.ExcelReport` 和 :class:`~kivi.excel.SheetWriter` "
+"用于组合包含标题、键值摘要块、分组表、超链接与内嵌图表的自定义多区块工作表，每个写入块都会返回 :class:`~kivi.excel.CellRange` 。 "
+":class:`~kivi.excel.Theme` 、 :class:`~kivi.excel.ColumnRule` 、 :class:`~kivi.excel.DataBar` 、 "
+":class:`~kivi.excel.ColorScale` 和 :class:`~kivi.excel.ThresholdRule` 控制字体、配色与条件格式。 "
+":func:`~kivi.excel.scorecard_report` 和 :func:`~kivi.excel.monitoring_report` 直接将 kivi "
+"产物组装为多工作表交付报告。"
+
+msgid ""
+"``xlsxwriter`` (3.1 or newer) is an optional dependency imported lazily when a workbook is "
+"created; install it with ``pip install \"kivi[excel]\"``. Embedding figures also uses matplotlib,"
+" which ``pip install \"kivi[excel,plot]\"`` installs."
+msgstr ""
+"``xlsxwriter`` （3.1 或更高版本）是可选依赖，仅在创建工作簿时延迟导入；可通过 ``pip install \"kivi[excel]\"`` 安装。嵌入图表还需要 "
+"matplotlib，可通过 ``pip install \"kivi[excel,plot]\"`` 一并安装。"
+
+msgid "One-step export"
+msgstr "一步导出"
+
+msgid ""
+"Every export function accepts a file path (``str`` or ``pathlib.Path``) or a writable binary "
+"stream such as ``io.BytesIO``. The examples below write to ``io.BytesIO`` and inspect the "
+"workbook archive directly."
+msgstr ""
+"每个导出函数都接受文件路径（ ``str`` 或 ``pathlib.Path`` ）或可写二进制流（如 ``io.BytesIO`` ）。以下示例写入 ``io.BytesIO`` "
+"并直接检查工作簿压缩包。"
+
+msgid ""
+":func:`~kivi.excel.write_workbook` writes a mapping of named tables to separate worksheets and "
+"can prepend a clickable ``Contents`` index sheet with ``include_toc=True``:"
+msgstr ""
+":func:`~kivi.excel.write_workbook` 将命名表格映射分别写入独立工作表，传入 ``include_toc=True`` 还可在最前添加可点击跳转的 "
+"``Contents`` 目录页："
+
+msgid "Semantic formatting and overrides"
+msgstr "语义格式化与规则覆写"
+
+msgid ""
+"By default (``semantic=\"auto\"``), :mod:`kivi.excel` inspects a table's index name, column names"
+" and values to choose Excel number formats and conditional formatting that match "
+":doc:`/api/compatibility`:"
+msgstr ""
+"默认情况下（ ``semantic=\"auto\"`` ）， :mod:`kivi.excel` 根据表格的索引名、列名与数值结构选择符合 :doc:`/api/compatibility` "
+"的 Excel 数字格式和条件格式："
+
+msgid ""
+"Counts (``total``, ``event``, ``non_event``, ``reference_count``, ``current_count``) use "
+"``#,##0`` when all values are integers and ``#,##0.00`` for fractional frequency weights."
+msgstr ""
+"计数列（ ``total`` 、 ``event`` 、 ``non_event`` 、 ``reference_count`` 、 ``current_count`` ）全为整数时使用 "
+"``#,##0`` ，含小数频数权重时自动切换为 ``#,##0.00`` 。"
+
+msgid ""
+"Shares, rates and probabilities (``*_share``, ``*_rate``, ``share_diff``, ``event_rate_diff``, "
+"``probability``, ``lgd``) use ``0.00%`` (and ``0.000%`` on a master scale whose smallest positive"
+" PD is below 0.1%)."
+msgstr ""
+"占比、比率和概率列（ ``*_share`` 、 ``*_rate`` 、 ``share_diff`` 、 ``event_rate_diff`` 、 ``probability`` 、 "
+"``lgd`` ）使用 ``0.00%`` （主标尺最小正 PD 低于 0.1% 时自动提升为 ``0.000%`` ）。"
+
+msgid ""
+"Discrimination and divergence metrics (``ks``, ``auc``, ``gini``, ``woe``, ``iv``, ``psi``, "
+"``csi``) use four decimal places (``0.0000``), keeping the decimal scale of kivi and "
+":doc:`plotting`."
+msgstr ""
+"区分度与散度指标（ ``ks`` 、 ``auc`` 、 ``gini`` 、 ``woe`` 、 ``iv`` 、 ``psi`` 、 ``csi`` ）默认保留四位小数（ "
+"``0.0000`` ），与 kivi 及 :doc:`plotting` 的小数口径保持一致。"
+
+msgid ""
+"``woe`` and ``*_woe`` columns receive solid diverging data bars (blue positive, amber negative, "
+"midpoint axis); ``total_share``, ``iv`` and ``ks`` receive accent data bars; ``psi`` and ``csi`` "
+"highlight ``>= 0.25`` in red (evaluated first with ``stop_if_true=True``) and ``0.10`` to "
+"``0.25`` in amber."
+msgstr ""
+"``woe`` 和 ``*_woe`` 列使用实心双向数据条（正值蓝、负值琥珀、中轴对齐）； ``total_share`` 、 ``iv`` 和 ``ks`` 使用强调色数据条； "
+"``psi`` 和 ``csi`` 先以 ``stop_if_true=True`` 将 ``>= 0.25`` 标红，再将 ``0.10`` 至 ``0.25`` 标琥珀。"
+
+msgid ""
+"Matrix tables (correlation matrices, vintage tables, transition matrices and lifetime transition "
+"PDs) receive whole-matrix color scales; transition matrices also detect proportions versus counts"
+" and bold diagonal cells."
+msgstr "矩阵表（相关性矩阵、账龄表、迁徙矩阵和存续期迁徙 PD）施加整表色阶；迁徙矩阵还会自动区分比例与计数并加粗对角线单元格。"
+
+msgid ""
+"Because :func:`~kivi.monitoring.stability_table` and :func:`~kivi.monitoring.information_table` "
+"share the ``period`` index and ``variable`` column axis, ``semantic=\"auto\"`` formats them "
+"neutrally as ``0.0000`` without thresholds. Pass ``semantic=\"stability\"`` for PSI alerts or "
+"``semantic=\"information\"`` for an IV color scale (which :func:`~kivi.excel.monitoring_report` "
+"applies automatically)."
+msgstr ""
+"由于 :func:`~kivi.monitoring.stability_table` 和 :func:`~kivi.monitoring.information_table` 共用 "
+"``period`` 索引与 ``variable`` 列轴， ``semantic=\"auto\"`` 仅施加中性的 ``0.0000`` 格式而不附加阈值。显式传入 "
+"``semantic=\"stability\"`` 可启用 PSI 告警，传入 ``semantic=\"information\"`` 可启用 IV 色阶（ "
+":func:`~kivi.excel.monitoring_report` 会自动套用）。"
+
+msgid ""
+"Override any column with :class:`~kivi.excel.ColumnRule`, or pass ``semantic=None`` to disable "
+"automatic rules. Setting ``thresholds=()`` or ``data_bar=False`` suppresses an automatic "
+"conditional format:"
+msgstr ""
+"可通过 :class:`~kivi.excel.ColumnRule` 覆写任意列，或传入 ``semantic=None`` 关闭自动规则。设置 ``thresholds=()`` 或 "
+"``data_bar=False`` 可取消对应的自动条件格式："
+
+msgid "Building custom reports"
+msgstr "构建自定义报告"
+
+msgid ""
+"Use :class:`~kivi.excel.ExcelReport` as a context manager to combine headings, key-value "
+"summaries, tables, grouped tables, internal links and charts on one or more sheets. Each writing "
+"method of :class:`~kivi.excel.SheetWriter` advances ``next_row`` and returns a "
+":class:`~kivi.excel.CellRange` so a chart can sit cleanly beside a table."
+msgstr ""
+"将 :class:`~kivi.excel.ExcelReport` 作为上下文管理器使用，即可在一个或多个工作表上组合标题、键值摘要、表格、分组表、内部链接和图表。 "
+":class:`~kivi.excel.SheetWriter` 的每个写入方法都会推进 ``next_row`` 并返回 :class:`~kivi.excel.CellRange` "
+"，便于将图表整齐地放在表格右侧。"
+
+msgid ""
+":meth:`SheetWriter.add_figure <kivi.excel.SheetWriter.add_figure>` accepts a matplotlib "
+"``Figure``, an ``Axes``, or the ``(Axes, Axes)`` pair returned by "
+":func:`~kivi.plotting.woe_chart` and :func:`~kivi.plotting.comparison_chart`. It never closes or "
+"mutates the caller's figure:"
+msgstr ""
+":meth:`SheetWriter.add_figure <kivi.excel.SheetWriter.add_figure>` 接受 matplotlib ``Figure`` 、单个 "
+"``Axes`` ，以及 :func:`~kivi.plotting.woe_chart` 和 :func:`~kivi.plotting.comparison_chart` 返回的 "
+"``(Axes, Axes)`` 双轴元组，且绝不关闭或修改调用方的图形："
+
+msgid ""
+":meth:`SheetWriter.add_image <kivi.excel.SheetWriter.add_image>` embeds existing PNG or JPEG "
+"bytes or files without requiring matplotlib or Pillow. Column widths are estimated automatically "
+"using East Asian character widths so CJK headings and labels are not truncated."
+msgstr ""
+":meth:`SheetWriter.add_image <kivi.excel.SheetWriter.add_image>` 无需 matplotlib 或 Pillow 即可嵌入已有 "
+"PNG 或 JPEG 字节串或文件。列宽基于东亚字符宽度自动估算，避免中英文混排标题和标签被截断。"
+
+msgid "Scorecard and monitoring reports"
+msgstr "评分卡与监控报告模板"
+
+msgid ""
+":func:`~kivi.excel.scorecard_report` and :func:`~kivi.excel.monitoring_report` assemble complete "
+"multi-sheet workbooks with an ``Overview`` directory of clickable internal links and one sheet "
+"per supplied artifact. Both default to ``charts=False`` so they run with ``kivi[excel]`` alone; "
+"pass ``charts=True`` (with ``kivi[excel,plot]`` installed) to embed matching :mod:`kivi.plotting`"
+" figures and close every temporary figure automatically."
+msgstr ""
+":func:`~kivi.excel.scorecard_report` 和 :func:`~kivi.excel.monitoring_report` "
+"组装完整的多工作表工作簿：首页为带可点击内部链接的 ``Overview`` 目录，随后按传入产物逐一生成对应工作表。两者默认 ``charts=False`` ，仅安装 "
+"``kivi[excel]`` 即可运行；安装 ``kivi[excel,plot]`` 后传入 ``charts=True`` 可自动嵌入对应的 :mod:`kivi.plotting` "
+"图表并即时关闭每个临时图形。"
+
+msgid ""
+"Pass ``sheet_names`` to rename any default sheet (for example into Chinese) while keeping every "
+"internal overview link valid."
+msgstr "传入 ``sheet_names`` 可将任意默认工作表名自定义为中文或其他名称，同时保持概览页的所有内部跳转链接有效。"
+
+msgid ""
+"Missing values (``NaN``, ``None``, ``pd.NA``, ``pd.NaT``) in data cells are written as blank "
+"styled cells rather than ``#NUM!``, keeping zebra fills and borders intact."
+msgstr "数据单元格中的缺失值（ ``NaN`` 、 ``None`` 、 ``pd.NA`` 、 ``pd.NaT`` ）写为保留条纹底色和边框的空白单元格，而不显示 ``#NUM!`` 。"
+
+msgid ""
+"Missing labels in an index column (such as the missing-value bin of :func:`~kivi.woe.woe_table`) "
+"are written as ``\"NaN\"``, matching :mod:`kivi.plotting`."
+msgstr "索引列中的缺失标签（例如 :func:`~kivi.woe.woe_table` 的缺失值分组）写为 ``\"NaN\"`` ，与 :mod:`kivi.plotting` 保持一致。"
+
+msgid ""
+"Infinite values (such as the leading ``inf`` threshold of :func:`~kivi.metrics.roc_table`) are "
+"written as ``\"inf\"`` and ``\"-inf\"`` text, and ``pandas.Interval``, ``pandas.Period`` and "
+"timezone-aware timestamps are written as strings."
+msgstr ""
+"无穷大值（例如 :func:`~kivi.metrics.roc_table` 首行的 ``inf`` 阈值）写为 ``\"inf\"`` 和 ``\"-inf\"`` 文本； "
+"``pandas.Interval`` 、 ``pandas.Period`` 和带时区的时间戳写为字符串。"
+
+msgid ""
+"MultiIndex rows are expanded into leftmost columns with repeated outer labels and no merged "
+"cells, so Excel filters and pivot tables work directly."
+msgstr "多层索引（MultiIndex）展开为最左侧多列，逐行重复外层标签且不合并单元格，以便在 Excel 中直接使用筛选和数据透视表。"
+
+msgid ""
+"Formula and number coercion on strings is disabled (``strings_to_formulas=False``, "
+"``strings_to_numbers=False``, ``strings_to_urls=False``), preventing formula injection and "
+"preserving string codes such as ``\"-1\"`` or ``\"00123\"``."
+msgstr ""
+"禁用字符串的公式、数字与链接隐式转换（ ``strings_to_formulas=False`` 、 ``strings_to_numbers=False`` 、 "
+"``strings_to_urls=False`` ），从源头防止公式注入并保留 ``\"-1\"`` 、 ``\"00123\"`` 等字符串编码。"
+
+msgid ""
+":mod:`kivi.excel` writes new ``.xlsx`` workbooks only; it does not read or edit existing "
+"templates in place."
+msgstr ":mod:`kivi.excel` 仅写入新的 ``.xlsx`` 工作簿，不支持读取或就地修改已有模板。"
+
+msgid ""
+"Charts are embedded as PNG images from :mod:`kivi.plotting` rather than native Excel XML chart "
+"objects, keeping visuals identical across Excel, WPS and LibreOffice."
+msgstr ""
+"图表以 :mod:`kivi.plotting` 渲染的 PNG 图片形式嵌入，而非 Excel 原生 XML 图表对象，从而在 Excel、WPS 和 LibreOffice "
+"中保持一致的视觉效果。"
+
+msgid ""
+"Export functions never compile :class:`~kivi.spec.BinningSpec` or "
+":class:`~kivi.scorecard.ScorecardSpec` into Excel formulas and never recalculate risk metrics "
+"from raw data; keep production scoring in the versioned JSON specifications."
+msgstr ""
+"导出函数不会把 :class:`~kivi.spec.BinningSpec` 或 :class:`~kivi.scorecard.ScorecardSpec` 编译为 Excel "
+"公式，也不从原始数据重算风控指标；生产打分请以版本化 JSON 规格为准。"
+
+msgid ""
+"Creating a workbook without ``xlsxwriter`` raises ``ImportError`` suggesting ``pip install "
+"\"kivi[excel]\"``. Calling :meth:`~kivi.excel.SheetWriter.add_figure` or setting ``charts=True`` "
+"without matplotlib raises ``ImportError`` suggesting ``pip install \"kivi[excel,plot]\"``."
+msgstr ""
+"未安装 ``xlsxwriter`` 时创建工作簿会抛出 ``ImportError`` 并提示 ``pip install \"kivi[excel]\"`` 。未安装 matplotlib "
+"时调用 :meth:`~kivi.excel.SheetWriter.add_figure` 或设置 ``charts=True`` 会抛出 ``ImportError`` 并提示 ``pip "
+"install \"kivi[excel,plot]\"`` 。"
+
+msgid ""
+"Sheet names longer than 31 characters, containing forbidden characters (``\\ / ? * [ ] :``), "
+"starting or ending with an apostrophe, or duplicating an existing sheet name (ignoring case) "
+"raise ``ValueError``."
+msgstr "工作表名超过 31 个字符、包含禁用字符（ ``\\ / ? * [ ] :`` ）、以撇号开头或结尾，或与已有工作表重名（忽略大小写）时均会抛出 ``ValueError`` 。"
+
+msgid ""
+"Inputs are validated before writing and workbooks are buffered in memory until normal close, so "
+"an error inside a ``with ExcelReport(path):`` block leaves no partial or corrupt file on disk."
+msgstr "写入前先完成输入校验，工作簿在内存中缓冲并在正常关闭时一次落盘，因此 ``with ExcelReport(path):`` 块内发生错误时不会在磁盘留下残缺或损坏的文件。"
+
+msgid ""
 "An expert scorecard sets its weights by judgment instead of fitting them to data. It is the tool "
 "for a portfolio with too few defaults for a statistical model, such as large corporates, small "
 "businesses or a new product, where credit analysts score a handful of factors and a committee "
@@ -30293,23 +32638,25 @@ msgid "Windows"
 msgstr "窗口"
 
 msgid ""
-"``windows`` lists the windows as strings: ``\"3M\"`` for three calendar months and ``\"90D\"`` "
-"for 90 days. The default is ``(\"3M\", \"6M\", \"12M\")``. A pair such as ``(\"3M\", \"1M\")`` is"
-" the period from three months to one month before the observation; its bounds must have the same "
-"unit, and the first must reach further back. In the column names the windows are written in lower"
-" case, such as ``3m``, ``90d`` and ``3m_1m``:"
+"``windows`` lists the windows as strings: ``\"3M\"`` for three calendar months, ``\"90D\"`` for "
+"90 days and ``\"all\"`` for every event before the observation time with no lower bound. The "
+"default is ``(\"3M\", \"6M\", \"12M\")``. A pair such as ``(\"3M\", \"1M\")`` is the period from "
+"three months to one month before the observation; its bounds must have the same unit, and the "
+"first must reach further back (``\"all\"`` cannot be part of a pair). In the column names the "
+"windows are written in lower case, such as ``3m``, ``90d``, ``3m_1m`` and ``all``:"
 msgstr ""
-"``windows`` 以字符串列出窗口： ``\"3M\"`` 表示三个自然月， ``\"90D\"`` 表示 90 天。默认值为 ``(\"3M\", \"6M\", \"12M\")`` "
-"。 ``(\"3M\", \"1M\")`` 这样的一对表示观察之前三个月到一个月之间的时期；两个边界的单位必须相同，且第一个更早。列名中的窗口用小写书写，例如 ``3m`` 、 ``90d``"
-" 和 ``3m_1m`` ："
+"``windows`` 以字符串列出窗口： ``\"3M\"`` 表示三个自然月， ``\"90D\"`` 表示 90 天， ``\"all\"`` 表示观察时间之前不设下界的全部事件。默认值为"
+" ``(\"3M\", \"6M\", \"12M\")`` 。 ``(\"3M\", \"1M\")`` 这样的一对表示观察之前三个月到一个月之间的时期；两个边界的单位必须相同，且第一个更早（"
+" ``\"all\"`` 不能作为窗口对的边界）。列名中的窗口用小写书写，例如 ``3m`` 、 ``90d`` 、 ``3m_1m`` 和 ``all`` ："
 
 msgid ""
 "Thirty days before 31 March is 1 March, so the withdrawal of 29 February is outside the window "
 "``30d`` but inside ``1m``. The window ``3m_1m`` ends where ``1m`` begins, so the two together are"
-" the window ``3m``."
+" the window ``3m``. The window ``\"all\"`` keeps every earlier event, including customer ``a``'s "
+"payment of 300 in November, while still leaving out the payment on the application date:"
 msgstr ""
 "3 月 31 日之前三十天是 3 月 1 日，因此 2 月 29 日的取现在窗口 ``30d`` 之外，但在 ``1m`` 之内。窗口 ``3m_1m`` 截止于 ``1m`` "
-"开始的地方，所以两者合起来就是窗口 ``3m`` 。"
+"开始的地方，所以两者合起来就是窗口 ``3m`` 。窗口 ``\"all\"`` 保留之前的所有事件，包括客户 ``a`` 在 11 月的 300 元消费，同时仍排除申请日当天的消费："
 
 msgid ""
 "A pair is one window only as an item of the list of windows. ``windows=[(\"3M\", \"1M\")]`` is "
@@ -30319,14 +32666,15 @@ msgstr ""
 "\"1M\")`` 是 ``3m`` 和 ``1m`` 两个窗口："
 
 msgid ""
-"By default every window is closed on the left, :math:`[t - k, t)`. With ``closed=\"right\"`` the "
-"windows are :math:`(t - k, t]` instead, and events at the observation time count, for events that"
-" are known at their own time, such as balances at the end of a day. Whether such an event is "
-"known at the observation time is the caller's judgment, because kivi cannot tell. Here the "
-"payment of 31 March counts, and the withdrawal on the lower bound of the window, 29 February, "
-"does not:"
+"By default every window is closed on the left, :math:`[t - k, t)` and :math:`(-\\infty, t)` for "
+"``\"all\"``. With ``closed=\"right\"`` the windows are :math:`(t - k, t]` and :math:`(-\\infty, "
+"t]` instead, and events at the observation time count, for events that are known at their own "
+"time, such as balances at the end of a day. Whether such an event is known at the observation "
+"time is the caller's judgment, because kivi cannot tell. Here the payment of 31 March counts, and"
+" the withdrawal on the lower bound of the window, 29 February, does not:"
 msgstr ""
-"默认每个窗口左闭右开，即 :math:`[t - k, t)` 。使用 ``closed=\"right\"`` 时窗口改为 :math:`(t - k, t]` "
+"默认每个窗口左闭右开，即 :math:`[t - k, t)` ， ``\"all\"`` 为 :math:`(-\\infty, t)` 。使用 ``closed=\"right\"`` "
+"时窗口改为 :math:`(t - k, t]` 和 :math:`(-\\infty, t]` "
 "，观察时间当时的事件计入，适用于在发生时即已可知的事件，例如日终余额。这样的事件在观察时间是否已经可知，由调用者判断，kivi 无法得知。这里 3 月 31 日的消费计入，而位于窗口下界 2 月"
 " 29 日的取现不计入："
 
@@ -30406,30 +32754,35 @@ msgid ""
 "rows"
 msgstr "最早和最晚一个事件的值；同一时刻的多个事件按行序排列"
 
-msgid "``days_since_last``"
-msgstr "``days_since_last``"
+msgid "``days_since_first``, ``days_since_last``"
+msgstr "``days_since_first`` 、 ``days_since_last``"
 
-msgid "Days from the latest event to the observation time, with fractions of a day"
-msgstr "从最后一个事件到观察时间的天数，含不足一天的部分"
+msgid "Days from the earliest and from the latest event to the observation time, with fractions of a day"
+msgstr "从最早和最晚一个事件到观察时间的天数，含不足一天的部分"
 
 msgid ""
-"``count``, ``nunique`` and ``days_since_last`` take columns of any dtype, such as the kind of "
-"each event; the other aggregations need numbers, and booleans count as 0 and 1, so the ``sum`` of"
-" a flag counts the events that have it. Counts are integers and all other columns floats. The "
-"table is transposed to fit the page:"
+"``count``, ``nunique``, ``days_since_first`` and ``days_since_last`` take columns of any dtype, "
+"such as the kind of each event; the other aggregations need numbers, and booleans count as 0 and "
+"1, so the ``sum`` of a flag counts the events that have it. Counts are integers and all other "
+"columns floats. The table is transposed to fit the page:"
 msgstr ""
-"``count`` 、 ``nunique`` 和 ``days_since_last`` 接受任何 dtype 的列，例如每个事件的类型；其余聚合需要数值，布尔值按 0 和 1 "
-"计，因此标志列的 ``sum`` 就是带该标志的事件数。计数为整数，其余列为浮点数。下表经过转置以适应页面宽度："
+"``count`` 、 ``nunique`` 、 ``days_since_first`` 和 ``days_since_last`` 接受任何 dtype "
+"的列，例如每个事件的类型；其余聚合需要数值，布尔值按 0 和 1 计，因此标志列的 ``sum`` 就是带该标志的事件数。计数为整数，其余列为浮点数。下表经过转置以适应页面宽度："
 
 msgid ""
 "Customer ``b`` made two transactions on 20 March, a withdrawal of 40 and a payment of 25; "
 "``last`` takes the payment, which comes later in the rows. Both are eleven days before the "
-"application. For a pair of windows ``days_since_last`` is still measured from the observation "
-"time. It is the time that has passed, so with a time zone it can differ by the hour that clocks "
-"change from the local calendar days that windows such as ``\"90D\"`` count."
+"application, and customer ``b``'s earliest transaction in the window was 86 days before it. For a"
+" pair of windows both ``days_since_first`` and ``days_since_last`` are still measured from the "
+"observation time. They are the time that has passed, so with a time zone they can differ by the "
+"hour that clocks change from the local calendar days that windows such as ``\"90D\"`` count. Over"
+" the ``\"all\"`` window, ``days_since_first`` gives the customer's tenure up to the observation "
+"time."
 msgstr ""
-"客户 ``b`` 在 3 月 20 日有两笔交易：40 的取现和 25 的消费； ``last`` 取消费，因为它在行序中靠后。两者都在申请日之前十一天。对窗口对， "
-"``days_since_last`` 仍从观察时间算起。它是经过的时间，因此有时区时，它与 ``\"90D\"`` 这类窗口按当地日历计的天数可能相差时钟调整的那一小时。"
+"客户 ``b`` 在 3 月 20 日有两笔交易：40 的取现和 25 的消费； ``last`` 取消费，因为它在行序中靠后。两者都在申请日之前十一天，而客户 ``b`` "
+"在窗口内最早的一笔交易在申请日之前 86 天。对窗口对， ``days_since_first`` 和 ``days_since_last`` "
+"仍从观察时间算起。它们是经过的时间，因此有时区时，它们与 ``\"90D\"`` 这类窗口按当地日历计的天数可能相差时钟调整的那一小时。在 ``\"all\"`` 窗口上， "
+"``days_since_first`` 给出客户截至观察时间的历史时长。"
 
 msgid "Ratios and changes"
 msgstr "比率与变化"
@@ -30447,11 +32800,16 @@ msgstr ""
 
 msgid ""
 "The change from the same quarter a year earlier is the ratio of the window ``3M`` to the pair "
-"``(\"15M\", \"12M\")``, such as ``(\"amount_sum_3m\", \"amount_sum_15m_12m\")``. A difference "
-"needs no option of its own: subtract the two columns with pandas."
+"``(\"15M\", \"12M\")``, such as ``(\"amount_sum_3m\", \"amount_sum_15m_12m\")``, and the share of"
+" the last three months in the full history is ``(\"amount_sum_3m\", \"amount_sum_all\")``, named "
+"``amount_sum_3m_over_all``:"
 msgstr ""
 "与去年同一季度相比的变化，是窗口 ``3M`` 与窗口对 ``(\"15M\", \"12M\")`` 之比，例如 ``(\"amount_sum_3m\", "
-"\"amount_sum_15m_12m\")`` 。差值不需要单独的选项：用 pandas 把两列相减即可。"
+"\"amount_sum_15m_12m\")`` ；最近三个月占全部历史的比例则是 ``(\"amount_sum_3m\", \"amount_sum_all\")`` ，列名为 "
+"``amount_sum_3m_over_all`` ："
+
+msgid "A difference needs no option of its own: subtract the two columns with pandas."
+msgstr "差值不需要单独的选项：用 pandas 把两列相减即可。"
 
 msgid "Filtered events"
 msgstr "筛选后的事件"
@@ -30476,15 +32834,15 @@ msgid ""
 "Three months before 29 February is 29 November, after the payment of 20 November, which therefore"
 " counts only at the end of January. One call computes the features of every date, which is how "
 "past samples are rebuilt. The events are sorted once and the bounds of every window are found by "
-"binary search, so counts, sums, means, first and last values and ``days_since_last`` take a time "
-"that grows with the number of rows of the two tables. ``min``, ``max``, ``std`` and ``nunique`` "
-"look at every event of every window instead, so their time grows with the number of observation "
-"dates of an entity times its events per window."
+"binary search, so counts, sums, means, first and last values, ``days_since_first`` and "
+"``days_since_last`` take a time that grows with the number of rows of the two tables. ``min``, "
+"``max``, ``std`` and ``nunique`` look at every event of every window instead, so their time grows"
+" with the number of observation dates of an entity times its events per window."
 msgstr ""
 "2 月 29 日之前三个月是 11 月 29 日，晚于 11 月 20 日的消费，因此这笔消费只在 1 "
-"月底计入。一次调用就能计算所有日期的特征，回溯历史样本就是这样做的。事件只排序一次，每个窗口的边界用二分查找确定，因此计数、和、均值、第一个和最后一个值以及 "
-"``days_since_last`` 的耗时随两张表的行数增长。 ``min`` 、 ``max`` 、 ``std`` 和 ``nunique`` "
-"则要查看每个窗口中的每个事件，因此其耗时随一个主体的观察日期数乘以每个窗口的事件数增长。"
+"月底计入。一次调用就能计算所有日期的特征，回溯历史样本就是这样做的。事件只排序一次，每个窗口的边界用二分查找确定，因此计数、和、均值、第一个和最后一个值、 "
+"``days_since_first`` 和 ``days_since_last`` 的耗时随两张表的行数增长。 ``min`` 、 ``max`` 、 ``std`` 和 "
+"``nunique`` 则要查看每个窗口中的每个事件，因此其耗时随一个主体的观察日期数乘以每个窗口的事件数增长。"
 
 msgid "Type and empty window"
 msgstr "类型与空窗口取值"
@@ -30742,10 +33100,14 @@ msgid "``format_version``"
 msgstr "``format_version``"
 
 msgid ""
-"Version of the format, 1. ``FeatureSpec.FORMAT_VERSION`` is the newest version that kivi reads. A"
-" file with a newer version raises an error that asks for a newer kivi, instead of being read in "
-"part."
-msgstr "格式的版本，为 1。 ``FeatureSpec.FORMAT_VERSION`` 是 kivi 能读取的最新版本。格式版本较新的文件会引发错误，提示升级 kivi，而不会只读取其中一部分。"
+"Version of the format, the lowest that holds the specification, so that earlier versions of kivi "
+"read it as well: 2 when an event group uses the ``\"all\"`` window or the "
+"``\"days_since_first\"`` aggregation, and 1 otherwise. ``FeatureSpec.FORMAT_VERSION`` is the "
+"newest version that kivi reads. A file with a newer version raises an error that asks for a newer"
+" kivi, instead of being read in part."
+msgstr ""
+"格式的版本，取能容纳该特征方案的最低版本，使早期版本的 kivi 也能读取：当某个事件组使用 ``\"all\"`` 窗口或 ``\"days_since_first\"`` 聚合时为 "
+"2，其余为 1。 ``FeatureSpec.FORMAT_VERSION`` 是 kivi 能读取的最新版本。版本更新的文件会引发错误，提示升级 kivi，而不会只读取其中一部分。"
 
 msgid "``kivi_version``"
 msgstr "``kivi_version``"
@@ -30902,13 +33264,13 @@ msgid ""
 "A time column with a time zone and one without, or two time zones, raise an error that names "
 "both; convert them to one zone with ``Series.dt.tz_convert`` or remove the zones with "
 "``Series.dt.tz_localize(None)``. For a panel, tz-aware months and tz-aware observation times in "
-"two time zones raise the same way. The aggregations other than ``count``, ``nunique`` and "
-"``days_since_last`` raise an error for a column of text, and every aggregation of numbers raises "
-"one for infinite values."
+"two time zones raise the same way. The aggregations other than ``count``, ``nunique``, "
+"``days_since_first`` and ``days_since_last`` raise an error for a column of text, and every "
+"aggregation of numbers raises one for infinite values."
 msgstr ""
 "一个有时区、一个无时区的时间列，或者两个不同的时区，会引发同时列出两者的错误；用 ``Series.dt.tz_convert`` 把它们转换到同一时区，或用 "
 "``Series.dt.tz_localize(None)`` 去掉时区。对于面板，有时区的月份和有时区的观察时间处于两个不同时区时，也会这样引发错误。 ``count`` 、 "
-"``nunique`` 和 ``days_since_last`` 以外的聚合遇到文本列会引发错误，所有数值聚合遇到无穷值也会引发错误。"
+"``nunique`` 、 ``days_since_first`` 和 ``days_since_last`` 以外的聚合遇到文本列会引发错误，所有数值聚合遇到无穷值也会引发错误。"
 
 msgid ""
 "A status column of strings has no order, so :func:`~kivi.features.panel_features` asks for an "
@@ -30926,15 +33288,16 @@ msgid ""
 "validate it as supervisors ask of internal rating models, compute the regulatory capital that its"
 " PDs require, follow the loans that it approves from their repayment schedules, and estimate "
 "their lifetime PDs and expected credit loss under IFRS 9. :doc:`plotting` draws the tables of "
-"every step. :doc:`risk_workflow` runs the steps from the profile to the stability report on the "
-"bundled data, leaving out the features of event data and reject inference, and the "
+"every step, and :doc:`excel` exports formatted ``.xlsx`` workbooks and multi-sheet scorecard and "
+"monitoring reports. :doc:`risk_workflow` runs the steps from the profile to the stability report "
+"on the bundled data, leaving out the features of event data and reject inference, and the "
 ":doc:`/tutorial/index` follows a whole project from the first applications to the loss allowance."
 msgstr ""
 "用户指南按项目的顺序介绍信用风险模型的各个步骤：由申请人的交易流水和还款历史计算特征，分析候选变量并分箱，用 WOE "
 "编码，筛选变量并拟合模型，推断被拒申请人的结果，把模型刻度为评分卡，或在违约太少、无法拟合模型时为专家评分卡确定各因子的权重，评估并校准模型，估计其贷款的违约损失率和违约风险敞口，设定截断点和政策规则，保存分箱和评分卡供生产环境使用，逐期监控模型，按监管机构对内部评级模型的要求验证模型，计算其"
-" PD 所需的监管资本，从还款计划开始跟踪模型批准的贷款，并估计其存续期 PD 和 IFRS 9 预期信用损失。 :doc:`plotting` 绘制每个步骤的表。 "
-":doc:`risk_workflow` 在随包数据上完成了从变量概况到稳定性报告的各个步骤，其中不包括事件数据的特征和拒绝推断； :doc:`/tutorial/index` "
-"则贯穿一个完整的项目，从最初的申请一直到损失准备。"
+" PD 所需的监管资本，从还款计划开始跟踪模型批准的贷款，并估计其存续期 PD 和 IFRS 9 预期信用损失。 :doc:`plotting` 绘制每个步骤的表， :doc:`excel` "
+"导出格式化的 ``.xlsx`` 工作簿及多工作表评分卡与监控报告。 :doc:`risk_workflow` "
+"在随包数据上完成了从变量概况到稳定性报告的各个步骤，其中不包括事件数据的特征和拒绝推断； :doc:`/tutorial/index` 则贯穿一个完整的项目，从最初的申请一直到损失准备。"
 
 msgid ""
 "kivi keeps fitting and applying apart. Bin edges, category groupings, WOE tables, master scales "
@@ -31093,6 +33456,12 @@ msgid ""
 msgstr ""
 "用 matplotlib 绘制 WOE 表、ROC、精确率-召回率与增益曲线、事件与非事件的分布、校准、截断点及其利润、PSI、监控报告、vintage "
 "与生存曲线、转移矩阵、规则集的决策瀑布以及各分组的 LGD。"
+
+msgid ""
+"Export kivi tables, binning and scorecard specifications, and matplotlib charts to deterministic "
+"formatted ``.xlsx`` workbooks with automatic semantic formats, conditional formatting, CJK-aware "
+"column widths and multi-sheet scorecard and monitoring templates."
+msgstr "将 kivi 表格、分箱与评分卡规格以及 matplotlib 图表导出为确定性的格式化 ``.xlsx`` 工作簿，支持自动语义格式、条件格式、中英文混排列宽以及多工作表评分卡与监控报告模板。"
 
 msgid ""
 "The bundled bank marketing data, a synthetic loan panel for portfolio analysis, synthetic "
@@ -34020,7 +36389,8 @@ msgid ""
 ":func:`~kivi.plotting.distribution_chart` for the events and non-events of a gains or WOE table, "
 ":func:`~kivi.plotting.calibration_chart` for a calibration table, "
 ":func:`~kivi.plotting.cutoff_chart` for a cut-off table, :func:`~kivi.plotting.psi_chart` for a "
-"PSI table, :func:`~kivi.plotting.monitoring_chart` for a monitoring report, "
+"PSI table, :func:`~kivi.plotting.comparison_chart` for a sample comparison table, "
+":func:`~kivi.plotting.monitoring_chart` for a monitoring report, "
 ":func:`~kivi.plotting.vintage_chart` for a vintage table, :func:`~kivi.plotting.survival_chart` "
 "for a survival table, :func:`~kivi.plotting.transition_chart` for a transition matrix, "
 ":func:`~kivi.plotting.rule_set_chart` for a rule set table, :func:`~kivi.plotting.profit_chart` "
@@ -34032,10 +36402,11 @@ msgstr ""
 ":func:`~kivi.plotting.precision_recall_chart` ，增益表用 :func:`~kivi.plotting.gains_chart` ，增益表或 WOE "
 "表中的事件和非事件用 :func:`~kivi.plotting.distribution_chart` ，校准表用 "
 ":func:`~kivi.plotting.calibration_chart` ，截断点表用 :func:`~kivi.plotting.cutoff_chart` ，PSI 表用 "
-":func:`~kivi.plotting.psi_chart` ，监控报告用 :func:`~kivi.plotting.monitoring_chart` ，Vintage 表用 "
-":func:`~kivi.plotting.vintage_chart` ，生存表用 :func:`~kivi.plotting.survival_chart` ，迁移矩阵用 "
-":func:`~kivi.plotting.transition_chart` ，规则集表用 :func:`~kivi.plotting.rule_set_chart` "
-"，含收入和损失的截断点表用 :func:`~kivi.plotting.profit_chart` ，LGD 表用 :func:`~kivi.plotting.lgd_chart` 。"
+":func:`~kivi.plotting.psi_chart` ，样本比较表用 :func:`~kivi.plotting.comparison_chart` ，监控报告用 "
+":func:`~kivi.plotting.monitoring_chart` ，Vintage 表用 :func:`~kivi.plotting.vintage_chart` ，生存表用 "
+":func:`~kivi.plotting.survival_chart` ，迁移矩阵用 :func:`~kivi.plotting.transition_chart` ，规则集表用 "
+":func:`~kivi.plotting.rule_set_chart` ，含收入和损失的截断点表用 :func:`~kivi.plotting.profit_chart` ，LGD 表用 "
+":func:`~kivi.plotting.lgd_chart` 。"
 
 msgid ""
 "The charts draw the tables of the earlier guides, from :doc:`woe_iv` to :doc:`lifetime`, so this "
@@ -34054,14 +36425,15 @@ msgid ""
 msgstr "图表只绘制其表中的数值，别无其他。十个观测值，其中九个分属三个分组，一个缺失，得到如下 WOE 表："
 
 msgid ""
-":func:`~kivi.plotting.woe_chart` is the one chart with two y-axes, and so the one that returns "
-"two Axes: one for the bars, with the left y-axis, and one for the line, which shares the x-axis "
-"of the bars and has a y-axis of its own on the right. The bars are the ``total_share`` column, "
-"the line is the ``event_rate`` column, the tick labels are the groups of the index, and the "
-"legend gives the sum of the ``iv`` column:"
+":func:`~kivi.plotting.woe_chart` has two y-axes, and like :func:`~kivi.plotting.comparison_chart`"
+" it returns two Axes: one for the bars, with the left y-axis, and one for the line, which shares "
+"the x-axis of the bars and has a y-axis of its own on the right. The bars are the ``total_share``"
+" column, the line is the ``event_rate`` column, the tick labels are the groups of the index, and "
+"the legend gives the sum of the ``iv`` column:"
 msgstr ""
-":func:`~kivi.plotting.woe_chart` 是唯一带有两个 y 轴的图表，因此也是唯一返回两个 Axes 的图表：一个用于柱形，对应左侧 y 轴；一个用于折线，与柱形共用 "
-"x 轴，并在右侧有自己的 y 轴。柱形是 ``total_share`` 列，折线是 ``event_rate`` 列，刻度标签是索引中的分组，图例给出 ``iv`` 列之和："
+":func:`~kivi.plotting.woe_chart` 带有两个 y 轴，与 :func:`~kivi.plotting.comparison_chart` 一样返回两个 "
+"Axes：一个用于柱形，对应左侧 y 轴；一个用于折线，与柱形共用 x 轴，并在右侧有自己的 y 轴。柱形是 ``total_share`` 列，折线是 ``event_rate`` "
+"列，刻度标签是索引中的分组，图例给出 ``iv`` 列之和："
 
 msgid "Bars of the share of groups a, b, c and NaN with a line of their event rates"
 msgstr "分组 a、b、c 和 NaN 的占比柱形及其事件率折线"
@@ -34086,12 +36458,12 @@ msgstr ""
 msgid ""
 "Each function returns the Axes it drew on, ``ax`` when it is given, so that titles, limits and "
 "labels can be changed afterwards with matplotlib, as in ``right.set_title(\"woe\")``. "
-":func:`~kivi.plotting.woe_chart` returns the Axes of the bars and that of the line, which is why "
-"the figure above has four Axes."
+":func:`~kivi.plotting.woe_chart` and :func:`~kivi.plotting.comparison_chart` return the Axes of "
+"the bars and that of the lines, which is why the figure above has four Axes."
 msgstr ""
 "每个函数都返回所绘制的 Axes（给出 ``ax`` 时即为 ``ax`` ），以便之后用 matplotlib 修改标题、坐标范围和标签，例如 "
-"``right.set_title(\"woe\")`` 。 :func:`~kivi.plotting.woe_chart` 返回柱形的 Axes 和折线的 Axes，所以上面的图形有四个 "
-"Axes。"
+"``right.set_title(\"woe\")`` 。 :func:`~kivi.plotting.woe_chart` 和 "
+":func:`~kivi.plotting.comparison_chart` 返回柱形的 Axes 和折线的 Axes，所以上面的图形有四个 Axes。"
 
 msgid ""
 "The functions never call ``matplotlib.pyplot.show``, never change ``matplotlib.rcParams`` and "
@@ -34125,13 +36497,14 @@ msgstr ""
 
 msgid ""
 "Legends are placed so that they cover no data: :func:`~kivi.plotting.woe_chart`, "
-":func:`~kivi.plotting.distribution_chart` and :func:`~kivi.plotting.psi_chart` leave room for "
-"theirs at the top of the Axes, and :func:`~kivi.plotting.vintage_chart` and "
-":func:`~kivi.plotting.monitoring_chart` put theirs to the right of the Axes."
+":func:`~kivi.plotting.distribution_chart`, :func:`~kivi.plotting.psi_chart` and "
+":func:`~kivi.plotting.comparison_chart` leave room for theirs at the top of the Axes, and "
+":func:`~kivi.plotting.vintage_chart` and :func:`~kivi.plotting.monitoring_chart` put theirs to "
+"the right of the Axes."
 msgstr ""
-"图例的位置不会遮挡数据： :func:`~kivi.plotting.woe_chart` 、 :func:`~kivi.plotting.distribution_chart` 和 "
-":func:`~kivi.plotting.psi_chart` 在 Axes 顶部为图例留出空间， :func:`~kivi.plotting.vintage_chart` 和 "
-":func:`~kivi.plotting.monitoring_chart` 则把图例放在 Axes 的右侧。"
+"图例的位置不会遮挡数据： :func:`~kivi.plotting.woe_chart` 、 :func:`~kivi.plotting.distribution_chart` 、 "
+":func:`~kivi.plotting.psi_chart` 和 :func:`~kivi.plotting.comparison_chart` 在 Axes 顶部为图例留出空间， "
+":func:`~kivi.plotting.vintage_chart` 和 :func:`~kivi.plotting.monitoring_chart` 则把图例放在 Axes 的右侧。"
 
 msgid "WOE and event rate"
 msgstr "WOE 与事件率"
@@ -34403,6 +36776,37 @@ msgid ""
 "The groups whose bars differ most contribute most of the PSI, which the legend gives for the "
 "whole table."
 msgstr "两根柱形相差最大的分组对 PSI 的贡献最大；图例给出整张表的 PSI。"
+
+msgid "Sample comparison"
+msgstr "样本比较"
+
+msgid ""
+":func:`~kivi.plotting.comparison_chart` draws a :func:`~kivi.stability.comparison_table` computed"
+" with both targets: pairs of bars on the left axis for ``reference_share`` and ``current_share``,"
+" and two lines on the right axis comparing ``event_rate``, ``woe`` or ``lift`` across the same "
+"groups. Like :func:`~kivi.plotting.woe_chart`, it returns the pair of Axes of the bars and the "
+"lines:"
+msgstr ""
+":func:`~kivi.plotting.comparison_chart` 绘制传入两个目标变量算出的 :func:`~kivi.stability.comparison_table` "
+"：左侧纵轴以并排柱形绘制 ``reference_share`` 和 ``current_share`` ，右侧纵轴以两条折线比较各分组的 ``event_rate`` 、 ``woe`` 或 "
+"``lift`` 。与 :func:`~kivi.plotting.woe_chart` 一样，它返回柱形和折线对应的两个 Axes："
+
+msgid ""
+"Reference and current shares of five age bins as bars, with their event rates on the left and WOE"
+" on the right"
+msgstr "五个 age 分箱的基准占比与当前占比柱形图，左图叠加事件率折线，右图叠加 WOE 折线"
+
+msgid ""
+"Left: development and validation shares and event rates of the five age bins. Right: the same "
+"shares with ``metric=\"woe\"`` and the dotted zero line."
+msgstr "左图：开发样本与验证样本在五个 age 分箱上的占比和事件率。右图：相同的占比配上 ``metric=\"woe\"`` 折线以及点状零基准线。"
+
+msgid ""
+"Pass ``metric=\"lift\"`` to plot the lift curves with a dotted baseline at 1. For a comparison "
+"table computed without targets, pass it to :func:`~kivi.plotting.psi_chart`."
+msgstr ""
+"传入 ``metric=\"lift\"`` 可绘制提升度曲线，并以点状水平线标出基准值 1。对于不含目标变量的比较表，可直接传给 "
+":func:`~kivi.plotting.psi_chart` 。"
 
 msgid "Monitoring"
 msgstr "监控"
@@ -34724,10 +37128,15 @@ msgid ""
 ":func:`~kivi.stability.psi_table` compares the distribution of a variable in two samples, "
 "typically the development sample and a later monitoring sample. Group both samples with the same "
 "edges or labels before calling it. :func:`~kivi.stability.csi_table` measures how much such a "
-"change moves a scorecard's score; see :ref:`characteristic-stability`."
+"change moves a scorecard's score; see :ref:`characteristic-stability`. "
+":func:`~kivi.stability.comparison_table` puts the shares, PSI and, when both samples have "
+"outcomes, the event rates, WOE, IV and lift of every group side by side; see :ref:`sample-"
+"comparison`."
 msgstr ""
 ":func:`~kivi.stability.psi_table` 比较一个变量在两个样本中的分布，通常是开发样本和之后的监测样本。调用前，请用同一组边界或标签对两个样本分组。 "
-":func:`~kivi.stability.csi_table` 衡量这种变化使评分卡分数移动了多少，参见 :ref:`characteristic-stability` 。"
+":func:`~kivi.stability.csi_table` 衡量这种变化使评分卡分数移动了多少，参见 :ref:`characteristic-stability` 。 "
+":func:`~kivi.stability.comparison_table` 并排展示每个分组的占比、PSI，以及两个样本均有结果时的事件率、WOE、IV 和提升度，参见 :ref"
+":`sample-comparison` 。"
 
 msgid ""
 "Stability is monitored once a model is in use, on samples grouped as its :doc:`binning "
@@ -34910,13 +37319,53 @@ msgstr ""
 ":func:`~kivi.scorecard.woe_to_points` 的结果，每个变量都相同。"
 
 msgid ""
+"When both samples carry binary outcomes, such as a development sample and an out-of-time "
+"validation sample, :func:`~kivi.stability.comparison_table` puts population stability and risk "
+"performance in one table, bin by bin. Without targets it returns ``reference_count``, "
+"``current_count``, ``reference_share``, ``current_share``, ``share_diff`` and ``psi``; with "
+"``reference_target`` and ``current_target`` it appends the event counts, event rates, WOE, IV "
+"contributions and lift of both samples together with ``event_rate_diff`` and ``woe_diff``:"
+msgstr ""
+"当两个样本都带有二分类结果时（例如开发样本与跨时间验证样本）， :func:`~kivi.stability.comparison_table` "
+"按分箱将群体稳定性与风险表现汇总到同一张表中。不传目标变量时返回 ``reference_count`` 、 ``current_count`` 、 ``reference_share`` 、 "
+"``current_share`` 、 ``share_diff`` 和 ``psi`` ；传入 ``reference_target`` 和 ``current_target`` "
+"后，还会追加两个样本的事件数、事件率、WOE、IV 贡献和提升度，以及 ``event_rate_diff`` 和 ``woe_diff`` ："
+
+msgid ""
+"Reference and current shares of six age bins as bars, with their event rates on the left and WOE "
+"on the right"
+msgstr "六个 age 分箱的基准占比与当前占比柱形图，左图叠加事件率折线，右图叠加 WOE 折线"
+
+msgid ""
+"Side-by-side comparison of development and monitoring age bins drawn with ``comparison_chart``. "
+"Shares barely move (PSI 0.006), while the event rate and WOE of the oldest bin rise sharply."
+msgstr "使用 ``comparison_chart`` 绘制的开发样本与监测样本 age 分箱并排对比图。占比几乎没有变化（PSI 为 0.006），但最大年龄分箱的事件率和 WOE 显著上升。"
+
+msgid ""
+"Every share and PSI contribution matches :func:`~kivi.stability.psi_table`, each sample's event "
+"rate, WOE and IV contribution match :func:`~kivi.woe.woe_table` on that sample alone, and the "
+"lift matches :func:`~kivi.metrics.gains_table`. When a group appears in only one sample, its PSI "
+"shares are smoothed as in ``psi_table``, while its target columns in the absent sample stay NaN "
+"(with zero event count) so that every observed group keeps the exact WOE and IV of its sample. "
+"Pass the table to :func:`~kivi.plotting.comparison_chart` to plot the shares alongside "
+"``event_rate``, ``woe`` or ``lift``, or to :func:`~kivi.plotting.psi_chart` when comparing "
+"without targets."
+msgstr ""
+"每一项占比和 PSI 贡献都与 :func:`~kivi.stability.psi_table` 一致，各样本的事件率、WOE 和 IV 贡献都与单独对该样本调用 "
+":func:`~kivi.woe.woe_table` 的结果一致，提升度则与 :func:`~kivi.metrics.gains_table` 一致。当某个分组仅在其中一个样本中出现时，其 "
+"PSI 占比与 ``psi_table`` 一样经过平滑，而缺失样本一侧的目标列保持 NaN（事件数为 0），从而使每个观测到的分组都保留各自样本精确的 WOE 和 IV。可将结果表传给 "
+":func:`~kivi.plotting.comparison_chart` 以同时绘制占比与 ``event_rate`` 、 ``woe`` 或 ``lift`` "
+"；若不含目标变量，则可直接传给 :func:`~kivi.plotting.psi_chart` 。"
+
+msgid ""
 "For weighted samples, pass ``reference_weights`` and ``current_weights`` to "
 ":func:`~kivi.stability.psi_table`; the counts are then sums of weights. "
-":func:`~kivi.stability.csi_table` takes the same two arguments, and its shares are then shares of"
-" the total weight of each sample."
+":func:`~kivi.stability.csi_table` and :func:`~kivi.stability.comparison_table` take the same two "
+"arguments, and their counts, shares, rates, WOE, IV and lift are computed from the weighted sums."
 msgstr ""
 "对于加权样本，请把 ``reference_weights`` 和 ``current_weights`` 传给 :func:`~kivi.stability.psi_table` "
-"；此时计数为权重之和。 :func:`~kivi.stability.csi_table` 接受同样的两个参数，此时占比是各样本总权重中的占比。"
+"；此时计数为权重之和。 :func:`~kivi.stability.csi_table` 和 :func:`~kivi.stability.comparison_table` "
+"接受同样的两个参数，其计数、占比、事件率、WOE、IV 和提升度均由加权和计算得出。"
 
 msgid ""
 "A scorecard is developed on past applicants with a known outcome, and the outcome is known only "

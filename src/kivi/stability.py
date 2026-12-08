@@ -3,6 +3,8 @@
 ``psi_table`` compares two samples of group labels; ``psi`` computes the same
 index from counts that are already aggregated. ``csi_table`` weights the
 change of each group's share with the group's scorecard points.
+``comparison_table`` puts the shares, PSI and, with targets, the event rates,
+WOE, IV and lift of two samples side by side.
 """
 
 import math
@@ -16,7 +18,7 @@ import pandas as pd
 
 from . import _counts, _validation
 
-__all__ = ["csi_table", "psi", "psi_table"]
+__all__ = ["comparison_table", "csi_table", "psi", "psi_table"]
 
 
 def psi_table(
@@ -63,6 +65,7 @@ def psi_table(
     --------
     psi : The same index from counts per group.
     csi_table : Weight the change of each group's share with its points.
+    comparison_table : Compare shares, PSI, event rates, WOE, IV and lift side by side.
     kivi.binning.bin_edges : Fit edges on the reference sample.
     kivi.woe.woe_table : Relate the groups to a binary target.
 
@@ -316,6 +319,280 @@ def csi_table(
         points=group_points,
         csi=(share[:, 1] - share[:, 0]) * group_points,
     )
+
+
+def comparison_table(
+    reference: npt.ArrayLike,
+    current: npt.ArrayLike,
+    reference_target: npt.ArrayLike | None = None,
+    current_target: npt.ArrayLike | None = None,
+    *,
+    smoothing: float = 0.5,
+    reference_weights: npt.ArrayLike | None = None,
+    current_weights: npt.ArrayLike | None = None,
+) -> pd.DataFrame:
+    r"""Compare two samples across the same groups side by side.
+
+    Compares a reference sample, such as development, with a current sample,
+    such as out-of-time validation, on the same discrete groups or score
+    bands. Without targets, the table reports counts, smoothed shares, their
+    difference and the PSI contribution of each group. With targets for both
+    samples, it also reports event counts, event rates, weight of evidence,
+    information value contributions and lift for each sample, together with
+    the changes in event rate and WOE.
+
+    Parameters
+    ----------
+    reference, current : array_like
+        Labels or values binned using the same edges, as for `psi_table`.
+        Missing values and groups observed in only one sample are included.
+    reference_target, current_target : array_like, optional
+        Binary labels for the reference and the current sample, with 1
+        indicating the event and both classes present in each sample. Pass
+        both or neither. Within each sample, two Series must have identical
+        indices; otherwise inputs are matched by position.
+    smoothing : float, default 0.5
+        Positive replacement for a zero count when calculating the PSI shares
+        and each sample's WOE and IV.
+    reference_weights, current_weights : array_like, optional
+        Non-negative weight of each observation in the reference and the
+        current sample, matched like the samples and their targets. Counts
+        become sums of weights, groups whose weights sum to zero in both
+        samples are left out, and `smoothing` is in units of weight.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per observed group, indexed by ``bin``, with the columns
+        described in the Notes.
+
+    Raises
+    ------
+    ValueError
+        If either sample is empty or not one-dimensional, only one of
+        `reference_target` and `current_target` is given, a target does not
+        match its sample in length or index, has a label other than 0 and 1,
+        or lacks one of the classes, or `smoothing` is not finite and
+        positive. Also if a weight array is not numeric, does not give each
+        observation of its sample one finite, non-negative weight with a
+        positive total (and, with targets, a positive total in both classes),
+        or has an index other than that of its sample or target.
+
+    See Also
+    --------
+    psi_table : Population shares and PSI of two samples.
+    csi_table : Weight the change of each group's share with its points.
+    kivi.woe.woe_table : Event rates, WOE and IV of one sample.
+    kivi.metrics.gains_table : Event rates, lift and KS by score band.
+    kivi.plotting.comparison_chart : Draw the shares and a risk metric side by side.
+
+    Notes
+    -----
+    The columns without targets are:
+
+    - ``reference_count`` and ``current_count``: observed counts in each
+      group, or sums of weights;
+    - ``reference_share`` and ``current_share``: smoothed shares :math:`q_i`
+      and :math:`p_i`, identical to `psi_table`;
+    - ``share_diff``: ``current_share`` minus ``reference_share``;
+    - ``psi``: :math:`(p_i - q_i) \ln (p_i / q_i)`, identical to `psi_table`.
+
+    When `reference_target` and `current_target` are both given, the table
+    appends:
+
+    - ``reference_event`` and ``current_event``: observed event counts;
+    - ``reference_event_rate`` and ``current_event_rate``: raw event counts
+      divided by raw group counts, NaN where a sample has no observations in
+      the group;
+    - ``event_rate_diff``: ``current_event_rate`` minus
+      ``reference_event_rate``;
+    - ``reference_woe`` and ``current_woe``: WOE of each group within its
+      sample, identical to `kivi.woe.woe_table` on that sample's observed
+      groups and NaN for groups absent from that sample;
+    - ``woe_diff``: ``current_woe`` minus ``reference_woe``;
+    - ``reference_iv`` and ``current_iv``: IV contribution of each group
+      within its sample, NaN where the sample has no observations, so each
+      column sums to the sample's IV as `kivi.woe.woe_table` computes it;
+    - ``reference_lift`` and ``current_lift``: each sample's group event rate
+      divided by its overall event rate, as in `kivi.metrics.gains_table`,
+      NaN where the sample has no observations.
+
+    A group observed in only one sample gets smoothed shares in ``psi``, as
+    in `psi_table`, while its target columns in the absent sample stay NaN
+    (with zero event count) rather than being smoothed as an empty cell, so
+    every non-empty group keeps the exact WOE and IV that
+    `kivi.woe.woe_table` gives for that sample alone. Rows follow the order
+    of `psi_table`: category order with missing values last when both samples
+    share a categorical dtype, and first appearance otherwise.
+
+    References
+    ----------
+    .. [1] N. Siddiqi, "Credit Risk Scorecards: Developing and Implementing
+       Intelligent Credit Scoring", Wiley, 2006.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from kivi.stability import comparison_table
+    >>> ref = pd.Series(["a", "a", "a", "b", "b", "b"])
+    >>> cur = pd.Series(["a", "a", "b", "b", "b", "b"])
+    >>> ref_y = pd.Series([1, 1, 0, 1, 0, 0])
+    >>> cur_y = pd.Series([1, 0, 1, 0, 0, 0])
+    >>> table = comparison_table(ref, cur, ref_y, cur_y)
+    >>> table[["reference_share", "current_share", "share_diff", "psi"]].round(4)
+         reference_share  current_share  share_diff     psi
+    bin
+    a                0.5         0.3333     -0.1667  0.0676
+    b                0.5         0.6667      0.1667  0.0479
+    >>> cols = ["reference_event_rate", "current_event_rate", "reference_woe", "current_woe"]
+    >>> table[cols].round(4)
+         reference_event_rate  current_event_rate  reference_woe  current_woe
+    bin
+    a                  0.6667                0.50         0.6931       0.6931
+    b                  0.3333                0.25        -0.6931      -0.4055
+    """
+    if (reference_target is None) != (current_target is None):
+        raise ValueError("pass both reference_target and current_target, or neither")
+    smoothing = _validation.check_smoothing(smoothing)
+    raw_reference, raw_current = reference, current
+    raw_reference_target, raw_current_target = reference_target, current_target
+    if raw_reference_target is not None and raw_current_target is not None:
+        _validation.shared_index(
+            {
+                "reference": raw_reference,
+                "reference_target": raw_reference_target,
+                "reference_weights": reference_weights,
+            }
+        )
+        _validation.shared_index(
+            {
+                "current": raw_current,
+                "current_target": raw_current_target,
+                "current_weights": current_weights,
+            }
+        )
+    ref_series = _validation.as_series(raw_reference, "reference")
+    cur_series = _validation.as_series(raw_current, "current")
+    if ref_series.empty or cur_series.empty:
+        raise ValueError("reference and current must both contain observations")
+    ref_others = (
+        None if raw_reference_target is None else {"reference_target": raw_reference_target}
+    )
+    cur_others = None if raw_current_target is None else {"current_target": raw_current_target}
+    ref_mass = _validation.as_weights(
+        reference_weights, raw_reference, "reference_weights", "reference", others=ref_others
+    )
+    cur_mass = _validation.as_weights(
+        current_weights, raw_current, "current_weights", "current", others=cur_others
+    )
+    ref_labels: npt.NDArray[np.intp] | None = None
+    cur_labels: npt.NDArray[np.intp] | None = None
+    if raw_reference_target is not None and raw_current_target is not None:
+        ref_target = _validation.as_series(raw_reference_target, "reference_target")
+        cur_target = _validation.as_series(raw_current_target, "current_target")
+        if len(ref_series) != len(ref_target):
+            raise ValueError(
+                "reference and reference_target must have the same length, "
+                f"got {len(ref_series)} and {len(ref_target)}"
+            )
+        if len(cur_series) != len(cur_target):
+            raise ValueError(
+                "current and current_target must have the same length, "
+                f"got {len(cur_series)} and {len(cur_target)}"
+            )
+        ref_labels = _binary_target(ref_target, "reference_target", ref_mass, "reference_weights")
+        cur_labels = _binary_target(cur_target, "current_target", cur_mass, "current_weights")
+
+    groups = _counts.concat_groups(ref_series, cur_series)
+    ordered = isinstance(groups.dtype, pd.CategoricalDtype)
+    codes, levels = pd.factorize(groups, sort=ordered, use_na_sentinel=False)
+    n_ref = len(ref_series)
+    n_levels = len(levels)
+    ref_codes, cur_codes = codes[:n_ref], codes[n_ref:]
+    weighted = ref_mass is not None or cur_mass is not None
+    ref_w = np.ones(n_ref) if weighted and ref_mass is None else ref_mass
+    cur_w = np.ones(len(cur_series)) if weighted and cur_mass is None else cur_mass
+    ref_count = np.bincount(ref_codes, weights=ref_w, minlength=n_levels)
+    cur_count = np.bincount(cur_codes, weights=cur_w, minlength=n_levels)
+    keep: npt.NDArray[np.bool_] | None = None
+    if weighted:
+        keep = (ref_count + cur_count) > 0
+        ref_count, cur_count, levels = ref_count[keep], cur_count[keep], levels[keep]
+
+    share, _, contribution = _counts.divergence(np.column_stack([ref_count, cur_count]), smoothing)
+    columns: dict[str, np.ndarray] = {
+        "reference_count": ref_count,
+        "current_count": cur_count,
+        "reference_share": share[:, 0],
+        "current_share": share[:, 1],
+        "share_diff": share[:, 1] - share[:, 0],
+        "psi": contribution,
+    }
+    if ref_labels is not None and cur_labels is not None:
+        ref_class = _class_counts(ref_codes, ref_labels, ref_w, n_levels, keep)
+        cur_class = _class_counts(cur_codes, cur_labels, cur_w, n_levels, keep)
+        ref_event, cur_event = ref_class[:, 1], cur_class[:, 1]
+        ref_rate = _counts.ratio(ref_event, ref_count)
+        cur_rate = _counts.ratio(cur_event, cur_count)
+        ref_woe, ref_iv = _observed_woe_iv(ref_class, ref_count, smoothing)
+        cur_woe, cur_iv = _observed_woe_iv(cur_class, cur_count, smoothing)
+        columns.update(
+            reference_event=ref_event,
+            current_event=cur_event,
+            reference_event_rate=ref_rate,
+            current_event_rate=cur_rate,
+            event_rate_diff=cur_rate - ref_rate,
+            reference_woe=ref_woe,
+            current_woe=cur_woe,
+            woe_diff=cur_woe - ref_woe,
+            reference_iv=ref_iv,
+            current_iv=cur_iv,
+            reference_lift=ref_rate * (ref_count.sum() / ref_event.sum()),
+            current_lift=cur_rate * (cur_count.sum() / cur_event.sum()),
+        )
+    return pd.DataFrame(columns, index=pd.Index(levels, name="bin"))
+
+
+def _binary_target(
+    target: pd.Series, name: str, mass: np.ndarray | None, weights_name: str
+) -> npt.NDArray[np.intp]:
+    """Return validated 0/1 labels of one sample, naming `name` and `weights_name` in errors."""
+    try:
+        labels = _validation.binary_labels(target)
+    except ValueError as error:
+        raise ValueError(str(error).replace("target", name, 1)) from None
+    if mass is not None:
+        try:
+            _validation.check_class_weights(labels, mass)
+        except ValueError as error:
+            message = str(error).replace("weights", weights_name, 1).replace("target", name, 1)
+            raise ValueError(message) from None
+    return labels
+
+
+def _class_counts(
+    codes: np.ndarray,
+    labels: npt.NDArray[np.intp],
+    weights: np.ndarray | None,
+    n_levels: int,
+    keep: npt.NDArray[np.bool_] | None,
+) -> np.ndarray:
+    """(non_event, event) counts per level of one sample, filtered by `keep` when weighted."""
+    counts: np.ndarray = np.bincount(
+        2 * codes + labels, weights=weights, minlength=2 * n_levels
+    ).reshape(-1, 2)
+    return counts if keep is None else counts[keep]
+
+
+def _observed_woe_iv(
+    class_counts: np.ndarray, totals: np.ndarray, smoothing: float
+) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+    """WOE and IV of the bins observed in one sample; NaN for bins absent from it."""
+    observed = totals > 0
+    woe = np.full(len(totals), np.nan)
+    iv = np.full(len(totals), np.nan)
+    _, woe[observed], iv[observed] = _counts.divergence(class_counts[observed], smoothing)
+    return woe, iv
 
 
 def _sample_counts(

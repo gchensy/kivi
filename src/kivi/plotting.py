@@ -8,7 +8,8 @@ correlation matrix such as ``X.corr()``, ``roc_chart`` and
 non-event counts of a gains or WOE table,
 ``calibration_chart`` a ``kivi.calibration.calibration_table``,
 ``cutoff_chart`` a ``kivi.strategy.cutoff_table``, ``psi_chart`` a
-``kivi.stability.psi_table``, ``monitoring_chart`` a column of a
+``kivi.stability.psi_table``, ``comparison_chart`` a
+``kivi.stability.comparison_table``, ``monitoring_chart`` a column of a
 ``kivi.monitoring.monitoring_table``, ``vintage_chart`` a
 ``kivi.vintage.vintage_table``, ``survival_chart`` a
 ``kivi.lifetime.survival_table``, ``transition_chart`` a
@@ -52,6 +53,7 @@ __all__ = [
     "calibration_chart",
     "cutoff_chart",
     "psi_chart",
+    "comparison_chart",
     "monitoring_chart",
     "vintage_chart",
     "survival_chart",
@@ -83,9 +85,9 @@ def woe_chart(
 
     The bars show ``total_share``, the share of the sample in each group,
     on the left y-axis, and a line shows ``event_rate`` or ``woe`` on a
-    second y-axis on the right. This is the one chart of the module with
-    two y-axes, and so the one that returns two Axes. The groups keep the
-    order of the table, and the legend gives the IV of the whole table.
+    second y-axis on the right. With two y-axes, the function returns two
+    Axes, like `comparison_chart`. The groups keep the order of the table,
+    and the legend gives the IV of the whole table.
 
     Parameters
     ----------
@@ -926,6 +928,7 @@ def psi_chart(
     See Also
     --------
     kivi.stability.psi_table : The table that this chart draws.
+    comparison_chart : Compare both shares and a risk metric side by side.
     monitoring_chart : The PSI of a score in each period.
 
     Notes
@@ -964,6 +967,159 @@ def psi_chart(
     _ticks(ax, x, _labels(table.index))
     ax.legend(loc="upper left", ncols=columns, title=f"psi = {table['psi'].sum():.3f}")
     return ax
+
+
+def comparison_chart(
+    table: pd.DataFrame,
+    *,
+    metric: typing.Literal["event_rate", "woe", "lift"] = "event_rate",
+    ax: "matplotlib.axes.Axes | None" = None,
+) -> tuple["matplotlib.axes.Axes", "matplotlib.axes.Axes"]:
+    """Draw reference and current shares as bars with a risk metric as lines.
+
+    Each group of the table gets a pair of bars on the left y-axis,
+    ``reference_share`` and ``current_share``, and two lines on a second
+    y-axis on the right comparing the reference and current values of
+    `metric` (``event_rate``, ``woe`` or ``lift``). The groups keep the
+    order of the table, and the legend gives the PSI of the whole table.
+
+    Parameters
+    ----------
+    table : pandas.DataFrame
+        A table from `kivi.stability.comparison_table` computed with both
+        `reference_target` and `current_target`. It needs the columns
+        ``reference_share``, ``current_share``, ``psi`` and the pair
+        ``reference_<metric>`` and ``current_<metric>``.
+    metric : {'event_rate', 'woe', 'lift'}, default 'event_rate'
+        Risk metric drawn as the two lines on the right axis.
+    ax : matplotlib.axes.Axes, optional
+        Axes of the bars. A new figure is created when it is not given.
+
+    Returns
+    -------
+    bars : matplotlib.axes.Axes
+        Axes of the bars, `ax` when it is given.
+    line : matplotlib.axes.Axes
+        Axes of the lines, a twin of `bars` that shares its x-axis.
+
+    Raises
+    ------
+    ImportError
+        If matplotlib is not installed.
+    ValueError
+        If `table` is not a DataFrame, lacks a column it needs or has no
+        rows, a column it needs is not numeric, `metric` is not one of
+        ``'event_rate'``, ``'woe'`` and ``'lift'``, or `ax` is not a
+        matplotlib Axes.
+
+    See Also
+    --------
+    kivi.stability.comparison_table : The table that this chart draws.
+    psi_chart : Compare shares and PSI alone, including tables without targets.
+    woe_chart : Draw the share and event rate or WOE of one sample.
+
+    Notes
+    -----
+    The reference bars are light blue and the current bars blue; the
+    reference line is dashed amber with circle markers and the current line
+    solid red with square markers. A dotted horizontal guide marks 0 when
+    `metric` is ``'woe'`` and 1 when `metric` is ``'lift'``. Missing metric
+    values, such as for a group absent from one sample, leave a gap in that
+    sample's line.
+
+    For a `kivi.stability.comparison_table` computed without targets, pass
+    the table to `psi_chart`, which draws ``reference_share``,
+    ``current_share`` and ``psi`` on one Axes. Both axes leave room at the
+    top for the legend, so that it covers no bar and no point.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from kivi.plotting import comparison_chart
+    >>> from kivi.stability import comparison_table
+    >>> ref = pd.Series(["a", "a", "a", "b", "b", "b"])
+    >>> cur = pd.Series(["a", "a", "b", "b", "b", "b"])
+    >>> table = comparison_table(ref, cur, [1, 1, 0, 1, 0, 0], [1, 0, 1, 0, 0, 0])
+    >>> bars, line = comparison_chart(table)
+    >>> [label.get_text() for label in bars.get_xticklabels()]
+    ['a', 'b']
+    >>> line.get_ylabel()
+    'reference_event_rate, current_event_rate'
+    """
+    if not isinstance(metric, str) or metric not in ("event_rate", "woe", "lift"):  # type: ignore[redundant-expr]  # rejects non-str values
+        raise ValueError(
+            "metric must be 'event_rate', 'woe' or 'lift', "
+            f"got {_validation.shown_argument(metric)}"
+        )
+    reference_metric = f"reference_{metric}"
+    current_metric = f"current_{metric}"
+    table = _table(
+        table,
+        ["reference_share", "current_share", "psi", reference_metric, current_metric],
+        "kivi.stability.comparison_table",
+    )
+    ax = _axes(ax, (7, 4.2))
+    x = np.arange(len(table))
+    reference_share = table["reference_share"].to_numpy(dtype=float)
+    current_share = table["current_share"].to_numpy(dtype=float)
+    reference_values = table[reference_metric].to_numpy(dtype=float)
+    current_values = table[current_metric].to_numpy(dtype=float)
+    ref_bars = ax.bar(
+        x - 0.2, reference_share, width=0.4, color=_LIGHT_BLUE, label="reference_share"
+    )
+    cur_bars = ax.bar(x + 0.2, current_share, width=0.4, color=_BLUE, label="current_share")
+    labels = ["reference_share", "current_share", reference_metric, current_metric]
+    columns = _pair_legend_columns(ax, labels)
+    room = _legend_room(ax, 1 + math.ceil(len(labels) / columns))
+    ax.set_ylim(0, _top(np.r_[reference_share, current_share], 0.0, room))
+    ax.set_ylabel("reference_share, current_share", color=_BLUE)
+    _percent(ax.yaxis)
+    _xlabel(ax, table.index)
+    _ticks(ax, x, _labels(table.index))
+    twin = ax.twinx()
+    all_values = np.r_[reference_values, current_values]
+    if metric == "woe":
+        twin.axhline(0, color=_GRAY, linestyle=":", linewidth=1)
+        low, high = _span(all_values)
+        bottom = low - 0.08 * (high - low)
+        anchor = 0.0
+    elif metric == "lift":
+        twin.axhline(1, color=_GRAY, linestyle=":", linewidth=1)
+        bottom = 0.0
+        anchor = 1.0
+    else:
+        _percent(twin.yaxis)
+        bottom = 0.0
+        anchor = 0.0
+    (ref_curve,) = twin.plot(
+        x,
+        reference_values,
+        color=_AMBER,
+        linestyle="--",
+        marker="o",
+        linewidth=2,
+        label=reference_metric,
+    )
+    (cur_curve,) = twin.plot(
+        x,
+        current_values,
+        color=_RED,
+        linestyle="-",
+        marker="s",
+        linewidth=2,
+        label=current_metric,
+    )
+    twin.set_ylim(bottom, _top(np.r_[all_values, anchor], bottom, room))
+    twin.set_ylabel(f"{reference_metric}, {current_metric}", color=_RED)
+    twin.grid(False)
+    twin.legend(
+        [ref_bars, cur_bars, ref_curve, cur_curve],
+        labels,
+        loc="upper left",
+        ncols=columns,
+        title=f"psi = {table['psi'].sum():.3f}",
+    )
+    return ax, twin
 
 
 def monitoring_chart(
@@ -1835,6 +1991,20 @@ def _legend_columns(ax: "matplotlib.axes.Axes", labels: list[str]) -> int:
     # and the spacing, plus the frame.
     width = (sum(0.55 * len(label) + 4 for label in labels) + 1) * size / 72
     return len(labels) if width <= ax.bbox.width / ax.figure.dpi else 1
+
+
+def _pair_legend_columns(ax: "matplotlib.axes.Axes", labels: list[str]) -> int:
+    """Return 2 if two pairs of legend labels fit in two columns, otherwise 1."""
+    import matplotlib.font_manager
+
+    size = matplotlib.font_manager.FontProperties(
+        size=matplotlib.rcParams["legend.fontsize"]
+    ).get_size_in_points()
+    # Column 0 holds labels[0:2] and column 1 holds labels[2:4].
+    first = max(len(labels[0]), len(labels[1]))
+    second = max(len(labels[2]), len(labels[3]))
+    width = (0.55 * (first + second) + 9) * size / 72
+    return 2 if width <= ax.bbox.width / ax.figure.dpi else 1
 
 
 def _legend_room(ax: "matplotlib.axes.Axes", rows: int) -> float:

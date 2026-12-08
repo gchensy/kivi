@@ -17,7 +17,7 @@ from kivi.lifetime import survival_table
 from kivi.metrics import gains_table, ks, roc_table
 from kivi.monitoring import monitoring_table, stability_table
 from kivi.rules import rule_set_table
-from kivi.stability import psi_table
+from kivi.stability import comparison_table, psi_table
 from kivi.strategy import cutoff_table
 from kivi.vintage import transition_matrix, vintage_table
 from kivi.woe import woe_table
@@ -74,6 +74,14 @@ def cutoff_example():
 
 def psi_example():
     return psi_table(pd.Series(list("aabbcc")), pd.Series(list("abbccc")))
+
+
+def comparison_example():
+    ref = pd.Series(["a", "a", "a", "b", "b", "b", "c", "c"])
+    cur = pd.Series(["a", "a", "b", "b", "b", "c", "c", "c"])
+    ref_y = pd.Series([1, 1, 0, 1, 0, 0, 0, 0])
+    cur_y = pd.Series([1, 0, 1, 0, 0, 1, 0, 0])
+    return comparison_table(ref, cur, ref_y, cur_y)
 
 
 PERIOD = pd.Series(["2025-01"] * 4 + ["2025-02"] * 4 + ["2025-03"] * 2)
@@ -144,6 +152,7 @@ CASES = {
     "calibration_chart": calibration_example,
     "cutoff_chart": cutoff_example,
     "psi_chart": psi_example,
+    "comparison_chart": comparison_example,
     "monitoring_chart": monitoring_example,
     "vintage_chart": vintage_example,
     "survival_chart": survival_example,
@@ -237,7 +246,7 @@ from kivi import plotting
 from kivi.calibration import calibration_table
 from kivi.metrics import gains_table, roc_table
 from kivi.monitoring import monitoring_table
-from kivi.stability import psi_table
+from kivi.stability import comparison_table, psi_table
 from kivi.strategy import cutoff_table
 from kivi.vintage import vintage_table, transition_matrix
 from kivi.woe import woe_table
@@ -258,6 +267,9 @@ tables = {
     "calibration_chart": calibration_table(groups, target, score),
     "cutoff_chart": cutoff_table(score, target, cutoffs=[0.3, 1.0]),
     "psi_chart": psi_table(groups, pd.Series(list("abbccc"))),
+    "comparison_chart": comparison_table(
+        groups, pd.Series(list("abbccc")), target, [1, 0, 1, 0, 0, 1]
+    ),
     "monitoring_chart": monitoring_table(
         score, ["1", "1", "1", "2", "2", "2"], target, reference_period="1", bins=2
     ),
@@ -287,6 +299,7 @@ TABLES = {
     "calibration_chart": ("kivi.calibration.calibration_table", "mean_probability"),
     "cutoff_chart": ("kivi.strategy.cutoff_table", "approved_event_rate"),
     "psi_chart": ("kivi.stability.psi_table", "psi"),
+    "comparison_chart": ("kivi.stability.comparison_table", "reference_event_rate"),
     "monitoring_chart": ("kivi.monitoring.monitoring_table", "psi"),
     "survival_chart": ("kivi.lifetime.survival_table", "cumulative_pd"),
     "rule_set_chart": ("kivi.rules.rule_set_table", "approved"),
@@ -847,6 +860,172 @@ def test_psi_chart_draws_both_shares_of_each_group():
     legend = ax.get_legend()
     assert [text.get_text() for text in legend.get_texts()] == ["reference_share", "current_share"]
     assert legend.get_title().get_text() == f"psi = {table['psi'].sum():.3f}"
+
+
+# comparison_chart ------------------------------------------------------------
+
+
+def test_comparison_chart_draws_shares_and_event_rate():
+    table = comparison_example()
+    bars, line = plotting.comparison_chart(table)
+    patches = bars.patches
+    assert [bar.get_height() for bar in patches[:3]] == pytest.approx(table["reference_share"])
+    assert [bar.get_height() for bar in patches[3:]] == pytest.approx(table["current_share"])
+    centers = [bar.get_x() + bar.get_width() / 2 for bar in patches]
+    assert centers == pytest.approx([-0.2, 0.8, 1.8, 0.2, 1.2, 2.2])
+    assert matplotlib.colors.same_color(patches[0].get_facecolor(), "#9fb4ee")
+    assert matplotlib.colors.same_color(patches[3].get_facecolor(), BLUE)
+    ref_curve, cur_curve = line.get_lines()
+    np.testing.assert_array_equal(ref_curve.get_xdata(), [0, 1, 2])
+    np.testing.assert_allclose(ref_curve.get_ydata(), table["reference_event_rate"])
+    np.testing.assert_allclose(cur_curve.get_ydata(), table["current_event_rate"])
+    assert (ref_curve.get_linestyle(), cur_curve.get_linestyle()) == ("--", "-")
+    assert matplotlib.colors.same_color(ref_curve.get_color(), AMBER)
+    assert matplotlib.colors.same_color(cur_curve.get_color(), "#dc2626")
+    assert [label.get_text() for label in bars.get_xticklabels()] == ["a", "b", "c"]
+    assert bars.get_xlabel() == "bin"
+    assert bars.get_ylabel() == "reference_share, current_share"
+    assert line.get_ylabel() == "reference_event_rate, current_event_rate"
+    assert line.get_shared_x_axes().joined(bars, line)
+    assert bars.yaxis.get_major_formatter()(0.125) == "12.5%"
+    assert line.yaxis.get_major_formatter()(0.125) == "12.5%"
+    assert line.get_ylim()[0] == 0
+    legend = line.get_legend()
+    assert [text.get_text() for text in legend.get_texts()] == [
+        "reference_share",
+        "current_share",
+        "reference_event_rate",
+        "current_event_rate",
+    ]
+    assert legend.get_title().get_text() == f"psi = {table['psi'].sum():.3f}"
+
+
+def test_comparison_chart_draws_woe_with_zero_guide():
+    table = comparison_example()
+    _, line = plotting.comparison_chart(table, metric="woe")
+    zero, ref_curve, cur_curve = line.get_lines()
+    np.testing.assert_array_equal(zero.get_ydata(), [0, 0])
+    assert zero.get_linestyle() == ":"
+    np.testing.assert_allclose(ref_curve.get_ydata(), table["reference_woe"])
+    np.testing.assert_allclose(cur_curve.get_ydata(), table["current_woe"])
+    assert line.get_ylabel() == "reference_woe, current_woe"
+    assert line.get_ylim()[0] < min(table["reference_woe"].min(), table["current_woe"].min())
+    # Keeps zero in view even when every WOE is negative.
+    neg = pd.DataFrame(
+        {
+            "reference_share": [0.5, 0.5],
+            "current_share": [0.5, 0.5],
+            "psi": [0.0, 0.0],
+            "reference_woe": [-0.5, -0.3],
+            "current_woe": [-0.4, -0.2],
+        }
+    )
+    _, neg_line = plotting.comparison_chart(neg, metric="woe")
+    assert neg_line.get_ylim()[0] < -0.5 and neg_line.get_ylim()[1] > 0
+
+
+def test_comparison_chart_draws_lift_with_one_guide():
+    table = comparison_example()
+    _, line = plotting.comparison_chart(table, metric="lift")
+    guide, ref_curve, cur_curve = line.get_lines()
+    np.testing.assert_array_equal(guide.get_ydata(), [1, 1])
+    assert guide.get_linestyle() == ":"
+    np.testing.assert_allclose(ref_curve.get_ydata(), table["reference_lift"])
+    np.testing.assert_allclose(cur_curve.get_ydata(), table["current_lift"])
+    assert line.get_ylabel() == "reference_lift, current_lift"
+    assert line.get_ylim()[0] == 0 and line.get_ylim()[1] > 1.0
+    # Keeps lift = 1 in view even when every plotted lift is below 1.
+    low = pd.DataFrame(
+        {
+            "reference_share": [0.5, 0.5],
+            "current_share": [0.5, 0.5],
+            "psi": [0.0, 0.0],
+            "reference_lift": [0.2, 0.4],
+            "current_lift": [0.3, 0.5],
+        }
+    )
+    _, low_line = plotting.comparison_chart(low, metric="lift")
+    assert low_line.get_ylim()[1] > 1.0
+
+
+@pytest.mark.parametrize("metric", ["event_rate", "woe", "lift"])
+def test_comparison_chart_handles_zeros_and_absent_bins(metric):
+    zeros = pd.DataFrame(
+        {
+            "reference_share": [0.0, 0.0],
+            "current_share": [0.0, 0.0],
+            "psi": [0.0, 0.0],
+            f"reference_{metric}": [0.0, 0.0],
+            f"current_{metric}": [0.0, 0.0],
+        }
+    )
+    bars, line = plotting.comparison_chart(zeros, metric=metric)
+    assert bars.get_ylim() == (0, 1)
+    assert line.get_ylim()[1] > line.get_ylim()[0]
+
+    # Absent bin leaves NaN in current metric without error.
+    absent = comparison_table(
+        ["a", "a", "b", "b", "c"],
+        ["a", "a", "b", "b"],
+        [1, 0, 1, 0, 1],
+        [1, 0, 0, 0],
+    )
+    _, absent_line = plotting.comparison_chart(absent, metric=metric)
+    cur_line = absent_line.get_lines()[-1]
+    assert np.isnan(cur_line.get_ydata()[-1])
+
+
+def test_comparison_chart_legend_covers_no_data():
+    data = load_bank()
+    dev, val = data.iloc[:3000], data.iloc[3000:]
+    edges = bin_edges(dev["age"], bins=5)
+    table = comparison_table(
+        pd.cut(dev["age"], edges), pd.cut(val["age"], edges), dev["target"], val["target"]
+    )
+    bars, line = plotting.comparison_chart(table)
+    bars.figure.canvas.draw()
+    renderer = bars.figure.canvas.get_renderer()
+    legend = line.get_legend()
+    box = legend.get_window_extent(renderer)
+    assert not covered(legend, [bars, line])
+    assert bars.bbox.x0 <= box.x0 and box.x1 <= bars.bbox.x1
+    # Two columns on the default figure, one column on a narrow panel.
+    assert len({round(text.get_window_extent(renderer).x0) for text in legend.get_texts()}) == 2
+
+    narrow_fig, narrow_ax = plt.subplots(figsize=(4, 3.5), layout="constrained")
+    nb, nl = plotting.comparison_chart(table, ax=narrow_ax)
+    narrow_fig.canvas.draw()
+    narrow_renderer = narrow_fig.canvas.get_renderer()
+    narrow_legend = nl.get_legend()
+    narrow_box = narrow_legend.get_window_extent(narrow_renderer)
+    assert not covered(narrow_legend, [nb, nl])
+    assert nb.bbox.x0 <= narrow_box.x0 and narrow_box.x1 <= nb.bbox.x1
+    assert (
+        len(
+            {
+                round(text.get_window_extent(narrow_renderer).x0)
+                for text in narrow_legend.get_texts()
+            }
+        )
+        == 1
+    )
+
+
+@pytest.mark.parametrize("metric", ["psi", "iv", ["woe"], None])
+def test_comparison_chart_rejects_invalid_metric(metric, no_new_figure):
+    with pytest.raises(ValueError, match="metric must be 'event_rate', 'woe' or 'lift', got"):
+        plotting.comparison_chart(comparison_example(), metric=metric)
+
+
+def test_comparison_chart_rejects_targetless_table_which_psi_chart_draws(no_new_figure):
+    targetless = comparison_table(["a", "a", "b"], ["a", "b", "b"])
+    with pytest.raises(
+        ValueError, match=r"missing \['reference_event_rate', 'current_event_rate'\]"
+    ):
+        plotting.comparison_chart(targetless)
+    ax = plotting.psi_chart(targetless)
+    assert ax.get_legend().get_title().get_text().startswith("psi = ")
+    plt.close(ax.figure)
 
 
 # monitoring_chart ------------------------------------------------------------

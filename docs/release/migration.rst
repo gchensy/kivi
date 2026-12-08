@@ -90,6 +90,8 @@ The functions below replace the 0.2.x classes. The example data of ``Dataset.ban
      - ``kivi.plotting``: ``woe_chart``, ``calibration_chart`` and ``correlation_chart``, from 1.1.0
    * - ``BinaryMetrics.plot_roc``, ``plot_ks``, ``plot_score``, ``pr_curve``, ``plot_pr``
      - ``kivi.plotting``: ``roc_chart`` for ``plot_roc`` and ``gains_chart(table, ks=True)`` for ``plot_ks``, from 1.1.0; ``distribution_chart`` for ``plot_score`` and ``precision_recall_chart`` of a ``roc_table`` for ``pr_curve`` and ``plot_pr``, from 1.4.0. ``plot_confusion_matrix`` is not ported; ``kivi.strategy.confusion_table`` holds its counts
+   * - ``BeautyExcel``
+     - ``kivi.excel``: ``write_table``, ``write_workbook``, ``ExcelReport``, ``SheetWriter``, ``scorecard_report`` and ``monitoring_report`` (``pip install "kivi[excel]"``)
    * - ``Dataset.bank_data()``
      - ``kivi.datasets.load_bank()``, from 0.6.0. ``Dataset.bank_data()`` warned with a ``FutureWarning`` in 0.9.0 and was removed in 1.0
 
@@ -257,14 +259,14 @@ Version 1.4.0 ports the last tools of the 0.2.x selection, chart and WOE utiliti
 Not ported
 ~~~~~~~~~~
 
-Spark, SQL, model wrappers and application code are out of scope and remain in the historical revisions: the Spark sessions, partitions and Hive writers of ``spark``, ``index`` and ``FeatureToolsV2``, whose features :mod:`kivi.features` computes with pandas instead, the wrappers of ``Model``, and the Excel, Markdown, logging and date helpers of ``utils``. These 0.2.x tools have no replacement either:
+Spark, SQL, model wrappers and application code are out of scope and remain in the historical revisions: the Spark sessions, partitions and Hive writers of ``spark``, ``index`` and ``FeatureToolsV2``, whose features :mod:`kivi.features` computes with pandas instead, the wrappers of ``Model``, and the Markdown, logging and date helpers of ``utils`` (while ``BeautyExcel`` is replaced by :mod:`kivi.excel`). These 0.2.x tools have no replacement either:
 
 * The binning classes ``KmeansBins``, which cut at the boundaries of k-means clusters, and ``PearsonBins``, which lowered the number of quantile bins until their rank correlation with the bad rate reached a threshold. ``monotonic_edges`` reaches the monotonic WOE that ``PearsonBins`` aimed at, and the supervised methods of :doc:`/user_guide/binning` replace the clustering of ``KmeansBins``.
 * The sampling helpers ``sampling`` and ``upsampling``, the median and missing-value cross features of ``joint_feature`` in ``FeatureTools``, its trend flags and its counts of months above and below the average, its ``ratio`` of two columns of a frame, and the min-max and z-score scaling of ``Scale``. Use pandas. The ratios of window features are the ``ratios`` of ``window_features`` from 1.3.0.
 * The industry percentile ranks of ``index_indu_pct`` in ``FeatureToolsV2`` and ``pct_rank``. Rank features within groups with pandas, as in ``features.groupby(industry).rank(pct=True)``.
 * The grading by the Beta distribution in ``BetaCalibration``, ``BetaDistribution`` and ``MasterScale.cal_quantile``, the chart of its grade shares in ``MasterScale.plot_grade_rate``, and ``model_score_by_weight``. ``master_scale`` and ``woe_to_points`` cover the same steps without them, and ``calibration_chart`` compares the predicted and the observed rate of each grade.
 * The univariate logistic fit of ``FeatureEvaluate`` and the p-value of its KS test. The ``gini`` and ``ks`` of ``profile_table`` measure how well the values rank the target directly.
-* ``ODDS``, which computed a stability index of score bands, and ``StatsLogit``, a wrapper of statsmodels' logistic regression. Use ``psi_table`` and ``logistic_regression``.
+* ``ODDS``, which binned a score and computed the bad:good odds, bad rate and log odds of each band (despite its copy-pasted PSI docstrings), and ``StatsLogit``, a wrapper of statsmodels' logistic regression. Use ``woe_table`` on score bands from ``bin_edges`` and ``kivi.binning.cut`` (with ``event / non_event`` and its logarithm for the band odds and log odds) and ``logistic_regression``.
 * ``int_score`` in ``woe/utils``, which rounded a score to the nearest multiple of 5 from 0 to 100. Use ``(score / 5).round().clip(0, 20) * 5``, which rounds ties to even where ``int_score`` rounded them down. Rounded points no longer add up to the rounded score, so round only the total.
 * ``StepWise.top_n_features``, which kept the variables with the highest KS of each dimension. With ``dimension`` a Series that maps each variable to its dimension, ``profile.assign(dimension=dimension).sort_values("iv").groupby("dimension").tail(n)`` keeps the ``n`` variables with the highest IV of each dimension of a ``profile_table``, and ``sort_values("ks")`` those with the highest KS.
 * ``BinaryMetrics.plot_confusion_matrix``, a heatmap of the four counts of a confusion matrix. ``confusion_table`` returns them for every cut-off.
