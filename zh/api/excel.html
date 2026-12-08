@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Excel 导出 &#8212; kivi</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/kivi.css?v=3feb58ef" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=c06292ec"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/excel';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/kivi-mark.svg"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="示例数据" href="datasets.html" />
+    <link rel="prev" title="图表" href="plotting.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="1.12.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/kivi-mark.svg" class="logo__image only-light" alt="kivi"/>
+    <img src="../_static/kivi-mark.svg" class="logo__image only-dark pst-js-only" alt="kivi"/>
+  
+  
+    <p class="title logo__title">kivi</p>
+  
+</a></div>
+    
+      <div class="navbar-item"><span class="kivi-version" title="kivi 1.12.0">1.12.0</span></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../../en/api/excel.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    快速开始
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorial/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API 参考
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../release/index.html">
+    版本说明
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<a class="nav-link kivi-language-switch" lang="en"
+   hreflang="en"
+   href="../../en/api/excel.html">
+  <i class="fa-solid fa-language" aria-hidden="true"></i>
+  <span>English</span>
+</a></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/gchensy/kivi" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">约定</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compatibility.html">兼容性</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">术语表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">时间窗特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="univariate.html">单变量概况</a></li>
+<li class="toctree-l1"><a class="reference internal" href="binning.html">分箱</a></li>
+<li class="toctree-l1"><a class="reference internal" href="woe.html">证据权重与信息值</a></li>
+<li class="toctree-l1"><a class="reference internal" href="selection.html">变量筛选</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reject_inference.html">拒绝推断</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scorecard.html">评分卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="expert.html">专家评分卡</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metrics.html">模型表现</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calibration.html">校准</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lgd.html">LGD 与 EAD</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">信贷策略</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rules.html">政策规则</a></li>
+<li class="toctree-l1"><a class="reference internal" href="spec.html">分箱方案</a></li>
+<li class="toctree-l1"><a class="reference internal" href="stability.html">群体稳定性指标</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring.html">模型监控</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capital.html">监管资本</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vintage.html">Vintage 与滚动率分析</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lifetime.html">存续期 PD 与预期信用损失</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">图表</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Excel 导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="datasets.html">示例数据</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API 参考</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Excel 导出</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-kivi.excel">
+<span id="excel-export"></span><h1>Excel 导出<a class="headerlink" href="#module-kivi.excel" title="链接到此标题。">#</a></h1>
+<p>将 kivi 的结果表、规格和图表导出为格式化的 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 工作簿。 <a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_table()</span></code></a> 和 <a class="reference internal" href="#kivi.excel.write_workbook" title="kivi.excel.write_workbook"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_workbook()</span></code></a> 一次调用即可写入单张或多张表， <a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExcelReport</span></code></a> 和 <a class="reference internal" href="#kivi.excel.SheetWriter" title="kivi.excel.SheetWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">SheetWriter</span></code></a> 用于编排包含标题、摘要、链接与图表的自定义多区块工作表， <a class="reference internal" href="#kivi.excel.scorecard_report" title="kivi.excel.scorecard_report"><code class="xref py py-func docutils literal notranslate"><span class="pre">scorecard_report()</span></code></a> 和 <a class="reference internal" href="#kivi.excel.monitoring_report" title="kivi.excel.monitoring_report"><code class="xref py py-func docutils literal notranslate"><span class="pre">monitoring_report()</span></code></a> 组装多工作表评分卡与监控交付报告。 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 是可选依赖：可通过 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;kivi[excel]&quot;</span></code> 安装，如需嵌入图表可安装 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;kivi[excel,plot]&quot;</span></code> 。</p>
+<p>示例和语义格式化规则见 <a class="reference internal" href="../user_guide/excel.html"><span class="doc">Excel 导出</span></a> 。</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.CellRange" title="kivi.excel.CellRange"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CellRange</span></code></a>(sheet, first_row, first_col, ...)</p></td>
+<td><p>工作表中已写入区块的 0 基闭区间坐标。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.ColorScale" title="kivi.excel.ColorScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColorScale</span></code></a>([low_color, mid_color, ...])</p></td>
+<td><p>双色或三色热力图条件格式规则。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.ColumnRule" title="kivi.excel.ColumnRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColumnRule</span></code></a>([num_format, align, width, ...])</p></td>
+<td><p>单列显式格式与条件格式覆写规则。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.DataBar" title="kivi.excel.DataBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataBar</span></code></a>([color, negative_color, solid, ...])</p></td>
+<td><p>数值列的数据条条件格式规则。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.Theme" title="kivi.excel.Theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Theme</span></code></a>([font_name, font_size, text_color, ...])</p></td>
+<td><p>与 <cite>kivi.plotting</cite> 配色对齐的 Excel 报告视觉主题。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.ThresholdRule" title="kivi.excel.ThresholdRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ThresholdRule</span></code></a>(operator, value[, bg_color, ...])</p></td>
+<td><p>基于单元格数值触发的条件高亮规则。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a>(target, *[, theme, auto_format, ...])</p></td>
+<td><p>支持自动 kivi 语义格式化的多工作表 Excel 报告构建器。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.SheetWriter" title="kivi.excel.SheetWriter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SheetWriter</span></code></a>(report, name, worksheet)</p></td>
+<td><p>单个 Excel 工作表的流式与定锚写入器。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_table</span></code></a>(table, target, *[, sheet_name, ...])</p></td>
+<td><p>将单个 kivi DataFrame 或 Series 导出为格式化 Excel 工作簿。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.write_workbook" title="kivi.excel.write_workbook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_workbook</span></code></a>(sheets, target, *[, ...])</p></td>
+<td><p>将命名 DataFrame 或 Series 的映射导出为一个 Excel 工作簿。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#kivi.excel.scorecard_report" title="kivi.excel.scorecard_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scorecard_report</span></code></a>(target, *[, scorecard, ...])</p></td>
+<td><p>生成多工作表评分卡开发与验证 Excel 报告。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#kivi.excel.monitoring_report" title="kivi.excel.monitoring_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_report</span></code></a>(target, *[, monitoring, ...])</p></td>
+<td><p>生成多工作表跨期监控与组合分析 Excel 报告。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.CellRange">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">CellRange</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheet</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_row</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_row</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header_rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.CellRange" title="链接到此定义。">#</a></dt>
+<dd><p>工作表中已写入区块的 0 基闭区间坐标。</p>
+<p><cite>SheetWriter</cite> 的每个写入方法都返回一个 <cite>CellRange</cite> ，便于后续区块、图表或超链接以前一张表为基准精确锚定，避免手工坐标偏移错误。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>sheet</strong><span class="classifier">str</span></dt><dd><p>包含该区块的工作表名称。</p>
+</dd>
+<dt><strong>first_row</strong><span class="classifier">int</span></dt><dd><p>区块起始行的 0 基索引。</p>
+</dd>
+<dt><strong>first_col</strong><span class="classifier">int</span></dt><dd><p>区块起始列的 0 基索引。</p>
+</dd>
+<dt><strong>last_row</strong><span class="classifier">int</span></dt><dd><p>区块结束行的 0 基索引（含）。</p>
+</dd>
+<dt><strong>last_col</strong><span class="classifier">int</span></dt><dd><p>区块结束列的 0 基索引（含）。</p>
+</dd>
+<dt><strong>header_rows</strong><span class="classifier">int，默认 0</span></dt><dd><p>区块顶部的表头行数。</p>
+</dd>
+<dt><strong>total_rows</strong><span class="classifier">int，默认 0</span></dt><dd><p>区块底部的汇总行数。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果 <cite>sheet</cite> 不是非空字符串，任何坐标或行数不是非负整数， <cite>last_row</cite> 小于 <cite>first_row</cite> ， <cite>last_col</cite> 小于 <cite>first_col</cite> ，或 <cite>header_rows</cite> 与 <cite>total_rows</cite> 之和超过区块总行数。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter" title="kivi.excel.SheetWriter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SheetWriter</span></code></a></dt><dd><p>每个写入方法都返回一个 <cite>CellRange</cite> 。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>管理工作簿及其工作表。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">CellRange</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">block</span> <span class="o">=</span> <span class="n">CellRange</span><span class="p">(</span><span class="s2">"WOE"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="n">header_rows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">total_rows</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">data_first_row</span><span class="p">,</span> <span class="n">block</span><span class="o">.</span><span class="n">data_last_row</span><span class="p">)</span>
+<span class="go">(2, 5)</span>
+</pre></div>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="kivi.excel.CellRange.data_first_row">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">data_first_row</span></span><a class="headerlink" href="#kivi.excel.CellRange.data_first_row" title="链接到此定义。">#</a></dt>
+<dd><p>表头下方第一行数据行的 0 基索引。</p>
+<p>返回 <code class="docutils literal notranslate"><span class="pre">first_row</span> <span class="pre">+</span> <span class="pre">header_rows</span></code> ，便于条件格式和后续标注直接定位数据区。</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回值<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>int</dt><dd><p><code class="docutils literal notranslate"><span class="pre">first_row</span> <span class="pre">+</span> <span class="pre">header_rows</span></code> 。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.CellRange.data_last_row" title="kivi.excel.CellRange.data_last_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data_last_row</span></code></a></dt><dd><p>汇总行上方最后一行数据行。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">CellRange</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">CellRange</span><span class="p">(</span><span class="s2">"Report"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">header_rows</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">data_first_row</span>
+<span class="go">1</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="kivi.excel.CellRange.data_last_row">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">data_last_row</span></span><a class="headerlink" href="#kivi.excel.CellRange.data_last_row" title="链接到此定义。">#</a></dt>
+<dd><p>汇总行上方最后一行数据行的 0 基索引。</p>
+<p>返回 <code class="docutils literal notranslate"><span class="pre">last_row</span> <span class="pre">-</span> <span class="pre">total_rows</span></code> ，使筛选器和条件格式自动排除汇总行。</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回值<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>int</dt><dd><p><code class="docutils literal notranslate"><span class="pre">last_row</span> <span class="pre">-</span> <span class="pre">total_rows</span></code> 。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.CellRange.data_first_row" title="kivi.excel.CellRange.data_first_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data_first_row</span></code></a></dt><dd><p>表头下方第一行数据行。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">CellRange</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">CellRange</span><span class="p">(</span><span class="s2">"Report"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">header_rows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">total_rows</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">data_last_row</span>
+<span class="go">4</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.ColorScale">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">ColorScale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">low_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#ffffff'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mid_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#2f5bd3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mid_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ColorScale" title="链接到此定义。">#</a></dt>
+<dd><p>双色或三色热力图条件格式规则。</p>
+<p>沿 <cite>low_color</cite> 、可选的 <cite>mid_color</cite> 和 <cite>high_color</cite> 组成的色阶渐变填充单元格，支持自动数据极值或固定数值锚点。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>low_color</strong><span class="classifier">str，默认 '#ffffff'</span></dt><dd><p>色阶低端的十六进制 RGB 颜色（ <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> ）。</p>
+</dd>
+<dt><strong>mid_color</strong><span class="classifier">str，可选</span></dt><dd><p>三色阶中点的十六进制 RGB 颜色。省略则为双色阶。</p>
+</dd>
+<dt><strong>high_color</strong><span class="classifier">str，默认 '#2f5bd3'</span></dt><dd><p>色阶高端的十六进制 RGB 颜色。</p>
+</dd>
+<dt><strong>min_value</strong><span class="classifier">float，可选</span></dt><dd><p><cite>low_color</cite> 对应的固定数值锚点。</p>
+</dd>
+<dt><strong>mid_value</strong><span class="classifier">float，可选</span></dt><dd><p><cite>mid_color</cite> 对应的固定数值锚点；必须同时设置 <cite>mid_color</cite> 。</p>
+</dd>
+<dt><strong>max_value</strong><span class="classifier">float，可选</span></dt><dd><p><cite>high_color</cite> 对应的固定数值锚点。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果任意颜色不是 <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> 字符串、提供了 <cite>mid_value</cite> 却未设置 <cite>mid_color</cite> 、任意数值锚点非有限值，或所给锚点不是严格递增的。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ColumnRule" title="kivi.excel.ColumnRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColumnRule</span></code></a></dt><dd><p>为单列指定 <cite>ColorScale</cite> 。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.DataBar" title="kivi.excel.DataBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataBar</span></code></a></dt><dd><p>数据条条件格式规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ThresholdRule" title="kivi.excel.ThresholdRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ThresholdRule</span></code></a></dt><dd><p>基于数值阈值的条件高亮规则。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorScale</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">corr_scale</span> <span class="o">=</span> <span class="n">ColorScale</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">low_color</span><span class="o">=</span><span class="s2">"#d97706"</span><span class="p">,</span> <span class="n">mid_color</span><span class="o">=</span><span class="s2">"#ffffff"</span><span class="p">,</span> <span class="n">high_color</span><span class="o">=</span><span class="s2">"#2f5bd3"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">min_value</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">mid_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">max_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">corr_scale</span><span class="o">.</span><span class="n">mid_value</span>
+<span class="go">0.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.ColumnRule">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">ColumnRule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ColumnRule" title="链接到此定义。">#</a></dt>
+<dd><p>单列显式格式与条件格式覆写规则。</p>
+<p>保留为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 的字段会继承按 kivi 语义或 dtype 推断的规则；传入 <code class="docutils literal notranslate"><span class="pre">data_bar=False</span></code> 、 <code class="docutils literal notranslate"><span class="pre">color_scale=False</span></code> 或 <code class="docutils literal notranslate"><span class="pre">thresholds=()</span></code> 可关闭对应的自动规则。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>num_format</strong><span class="classifier">str，可选</span></dt><dd><p>Excel 数字格式字符串，例如 <code class="docutils literal notranslate"><span class="pre">'0.00%'</span></code> 或 <code class="docutils literal notranslate"><span class="pre">'0.0000'</span></code> 。</p>
+</dd>
+<dt><strong>align</strong><span class="classifier">{'left', 'center', 'right'}，可选</span></dt><dd><p>水平文本对齐方式。</p>
+</dd>
+<dt><strong>width</strong><span class="classifier">float，可选</span></dt><dd><p>以字符为单位的显式 Excel 列宽，必须为正数。</p>
+</dd>
+<dt><strong>data_bar</strong><span class="classifier">DataBar 或 bool，可选</span></dt><dd><p><cite>DataBar</cite> 规则、 <code class="docutils literal notranslate"><span class="pre">True</span></code> （使用默认强调色数据条）或 <code class="docutils literal notranslate"><span class="pre">False</span></code> （禁用自动数据条）。</p>
+</dd>
+<dt><strong>color_scale</strong><span class="classifier">ColorScale 或 bool，可选</span></dt><dd><p><cite>ColorScale</cite> 规则或 <code class="docutils literal notranslate"><span class="pre">False</span></code> （禁用自动色阶）。</p>
+</dd>
+<dt><strong>thresholds</strong><span class="classifier">ThresholdRule 元组，可选</span></dt><dd><p>按顺序评估的阈值规则。传入 <code class="docutils literal notranslate"><span class="pre">()</span></code> 清除自动阈值，保持 <code class="docutils literal notranslate"><span class="pre">None</span></code> 则沿用自动阈值。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果 <cite>num_format</cite> 为空或不是字符串、 <cite>align</cite> 无效、 <cite>width</cite> 非有限正数、 <cite>data_bar</cite> 或 <cite>color_scale</cite> 类型不支持，或 <cite>thresholds</cite> 不是 <cite>ThresholdRule</cite> 元组。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.DataBar" title="kivi.excel.DataBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataBar</span></code></a></dt><dd><p>数据条条件格式规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ColorScale" title="kivi.excel.ColorScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColorScale</span></code></a></dt><dd><p>渐变色阶条件格式规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ThresholdRule" title="kivi.excel.ThresholdRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ThresholdRule</span></code></a></dt><dd><p>基于数值阈值的条件高亮规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_table" title="kivi.excel.SheetWriter.add_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SheetWriter.add_table</span></code></a></dt><dd><p>写入表格时应用 <cite>column_rules</cite> 覆写规则。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnRule</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rule</span> <span class="o">=</span> <span class="n">ColumnRule</span><span class="p">(</span><span class="n">num_format</span><span class="o">=</span><span class="s2">"0.000"</span><span class="p">,</span> <span class="n">thresholds</span><span class="o">=</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rule</span><span class="o">.</span><span class="n">num_format</span>
+<span class="go">'0.000'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.DataBar">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">DataBar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negative_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'automatic'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.DataBar" title="链接到此定义。">#</a></dt>
+<dd><p>数值列的数据条条件格式规则。</p>
+<p>支持实心填充以及带中轴线的正负双向数据条，适用于证据权重（WOE）、信息价值（IV）和占比列。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>color</strong><span class="classifier">str，可选</span></dt><dd><p>正值数据条的十六进制 RGB 颜色（ <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> ）。省略时使用当前 <cite>Theme</cite> 的强调色。</p>
+</dd>
+<dt><strong>negative_color</strong><span class="classifier">str，可选</span></dt><dd><p>负值数据条的十六进制 RGB 颜色。省略时使用 <cite>color</cite> 。</p>
+</dd>
+<dt><strong>solid</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否使用实心填充而非渐变填充。</p>
+</dd>
+<dt><strong>axis</strong><span class="classifier">{'automatic', 'midpoint', 'none'}，默认 'automatic'</span></dt><dd><p>双向数据条零轴的位置。</p>
+</dd>
+<dt><strong>min_value</strong><span class="classifier">float，可选</span></dt><dd><p>数据条刻度的固定下界。省略时按数据自动缩放。</p>
+</dd>
+<dt><strong>max_value</strong><span class="classifier">float，可选</span></dt><dd><p>数据条刻度的固定上界。省略时按数据自动缩放。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果颜色不是 <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> 字符串、 <cite>solid</cite> 不是布尔值、 <cite>axis</cite> 不在允许值内、上下界非有限值，或 <cite>min_value</cite> 不小于 <cite>max_value</cite> 。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ColumnRule" title="kivi.excel.ColumnRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColumnRule</span></code></a></dt><dd><p>为指定列附加 <cite>DataBar</cite> 。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ColorScale" title="kivi.excel.ColorScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColorScale</span></code></a></dt><dd><p>双色或三色渐变规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ThresholdRule" title="kivi.excel.ThresholdRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ThresholdRule</span></code></a></dt><dd><p>基于数值阈值的条件高亮规则。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataBar</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bar</span> <span class="o">=</span> <span class="n">DataBar</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"#2f5bd3"</span><span class="p">,</span> <span class="n">negative_color</span><span class="o">=</span><span class="s2">"#d97706"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">"midpoint"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bar</span><span class="o">.</span><span class="n">solid</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.Theme">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">Theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Calibri'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">font_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#1f2937'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">primary_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#2f5bd3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">accent_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#9fb4ee'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warning_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#d97706'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warning_bg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#fef3c7'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warning_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#92400e'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alert_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#dc2626'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alert_bg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#fee2e2'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alert_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#991b1b'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">muted_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#6b7280'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header_bg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#1e3a8a'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#ffffff'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stripe_bg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#f8fafc'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_bg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#eef2ff'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">border_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#d1d5db'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zebra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_col_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_col_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">42.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.Theme" title="链接到此定义。">#</a></dt>
+<dd><p>与 <cite>kivi.plotting</cite> 配色对齐的 Excel 报告视觉主题。</p>
+<p>默认色板与 <cite>kivi.plotting</cite> 的蓝、浅蓝、琥珀、红和深灰配色一致，使表格与内嵌图表保持统一风格。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>font_name</strong><span class="classifier">str，默认 'Calibri'</span></dt><dd><p>工作表字体名称。</p>
+</dd>
+<dt><strong>font_size</strong><span class="classifier">int，默认 10</span></dt><dd><p>正文字号（单位：磅）。</p>
+</dd>
+<dt><strong>text_color</strong><span class="classifier">str，默认 '#1f2937'</span></dt><dd><p>正文主文字颜色。</p>
+</dd>
+<dt><strong>primary_color</strong><span class="classifier">str，默认 '#2f5bd3'</span></dt><dd><p>主强调色，用于正向 WOE 数据条、标题和超链接。</p>
+</dd>
+<dt><strong>accent_color</strong><span class="classifier">str，默认 '#9fb4ee'</span></dt><dd><p>辅助强调色，用于占比、IV 和 KS 数据条。</p>
+</dd>
+<dt><strong>warning_color</strong><span class="classifier">str，默认 '#d97706'</span></dt><dd><p>琥珀高亮色，用于负向 WOE 数据条和中度预警。</p>
+</dd>
+<dt><strong>warning_bg</strong><span class="classifier">str，默认 '#fef3c7'</span></dt><dd><p>预警阈值单元格的浅琥珀背景填充色。</p>
+</dd>
+<dt><strong>warning_text</strong><span class="classifier">str，默认 '#92400e'</span></dt><dd><p><cite>warning_bg</cite> 上的深琥珀文字颜色。</p>
+</dd>
+<dt><strong>alert_color</strong><span class="classifier">str，默认 '#dc2626'</span></dt><dd><p>用于严重告警和高风险热力图的红色高亮色。</p>
+</dd>
+<dt><strong>alert_bg</strong><span class="classifier">str，默认 '#fee2e2'</span></dt><dd><p>告警阈值单元格的浅红背景填充色。</p>
+</dd>
+<dt><strong>alert_text</strong><span class="classifier">str，默认 '#991b1b'</span></dt><dd><p><cite>alert_bg</cite> 上的深红文字颜色。</p>
+</dd>
+<dt><strong>muted_color</strong><span class="classifier">str，默认 '#6b7280'</span></dt><dd><p>用于备注、副标题和弱 IV 标记的柔和灰色。</p>
+</dd>
+<dt><strong>header_bg</strong><span class="classifier">str，默认 '#1e3a8a'</span></dt><dd><p>深海军蓝表头背景色。</p>
+</dd>
+<dt><strong>header_text</strong><span class="classifier">str，默认 '#ffffff'</span></dt><dd><p>表头文字颜色。</p>
+</dd>
+<dt><strong>stripe_bg</strong><span class="classifier">str，默认 '#f8fafc'</span></dt><dd><p>当 <cite>zebra</cite> 为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时的隔行条纹背景色。</p>
+</dd>
+<dt><strong>total_bg</strong><span class="classifier">str，默认 '#eef2ff'</span></dt><dd><p>汇总行背景填充色。</p>
+</dd>
+<dt><strong>border_color</strong><span class="classifier">str，默认 '#d1d5db'</span></dt><dd><p>浅灰单元格边框颜色。</p>
+</dd>
+<dt><strong>zebra</strong><span class="classifier">bool，默认 True</span></dt><dd><p>数据行是否使用交替的 <cite>stripe_bg</cite> 条纹底色。</p>
+</dd>
+<dt><strong>min_col_width</strong><span class="classifier">float，默认 8.0</span></dt><dd><p>自动列宽的最小值（Excel 字符单位）。</p>
+</dd>
+<dt><strong>max_col_width</strong><span class="classifier">float，默认 42.0</span></dt><dd><p>自动列宽的最大值（Excel 字符单位）。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果 <cite>font_name</cite> 为空、 <cite>font_size</cite> 不是正整数、任意颜色不是 <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> 字符串、 <cite>zebra</cite> 不是布尔值，或列宽上下界非正数或满足 <code class="docutils literal notranslate"><span class="pre">min_col_width</span> <span class="pre">&gt;</span> <span class="pre">max_col_width</span></code> 。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>接收 <cite>Theme</cite> 以统一设置所有工作表的样式。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_table</span></code></a></dt><dd><p>单表导出时接收 <cite>Theme</cite> 。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Theme</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theme</span> <span class="o">=</span> <span class="n">Theme</span><span class="p">(</span><span class="n">font_name</span><span class="o">=</span><span class="s2">"Microsoft YaHei"</span><span class="p">,</span> <span class="n">zebra</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theme</span><span class="o">.</span><span class="n">primary_color</span>
+<span class="go">'#2f5bd3'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.ThresholdRule">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">ThresholdRule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bg_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">font_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop_if_true</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ThresholdRule" title="链接到此定义。">#</a></dt>
+<dd><p>基于单元格数值触发的条件高亮规则。</p>
+<p>当单元格满足 <cite>operator</cite> 与 <cite>value</cite> 的比较条件时，施加背景填充、字体颜色或加粗高亮，适用于 PSI 预警/告警阈值或 VIF 截断阈值。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>operator</strong><span class="classifier">{'&gt;', '&gt;=', '&lt;', '&lt;=', '==', '!=', 'between'}</span></dt><dd><p>应用于每个单元格的比较运算符。</p>
+</dd>
+<dt><strong>value</strong><span class="classifier">float、str、bool 或二元 float 元组</span></dt><dd><p>比较阈值。 <code class="docutils literal notranslate"><span class="pre">'between'</span></code> 传入满足 <code class="docutils literal notranslate"><span class="pre">low</span> <span class="pre">&lt;=</span> <span class="pre">high</span></code> 的 <code class="docutils literal notranslate"><span class="pre">(low,</span> <span class="pre">high)</span></code> 二元组；大小比较传入有限数值； <code class="docutils literal notranslate"><span class="pre">'=='</span></code> 和 <code class="docutils literal notranslate"><span class="pre">'!='</span></code> 可传入有限数值、字符串或布尔值。</p>
+</dd>
+<dt><strong>bg_color</strong><span class="classifier">str，可选</span></dt><dd><p>十六进制 RGB 背景填充色（ <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> ）。</p>
+</dd>
+<dt><strong>font_color</strong><span class="classifier">str，可选</span></dt><dd><p>十六进制 RGB 字体颜色（ <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> ）。</p>
+</dd>
+<dt><strong>bold</strong><span class="classifier">bool，默认 False</span></dt><dd><p>匹配单元格是否加粗显示。</p>
+</dd>
+<dt><strong>stop_if_true</strong><span class="classifier">bool，默认 False</span></dt><dd><p>单元格命中后 Excel 是否停止评估后续规则。置于重叠 <code class="docutils literal notranslate"><span class="pre">'between'</span></code> 规则之前的更严格规则应设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果 <cite>operator</cite> 未知、 <cite>value</cite> 与 <cite>operator</cite> 不匹配、颜色不是 <code class="docutils literal notranslate"><span class="pre">'#RRGGBB'</span></code> 字符串、 <cite>bold</cite> 或 <cite>stop_if_true</cite> 不是布尔值，或 <cite>bg_color</cite> 、 <cite>font_color</cite> 和 <cite>bold</cite> 全未设置。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ColumnRule" title="kivi.excel.ColumnRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColumnRule</span></code></a></dt><dd><p>将阈值规则与数字格式、对齐方式组合在同一列。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.DataBar" title="kivi.excel.DataBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DataBar</span></code></a></dt><dd><p>数据条条件格式规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ColorScale" title="kivi.excel.ColorScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColorScale</span></code></a></dt><dd><p>双色或三色渐变规则。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThresholdRule</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">alert</span> <span class="o">=</span> <span class="n">ThresholdRule</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"&gt;="</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="n">bg_color</span><span class="o">=</span><span class="s2">"#fee2e2"</span><span class="p">,</span> <span class="n">font_color</span><span class="o">=</span><span class="s2">"#991b1b"</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stop_if_true</span><span class="o">=</span><span class="kc">True</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">alert</span><span class="o">.</span><span class="n">stop_if_true</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.ExcelReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">ExcelReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">datetime.datetime(2025,</span> <span class="pre">1,</span> <span class="pre">1,</span> <span class="pre">0,</span> <span class="pre">0)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ExcelReport" title="链接到此定义。">#</a></dt>
+<dd><p>支持自动 kivi 语义格式化的多工作表 Excel 报告构建器。</p>
+<p>管理内存中的 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 工作簿、共享单元格格式池、主题和工作表。建议作为上下文管理器使用，以便正常退出时自动应用列宽并写出工作簿；如果 <code class="docutils literal notranslate"><span class="pre">with</span></code> 代码块内抛出异常，目标文件或流将保持原样不被触动。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>target</strong><span class="classifier">str、os.PathLike 或可写二进制流</span></dt><dd><p>输出 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 文件路径或可写二进制流（如 <cite>io.BytesIO</cite> ）。</p>
+</dd>
+<dt><strong>theme</strong><span class="classifier">Theme，可选</span></dt><dd><p>字体、配色与列宽边界的视觉主题。省略时使用与 <cite>kivi.plotting</cite> 对齐的默认 <cite>Theme</cite> 。</p>
+</dd>
+<dt><strong>auto_format</strong><span class="classifier">bool，默认 True</span></dt><dd><p><cite>SheetWriter.add_table</cite> 是否自动应用 kivi 语义数字格式与条件格式。</p>
+</dd>
+<dt><strong>created</strong><span class="classifier">datetime.datetime，可选</span></dt><dd><p>用于保证逐字节确定性输出的固定工作簿创建时间戳，默认 <code class="docutils literal notranslate"><span class="pre">2025-01-01</span> <span class="pre">00:00:00</span></code> 。传入 <code class="docutils literal notranslate"><span class="pre">None</span></code> 则让 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 使用当前 UTC 时间。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果 <cite>target</cite> 、 <cite>theme</cite> 、 <cite>auto_format</cite> 或 <cite>created</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter" title="kivi.excel.SheetWriter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SheetWriter</span></code></a></dt><dd><p>向工作表写入标题、表格、图表和超链接。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_table</span></code></a></dt><dd><p>一次调用将单个 DataFrame 或 Series 写入工作簿。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.write_workbook" title="kivi.excel.write_workbook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_workbook</span></code></a></dt><dd><p>一次调用将命名表格映射写入工作簿。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.scorecard_report" title="kivi.excel.scorecard_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scorecard_report</span></code></a></dt><dd><p>多工作表评分卡开发与验证报告。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.monitoring_report" title="kivi.excel.monitoring_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_report</span></code></a></dt><dd><p>多工作表分期监控与账龄报告。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">说明</p>
+<p>写入字符串时禁用 <code class="docutils literal notranslate"><span class="pre">strings_to_formulas=False</span></code> 、 <code class="docutils literal notranslate"><span class="pre">strings_to_numbers=False</span></code> 和 <code class="docutils literal notranslate"><span class="pre">strings_to_urls=False</span></code> ，确保诸如 <code class="docutils literal notranslate"><span class="pre">&quot;-1&quot;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&quot;=A1&quot;</span></code> 等类别标签不会被静默转为数字或当作 Excel 公式执行。</p>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Summary"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_heading</span><span class="p">(</span><span class="s2">"Risk Review"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">tbl</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"total"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"bin"</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_table</span><span class="p">(</span><span class="n">tbl</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">b'PK'</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.ExcelReport.sheet">
+<span class="sig-name descname"><span class="pre">sheet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeze_panes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gridlines</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ExcelReport.sheet" title="链接到此定义。">#</a></dt>
+<dd><p>创建并返回名为 <cite>name</cite> 的新 <cite>SheetWriter</cite> 。</p>
+<p>创建前按 Excel 的 31 字符上限、禁用字符及大小写不敏感唯一性规则校验工作表名。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>name</strong><span class="classifier">str</span></dt><dd><p>工作表名，最多 31 个字符，且与工作簿中已有工作表名（忽略大小写）不重复。</p>
+</dd>
+<dt><strong>freeze_panes</strong><span class="classifier">二元 int 元组，可选</span></dt><dd><p>冻结窗格的 0 基 <code class="docutils literal notranslate"><span class="pre">(row,</span> <span class="pre">col)</span></code> 单元格坐标。</p>
+</dd>
+<dt><strong>gridlines</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否显示工作表网格线。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>SheetWriter</dt><dd><p>绑定到新工作表的流式/定锚写入器。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>name</cite> 无效或与已有工作表重名、 <cite>freeze_panes</cite> 不是非负整数二元组，或 <cite>gridlines</cite> 不是布尔值。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter" title="kivi.excel.SheetWriter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SheetWriter</span></code></a></dt><dd><p>返回的工作表写入器上可用的方法。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport.close" title="kivi.excel.ExcelReport.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a></dt><dd><p>将工作簿写出到磁盘或流。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Overview"</span><span class="p">,</span> <span class="n">freeze_panes</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">ws</span><span class="o">.</span><span class="n">name</span>
+<span class="go">'Overview'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.ExcelReport.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.ExcelReport.close" title="链接到此定义。">#</a></dt>
+<dd><p>应用列宽、完成 OOXML 打包并写入 <cite>target</cite> 。</p>
+<p>多次调用 <cite>close</cite> 为无操作。建议将 <cite>ExcelReport</cite> 作为上下文管理器使用，在正常退出时自动关闭。</p>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport.sheet" title="kivi.excel.ExcelReport.sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sheet</span></code></a></dt><dd><p>在关闭前创建工作表。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">report</span> <span class="o">=</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Data"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">report</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">SheetWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">worksheet</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter" title="链接到此定义。">#</a></dt>
+<dd><p>单个 Excel 工作表的流式与定锚写入器。</p>
+<p>维护纵向行游标（ <cite>next_row</cite> ），使标题、键值摘要块、表格、超链接和图表依次排布而不重叠；同时支持相对任意已返回 <cite>CellRange</cite> 的显式 <code class="docutils literal notranslate"><span class="pre">row</span></code> 和 <code class="docutils literal notranslate"><span class="pre">col</span></code> 定位。由 <cite>ExcelReport.sheet</cite> 创建。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>report</strong><span class="classifier">ExcelReport</span></dt><dd><p>所属的报告实例。</p>
+</dd>
+<dt><strong>name</strong><span class="classifier">str</span></dt><dd><p>经过校验的工作表名称。</p>
+</dd>
+<dt><strong>worksheet</strong><span class="classifier">object</span></dt><dd><p>底层的 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 工作表对象。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport.sheet" title="kivi.excel.ExcelReport.sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport.sheet</span></code></a></dt><dd><p>创建 <cite>SheetWriter</cite> 。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.CellRange" title="kivi.excel.CellRange"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CellRange</span></code></a></dt><dd><p>每个 <code class="docutils literal notranslate"><span class="pre">add_*</span></code> 方法返回的坐标区域。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Metrics"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">tbl</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"auc"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.78</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"Dev"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_table</span><span class="p">(</span><span class="n">tbl</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">first_row</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">last_row</span><span class="p">)</span>
+<span class="go">(0, 1)</span>
+</pre></div>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#kivi.excel.SheetWriter.name" title="链接到此定义。">#</a></dt>
+<dd><p>工作表名称。</p>
+<p>与传给 <cite>ExcelReport.sheet</cite> 的已校验名称一致，并出现在该写入器返回的每个 <cite>CellRange</cite> 中。</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回值<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>str</dt><dd><p>工作表的名称。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.next_row" title="kivi.excel.SheetWriter.next_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">next_row</span></code></a></dt><dd><p>当前工作表的下一个空闲行游标。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"WOE"</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+<span class="go">'WOE'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.next_row">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">next_row</span></span><a class="headerlink" href="#kivi.excel.SheetWriter.next_row" title="链接到此定义。">#</a></dt>
+<dd><p>自动流式布局中下一个空闲行的 0 基索引。</p>
+<p>每个写入方法都会将此游标推进到所写区块（及并排图表）之后，确保后续区块互不覆盖。</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回值<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>int</dt><dd><p>随每个写入方法和 <cite>advance</cite> 推进的行游标。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.advance" title="kivi.excel.SheetWriter.advance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">advance</span></code></a></dt><dd><p>手动将行游标向下移动。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"WOE"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">ws</span><span class="o">.</span><span class="n">next_row</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.advance">
+<span class="sig-name descname"><span class="pre">advance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.advance" title="链接到此定义。">#</a></dt>
+<dd><p>将自动流式行游标向下推进 <cite>rows</cite> 个空行。</p>
+<p>适用于在各小节之间增加额外的视觉留白。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>rows</strong><span class="classifier">int，默认 1</span></dt><dd><p>向下推进的非负行数。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果所属报告已关闭，或 <cite>rows</cite> 不是非负整数。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.next_row" title="kivi.excel.SheetWriter.next_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">next_row</span></code></a></dt><dd><p>当前行游标位置。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Notes"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">ws</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">ws</span><span class="o">.</span><span class="n">next_row</span>
+<span class="go">3</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_heading">
+<span class="sig-name descname"><span class="pre">add_heading</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subtitle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_heading" title="链接到此定义。">#</a></dt>
+<dd><p>写入带样式的标题和可选副标题。</p>
+<p>1 级标题采用主题主色和较大字号作为工作表标题；2 级和 3 级用于分节与子节标题。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>text</strong><span class="classifier">str</span></dt><dd><p>标题文本。</p>
+</dd>
+<dt><strong>level</strong><span class="classifier">{1, 2, 3}，默认 1</span></dt><dd><p>标题层级。</p>
+</dd>
+<dt><strong>subtitle</strong><span class="classifier">str，可选</span></dt><dd><p>紧接标题下方的柔和灰色副标题。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基目标行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基目标列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>标题（及给定时的副标题）占据的坐标块。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>text</cite> 或 <cite>subtitle</cite> 不是字符串、 <cite>level</cite> 不是 1、2 或 3，或 <cite>row</cite> / <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_note" title="kivi.excel.SheetWriter.add_note"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_note</span></code></a></dt><dd><p>写入柔和灰色的说明文本。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_kv_block" title="kivi.excel.SheetWriter.add_kv_block"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_kv_block</span></code></a></dt><dd><p>写入键值元数据摘要块。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Overview"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_heading</span><span class="p">(</span><span class="s2">"Scorecard Report"</span><span class="p">,</span> <span class="n">subtitle</span><span class="o">=</span><span class="s2">"Development sample"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">first_row</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">last_row</span><span class="p">)</span>
+<span class="go">(0, 1)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_note">
+<span class="sig-name descname"><span class="pre">add_note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_note" title="链接到此定义。">#</a></dt>
+<dd><p>向工作表写入一行柔和灰色的斜体备注。</p>
+<p>适用于表下方的模型拟合元数据（如对数似然与收敛状态）或口径脚注。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>text</strong><span class="classifier">str</span></dt><dd><p>备注文本。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基目标行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基目标列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>写入该备注的单单元格范围。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>text</cite> 不是字符串，或 <cite>row</cite> / <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_heading" title="kivi.excel.SheetWriter.add_heading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_heading</span></code></a></dt><dd><p>写入分节标题。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_kv_block" title="kivi.excel.SheetWriter.add_kv_block"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_kv_block</span></code></a></dt><dd><p>写入结构化的键值指标块。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Model"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="s2">"Converged in 6 iterations."</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span><span class="o">.</span><span class="n">first_row</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_kv_block">
+<span class="sig-name descname"><span class="pre">add_kv_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">formats</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_kv_block" title="链接到此定义。">#</a></dt>
+<dd><p>写入紧凑的键值摘要网格，用于展示 KPI 或元数据。</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">(label,</span> <span class="pre">value)</span></code> 键值按每行 <cite>columns</cite> 组排列，每组占两列相邻单元格（浅底加粗标签列与格式化数值列）。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>items</strong><span class="classifier">mapping 或 (str, object) 序列</span></dt><dd><p>按顺序显示的键值条目，不能为空。</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str，可选</span></dt><dd><p>紧接摘要块上方的可选标题。</p>
+</dd>
+<dt><strong>columns</strong><span class="classifier">int，默认 2</span></dt><dd><p>每行排列的键值对组数，必须为正整数。</p>
+</dd>
+<dt><strong>formats</strong><span class="classifier">str 到 str 的映射，可选</span></dt><dd><p>按键名指定的 Excel 数字格式字符串，例如 <code class="docutils literal notranslate"><span class="pre">{&quot;Event</span> <span class="pre">Rate&quot;:</span> <span class="pre">&quot;0.00%&quot;}</span></code> 。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基起始行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基起始列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>键值网格覆盖的闭区间坐标范围。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>items</cite> 为空或格式错误、 <cite>columns</cite> 不是正整数、 <cite>formats</cite> 无效，或 <cite>row</cite> / <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_heading" title="kivi.excel.SheetWriter.add_heading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_heading</span></code></a></dt><dd><p>写入工作表或分节标题。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_table" title="kivi.excel.SheetWriter.add_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_table</span></code></a></dt><dd><p>写入带语义格式化的 DataFrame 或 Series。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Overview"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_kv_block</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="p">{</span><span class="s2">"Rows"</span><span class="p">:</span> <span class="mi">3000</span><span class="p">,</span> <span class="s2">"Event Rate"</span><span class="p">:</span> <span class="mf">0.115</span><span class="p">},</span>
+<span class="gp">... </span>        <span class="n">formats</span><span class="o">=</span><span class="p">{</span><span class="s2">"Rows"</span><span class="p">:</span> <span class="s2">"#,##0"</span><span class="p">,</span> <span class="s2">"Event Rate"</span><span class="p">:</span> <span class="s2">"0.00%"</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">first_col</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">last_col</span><span class="p">)</span>
+<span class="go">(0, 3)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_table">
+<span class="sig-name descname"><span class="pre">add_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semantic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autofilter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeze_header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">totals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_table" title="链接到此定义。">#</a></dt>
+<dd><p>写入带 kivi 语义格式化的 pandas DataFrame 或 Series。</p>
+<p>保留单层及多层索引（不合并外层标签，确保 Excel 筛选可用），缺失数据单元格写为空白，安全格式化无穷大与区间对象，严格仅对数据行施加语义数字格式和条件格式，并自动跟踪中英文混排列宽。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>table</strong><span class="classifier">pandas.DataFrame 或 pandas.Series</span></dt><dd><p>要导出的表格，不会被修改。</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str，可选</span></dt><dd><p>写在表头上一行的标题。</p>
+</dd>
+<dt><strong>include_index</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否将索引作为最左侧列写出。</p>
+</dd>
+<dt><strong>semantic</strong><span class="classifier">str 或 None，默认 'auto'</span></dt><dd><p>表格语义规则集： <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> 根据索引和列名自动推断， <code class="docutils literal notranslate"><span class="pre">None</span></code> 关闭语义格式化，或显式指定 <code class="docutils literal notranslate"><span class="pre">'woe'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'psi'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'comparison'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'stability'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'information'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'vintage'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'transition'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'transition_pd'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'correlation'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'scorecard'</span></code> 或 <code class="docutils literal notranslate"><span class="pre">'master_scale'</span></code> 。</p>
+</dd>
+<dt><strong>column_rules</strong><span class="classifier">str 到 ColumnRule 的映射，可选</span></dt><dd><p>按列覆写数字格式与条件格式的规则。</p>
+</dd>
+<dt><strong>matrix_scale</strong><span class="classifier">ColorScale 或 bool，可选</span></dt><dd><p>整表热力图色阶。 <code class="docutils literal notranslate"><span class="pre">None</span></code> 使用语义默认色阶， <code class="docutils literal notranslate"><span class="pre">False</span></code> 禁用色阶， <code class="docutils literal notranslate"><span class="pre">True</span></code> 使用默认白到主色渐变，或传入自定义 <cite>ColorScale</cite> 。</p>
+</dd>
+<dt><strong>autofilter</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否为表头和数据行（不含汇总行）启用 Excel 自动筛选。</p>
+</dd>
+<dt><strong>freeze_header</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否冻结表头行及索引列。</p>
+</dd>
+<dt><strong>totals</strong><span class="classifier">bool 或 mapping，默认 False</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> 为可加总列自动追加汇总行；传入映射则按列名显式指定汇总值。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基起始行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基起始列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>已写入表格的闭区间坐标块（包含表头、数据行及可选汇总行）。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、任意参数类型或取值无效，或在 <code class="docutils literal notranslate"><span class="pre">include_index=False</span></code> 时 <cite>table</cite> 没有任何列。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.ColumnRule" title="kivi.excel.ColumnRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColumnRule</span></code></a></dt><dd><p>覆写单列的格式规则。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_grouped_tables" title="kivi.excel.SheetWriter.add_grouped_tables"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_grouped_tables</span></code></a></dt><dd><p>带分组标题地写入多张表格。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_table</span></code></a></dt><dd><p>一步导出单张表格。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.woe</span><span class="w"> </span><span class="kn">import</span> <span class="n">woe_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tbl</span> <span class="o">=</span> <span class="n">woe_table</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"WOE"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_table</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span> <span class="n">totals</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">header_rows</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">total_rows</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">data_first_row</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">data_last_row</span><span class="p">)</span>
+<span class="go">(1, 1, 1, 2)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_grouped_tables">
+<span class="sig-name descname"><span class="pre">add_grouped_tables</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tables</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semantic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">totals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chart_position</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'right'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_grouped_tables" title="链接到此定义。">#</a></dt>
+<dd><p>带标题纵向堆叠命名表格映射或按列/索引分组的 DataFrame。</p>
+<p>专为逐变量 WOE 表（ <cite>BinningSpec.tables</cite> ）或长评分卡表（ <cite>ScorecardSpec.table</cite> ）设计，并支持将每组配图放在表格右侧或下方。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>tables</strong><span class="classifier">str 到 DataFrame 的映射，或 DataFrame</span></dt><dd><p>待堆叠的命名表格映射，或按 <cite>by</cite> 拆分展示的长 DataFrame。</p>
+</dd>
+<dt><strong>by</strong><span class="classifier">str，可选</span></dt><dd><p>当 <cite>tables</cite> 为 DataFrame 时用于分组的列名或索引名。当 <cite>tables</cite> 为映射时必须为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 。</p>
+</dd>
+<dt><strong>include_index</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否写出每张子表的索引。</p>
+</dd>
+<dt><strong>semantic</strong><span class="classifier">str 或 None，默认 'auto'</span></dt><dd><p>传递给 <cite>add_table</cite> 的语义格式设置。</p>
+</dd>
+<dt><strong>column_rules</strong><span class="classifier">str 到 ColumnRule 的映射，可选</span></dt><dd><p>传递给 <cite>add_table</cite> 的逐列格式覆写。</p>
+</dd>
+<dt><strong>totals</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否为每张子表追加自动汇总行。</p>
+</dd>
+<dt><strong>charts</strong><span class="classifier">str 到 Figure、Axes 或 (Axes, Axes) 的映射，可选</span></dt><dd><p>按键名对应的可选 matplotlib 图表。</p>
+</dd>
+<dt><strong>chart_position</strong><span class="classifier">{'right', 'below'}，默认 'right'</span></dt><dd><p>每组配图相对其表格的放置位置。</p>
+</dd>
+<dt><strong>spacing</strong><span class="classifier">int，默认 2</span></dt><dd><p>相邻分组之间插入的空行数。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基起始列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>str 到 CellRange 的字典</dt><dd><p>按顺序记录每组表格所占区域的坐标字典。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>tables</cite> 为空或无效、对 DataFrame 缺少或传错 <cite>by</cite> 、对映射传入了 <cite>by</cite> ，或任意布局参数无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_table" title="kivi.excel.SheetWriter.add_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_table</span></code></a></dt><dd><p>写入单张表格。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_figure" title="kivi.excel.SheetWriter.add_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_figure</span></code></a></dt><dd><p>嵌入 matplotlib 图表。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.woe</span><span class="w"> </span><span class="kn">import</span> <span class="n">woe_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tables</span> <span class="o">=</span> <span class="p">{</span>
+<span class="gp">... </span>    <span class="s2">"x"</span><span class="p">:</span> <span class="n">woe_table</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="s2">"y"</span><span class="p">:</span> <span class="n">woe_table</span><span class="p">([</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>
+<span class="gp">... </span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"WOE"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">ranges</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_grouped_tables</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="n">totals</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">list</span><span class="p">(</span><span class="n">ranges</span><span class="p">)</span>
+<span class="go">['x', 'y']</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_figure">
+<span class="sig-name descname"><span class="pre">add_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">figure</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alt_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_figure" title="链接到此定义。">#</a></dt>
+<dd><p>将 matplotlib Figure 或 Axes 渲染为 PNG 并嵌入工作表。</p>
+<p>支持 <cite>matplotlib.figure.Figure</cite> 、单个 <cite>matplotlib.axes.Axes</cite> ，以及 <cite>kivi.plotting.woe_chart</cite> 和 <cite>kivi.plotting.comparison_chart</cite> 返回的 <code class="docutils literal notranslate"><span class="pre">(Axes,</span> <span class="pre">Axes)</span></code> 双轴元组。不会关闭或修改调用方的图形。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>figure</strong><span class="classifier">Figure、Axes 或二元 Axes 元组</span></dt><dd><p>要渲染的 matplotlib 对象。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基锚点行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基锚点列号。</p>
+</dd>
+<dt><strong>scale</strong><span class="classifier">float，默认 1.0</span></dt><dd><p>同时作用于宽高的正数显示缩放比例。</p>
+</dd>
+<dt><strong>dpi</strong><span class="classifier">int，默认 150</span></dt><dd><p>PNG 渲染分辨率（每英寸点数）。</p>
+</dd>
+<dt><strong>alt_text</strong><span class="classifier">str，可选</span></dt><dd><p>附加到嵌入图片的无障碍替代文本。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>估算的嵌入图片占据的闭区间坐标块。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>figure</cite> 不是受支持的 matplotlib 对象，或 <cite>scale</cite> 、 <cite>dpi</cite> 、 <cite>alt_text</cite> 、 <cite>row</cite> 或 <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_image" title="kivi.excel.SheetWriter.add_image"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_image</span></code></a></dt><dd><p>无需 matplotlib 直接嵌入已有 PNG 或 JPEG 图片。</p>
+</dd>
+<dt><a class="reference internal" href="plotting.html#kivi.plotting.woe_chart" title="kivi.plotting.woe_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kivi.plotting.woe_chart</span></code></a></dt><dd><p>返回 <code class="docutils literal notranslate"><span class="pre">(bars,</span> <span class="pre">line)</span></code> 双轴元组。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Chart"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_figure</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span><span class="o">.</span><span class="n">last_row</span> <span class="o">&gt;=</span> <span class="n">rng</span><span class="o">.</span><span class="n">first_row</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_image">
+<span class="sig-name descname"><span class="pre">add_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alt_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_image" title="链接到此定义。">#</a></dt>
+<dd><p>从文件路径、字节串或二进制流嵌入 PNG 或 JPEG 图片。</p>
+<p>既不需要 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> 也不需要 <code class="docutils literal notranslate"><span class="pre">Pillow</span></code> ：直接从图片头部读取像素尺寸与 PNG DPI 元数据，从而将 <cite>next_row</cite> 推进到图片下方。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>source</strong><span class="classifier">str、os.PathLike、bytes 或可读二进制流</span></dt><dd><p>图片文件路径、原始字节串或可读二进制流。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>0 基锚点行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>0 基锚点列号。</p>
+</dd>
+<dt><strong>scale</strong><span class="classifier">float，默认 1.0</span></dt><dd><p>同时作用于宽高的正数显示缩放比例。</p>
+</dd>
+<dt><strong>alt_text</strong><span class="classifier">str，可选</span></dt><dd><p>附加到嵌入图片的无障碍替代文本。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>估算的图片占据的闭区间坐标块。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>source</cite> 为空或不受支持，或 <cite>scale</cite> 、 <cite>alt_text</cite> 、 <cite>row</cite> 或 <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_figure" title="kivi.excel.SheetWriter.add_figure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_figure</span></code></a></dt><dd><p>渲染并嵌入 matplotlib Figure 或 Axes。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">_chunk</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">crc</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">tag</span> <span class="o">+</span> <span class="n">data</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;I"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span> <span class="o">+</span> <span class="n">tag</span> <span class="o">+</span> <span class="n">data</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;I"</span><span class="p">,</span> <span class="n">crc</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ihdr</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;IIBBBBB"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">idat</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x2f\x5b\xd3</span><span class="s2">"</span> <span class="o">*</span> <span class="mi">10</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">png</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x89</span><span class="s2">PNG</span><span class="se">\r\n\x1a\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">_chunk</span><span class="p">(</span><span class="sa">b</span><span class="s2">"IHDR"</span><span class="p">,</span> <span class="n">ihdr</span><span class="p">)</span> <span class="o">+</span> <span class="n">_chunk</span><span class="p">(</span><span class="sa">b</span><span class="s2">"IDAT"</span><span class="p">,</span> <span class="n">idat</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">png</span> <span class="o">+=</span> <span class="n">_chunk</span><span class="p">(</span><span class="sa">b</span><span class="s2">"IEND"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">ws</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Img"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">ws</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">png</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span><span class="o">.</span><span class="n">first_row</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kivi.excel.SheetWriter.add_link">
+<span class="sig-name descname"><span class="pre">add_link</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target_sheet</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'A1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.SheetWriter.add_link" title="链接到此定义。">#</a></dt>
+<dd><p>写入指向另一工作表的内部超链接。</p>
+<p>自动转义 <cite>target_sheet</cite> 中的撇号与空格，确保目录页和概览页链接在 Excel 和 LibreOffice 中都能正常跳转。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>target_sheet</strong><span class="classifier">str</span></dt><dd><p>目标工作表名称。</p>
+</dd>
+<dt><strong>label</strong><span class="classifier">str，可选</span></dt><dd><p>显示的链接文字。省略时使用 <cite>target_sheet</cite> 。</p>
+</dd>
+<dt><strong>cell</strong><span class="classifier">str，默认 'A1'</span></dt><dd><p>A1 格式的目标单元格引用。</p>
+</dd>
+<dt><strong>row</strong><span class="classifier">int，可选</span></dt><dd><p>写入超链接的 0 基行号。省略时使用 <cite>next_row</cite> 。</p>
+</dd>
+<dt><strong>col</strong><span class="classifier">int，默认 0</span></dt><dd><p>写入超链接的 0 基列号。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>CellRange</dt><dd><p>写入该超链接的单单元格范围。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">异常<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>如果报告已关闭、 <cite>target_sheet</cite> 或 <cite>cell</cite> 无效、 <cite>label</cite> 不是字符串，或 <cite>row</cite> / <cite>col</cite> 无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.SheetWriter.add_heading" title="kivi.excel.SheetWriter.add_heading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_heading</span></code></a></dt><dd><p>在链接列表上方写入目录标题。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExcelReport</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">ExcelReport</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">toc</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"Overview"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">sheet</span><span class="p">(</span><span class="s2">"WOE Tables"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">toc</span><span class="o">.</span><span class="n">add_link</span><span class="p">(</span><span class="s2">"WOE Tables"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Go to WOE Tables"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rng</span><span class="o">.</span><span class="n">first_row</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="kivi.excel.write_table">
+<span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">write_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sheet_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Report'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semantic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autofilter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeze_header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">totals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.write_table" title="链接到此定义。">#</a></dt>
+<dd><p>将单个 kivi DataFrame 或 Series 导出为格式化 Excel 工作簿。</p>
+<p><cite>ExcelReport</cite> 与 <cite>SheetWriter.add_table</cite> 的便捷封装，默认启用 <code class="docutils literal notranslate"><span class="pre">autofilter=True</span></code> 和 <code class="docutils literal notranslate"><span class="pre">freeze_header=True</span></code> 。在创建或修改 <cite>target</cite> 前会先校验全部参数。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>table</strong><span class="classifier">pandas.DataFrame 或 pandas.Series</span></dt><dd><p>要导出的表格，不会被修改。</p>
+</dd>
+<dt><strong>target</strong><span class="classifier">str、os.PathLike 或可写二进制流</span></dt><dd><p>输出 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 文件路径或可写二进制流（如 <cite>io.BytesIO</cite> ）。</p>
+</dd>
+<dt><strong>sheet_name</strong><span class="classifier">str，默认 'Report'</span></dt><dd><p>单个工作表的名称。</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str，可选</span></dt><dd><p>置于表格上方的标题。</p>
+</dd>
+<dt><strong>include_index</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否将索引作为最左侧列写出。</p>
+</dd>
+<dt><strong>semantic</strong><span class="classifier">str 或 None，默认 'auto'</span></dt><dd><p>语义规则集： <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">None</span></code> 或显式语义名。</p>
+</dd>
+<dt><strong>column_rules</strong><span class="classifier">str 到 ColumnRule 的映射，可选</span></dt><dd><p>逐列格式覆写规则。</p>
+</dd>
+<dt><strong>autofilter</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否为表格开启 Excel 自动筛选。</p>
+</dd>
+<dt><strong>freeze_header</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否冻结表头行和索引列。</p>
+</dd>
+<dt><strong>totals</strong><span class="classifier">bool 或 mapping，默认 False</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> 添加自动汇总行；传入映射则按列名显式指定汇总值。</p>
+</dd>
+<dt><strong>theme</strong><span class="classifier">Theme，可选</span></dt><dd><p>工作簿的视觉主题。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果任意参数无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.write_workbook" title="kivi.excel.write_workbook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_workbook</span></code></a></dt><dd><p>将多张命名表格分别导出到独立工作表。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>构建包含图表与备注的自定义多区块工作表。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.woe</span><span class="w"> </span><span class="kn">import</span> <span class="n">woe_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tbl</span> <span class="o">=</span> <span class="n">woe_table</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">write_table</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s2">"WOE"</span><span class="p">,</span> <span class="n">totals</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">b'PK'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="kivi.excel.write_workbook">
+<span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">write_workbook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sheets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semantics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autofilter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeze_header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_toc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.write_workbook" title="链接到此定义。">#</a></dt>
+<dd><p>将命名 DataFrame 或 Series 的映射导出为一个 Excel 工作簿。</p>
+<p>将 <cite>sheets</cite> 中的每个条目写入独立工作表，按 kivi 语义自动格式化，并支持通过 <cite>semantics</cite> 和 <cite>column_rules</cite> 按工作表覆写。可选在最前插入可点击的 <code class="docutils literal notranslate"><span class="pre">Contents</span></code> 目录页。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>sheets</strong><span class="classifier">str 到 DataFrame 或 Series 的映射</span></dt><dd><p>从工作表名到表格的有序映射，不能为空。</p>
+</dd>
+<dt><strong>target</strong><span class="classifier">str、os.PathLike 或可写二进制流</span></dt><dd><p>输出 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 文件路径或可写二进制流（如 <cite>io.BytesIO</cite> ）。</p>
+</dd>
+<dt><strong>include_index</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否在每个工作表写出索引。</p>
+</dd>
+<dt><strong>auto_format</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否在整个工作簿启用 kivi 语义格式化。</p>
+</dd>
+<dt><strong>semantics</strong><span class="classifier">str 到 str 或 None 的映射，可选</span></dt><dd><p>按工作表名指定的 <cite>semantic</cite> 覆写，例如 <code class="docutils literal notranslate"><span class="pre">{&quot;Feature_PSI&quot;:</span> <span class="pre">&quot;stability&quot;,</span> <span class="pre">&quot;Feature_IV&quot;:</span> <span class="pre">&quot;information&quot;}</span></code> 。</p>
+</dd>
+<dt><strong>column_rules</strong><span class="classifier">str 到（str 到 ColumnRule 映射）的映射，可选</span></dt><dd><p>按工作表和列名指定的格式覆写。</p>
+</dd>
+<dt><strong>autofilter</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否为每张表启用自动筛选。</p>
+</dd>
+<dt><strong>freeze_header</strong><span class="classifier">bool，默认 True</span></dt><dd><p>是否为每张表冻结表头行和索引列。</p>
+</dd>
+<dt><strong>include_toc</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否在最前面添加含所有工作表内部跳转链接的 <code class="docutils literal notranslate"><span class="pre">Contents</span></code> 目录页。</p>
+</dd>
+<dt><strong>theme</strong><span class="classifier">Theme，可选</span></dt><dd><p>工作簿的视觉主题。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果 <cite>sheets</cite> 为空或包含无效的工作表名或表格、 <cite>semantics</cite> 或 <cite>column_rules</cite> 指定了不存在的工作表，或任意其他参数无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.write_table" title="kivi.excel.write_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_table</span></code></a></dt><dd><p>将单张表格导出到一个工作表。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>完整的多区块工作表构建器。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_workbook</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">idx</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"bin"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sheets</span> <span class="o">=</span> <span class="p">{</span>
+<span class="gp">... </span>    <span class="s2">"Counts"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"total"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="s2">"Rates"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"event_rate"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">),</span>
+<span class="gp">... </span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">write_workbook</span><span class="p">(</span><span class="n">sheets</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="n">include_toc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">b'PK'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="kivi.excel.scorecard_report">
+<span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">scorecard_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorecard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">binning</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">correlation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vif</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">selection_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gains</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comparison</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sheet_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.scorecard_report" title="链接到此定义。">#</a></dt>
+<dd><p>生成多工作表评分卡开发与验证 Excel 报告。</p>
+<p>创建 <code class="docutils literal notranslate"><span class="pre">Overview</span></code> 目录页，并为传入的每一项非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 建模产物生成格式化工作表。绝不重新计算模型统计量，也不修改调用方输入。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>target</strong><span class="classifier">str、os.PathLike 或可写二进制流</span></dt><dd><p>输出 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 文件路径或可写二进制流（如 <cite>io.BytesIO</cite> ）。</p>
+</dd>
+<dt><strong>scorecard</strong><span class="classifier">kivi.scorecard.ScorecardSpec，可选</span></dt><dd><p>已拟合的评分卡规格。未单独传入 <cite>binning</cite> 时，其 <code class="docutils literal notranslate"><span class="pre">scorecard.binning</span></code> 也会用于生成分箱摘要和 WOE 表。</p>
+</dd>
+<dt><strong>binning</strong><span class="classifier">kivi.spec.BinningSpec，可选</span></dt><dd><p>用于 <code class="docutils literal notranslate"><span class="pre">Binning_Summary</span></code> 和 <code class="docutils literal notranslate"><span class="pre">WOE_Tables</span></code> 工作表的已拟合分箱规格。</p>
+</dd>
+<dt><strong>profile</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.univariate.profile_table</cite> 的单变量画像表。</p>
+</dd>
+<dt><strong>correlation</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>相关系数矩阵，例如 <code class="docutils literal notranslate"><span class="pre">X.corr()</span></code> 。</p>
+</dd>
+<dt><strong>model</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.selection.logistic_regression</cite> 的逻辑回归系数表。</p>
+</dd>
+<dt><strong>vif</strong><span class="classifier">pandas.Series，可选</span></dt><dd><p>来自 <cite>kivi.selection.vif</cite> 的方差膨胀因子。</p>
+</dd>
+<dt><strong>selection_path</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.selection.selection_path</cite> 的嵌套模型选择路径。</p>
+</dd>
+<dt><strong>gains</strong><span class="classifier">pandas.DataFrame 或映射，可选</span></dt><dd><p>单个 <cite>kivi.metrics.gains_table</cite> 或按样本名组织的映射（如 <code class="docutils literal notranslate"><span class="pre">{&quot;Dev&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;OOT&quot;:</span> <span class="pre">...}</span></code> ）。</p>
+</dd>
+<dt><strong>roc</strong><span class="classifier">pandas.DataFrame 或映射，可选</span></dt><dd><p>单个 <cite>kivi.metrics.roc_table</cite> 或按样本名组织的映射。当 <code class="docutils literal notranslate"><span class="pre">charts=True</span></code> 时，多个样本的 ROC 曲线会叠加绘制在同一张图上。</p>
+</dd>
+<dt><strong>calibration</strong><span class="classifier">pandas.DataFrame 或映射，可选</span></dt><dd><p>单个 <cite>kivi.calibration.calibration_table</cite> 或按样本名组织的映射。</p>
+</dd>
+<dt><strong>cutoff</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.strategy.cutoff_table</cite> 的截断点策略表。</p>
+</dd>
+<dt><strong>psi</strong><span class="classifier">pandas.DataFrame 或映射，可选</span></dt><dd><p>单个 <cite>kivi.stability.psi_table</cite> （或 <cite>kivi.stability.comparison_table</cite> ），或按变量/样本名组织的映射。</p>
+</dd>
+<dt><strong>comparison</strong><span class="classifier">pandas.DataFrame 或映射，可选</span></dt><dd><p>单个 <cite>kivi.stability.comparison_table</cite> 或按变量/样本名组织的映射。</p>
+</dd>
+<dt><strong>metadata</strong><span class="classifier">str 到 object 的映射，可选</span></dt><dd><p>展示在 <code class="docutils literal notranslate"><span class="pre">Overview</span></code> 工作表上的报告元数据键值对。</p>
+</dd>
+<dt><strong>sheet_names</strong><span class="classifier">str 到 str 的映射，可选</span></dt><dd><p>按板块标识键自定义的各工作表名称（ <code class="docutils literal notranslate"><span class="pre">'overview'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'profile'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'binning_summary'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'woe_tables'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'selection'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'scorecard'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'performance'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'calibration_strategy'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'stability'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'comparison'</span></code> ）。</p>
+</dd>
+<dt><strong>charts</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否渲染并嵌入对应的 <cite>kivi.plotting</cite> 图表。需要 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> （ <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;kivi[excel,plot]&quot;</span></code> ）。</p>
+</dd>
+<dt><strong>theme</strong><span class="classifier">Theme，可选</span></dt><dd><p>工作簿的视觉主题。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> ，或在 <code class="docutils literal notranslate"><span class="pre">charts=True</span></code> 时未安装 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果未提供任何建模产物，或任意参数无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.monitoring_report" title="kivi.excel.monitoring_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monitoring_report</span></code></a></dt><dd><p>多工作表分期监控与账龄报告。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>直接构建自定义多工作表布局。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_bank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">scorecard_report</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_spec</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">load_bank</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">binning</span> <span class="o">=</span> <span class="n">fit_spec</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"housing"</span><span class="p">]],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scorecard_report</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">binning</span><span class="o">=</span><span class="n">binning</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"Sample"</span><span class="p">:</span> <span class="s2">"Bank 200"</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">b'PK'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="kivi.excel.monitoring_report">
+<span class="sig-prename descclassname"><span class="pre">kivi.excel.</span></span><span class="sig-name descname"><span class="pre">monitoring_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="仅关键字参数分隔符 (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">monitoring</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stability</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">information</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">csi_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vintage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roll_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backtest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sheet_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#kivi.excel.monitoring_report" title="链接到此定义。">#</a></dt>
+<dd><p>生成多工作表跨期监控与组合分析 Excel 报告。</p>
+<p>创建带有 PSI 预警摘要和内部目录链接的 <code class="docutils literal notranslate"><span class="pre">Overview</span></code> 页，并依次为传入的每一张非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 监控、账龄、迁徙、校准或 IFRS 9 ECL 表格生成格式化工作表。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>target</strong><span class="classifier">str、os.PathLike 或可写二进制流</span></dt><dd><p>输出 <code class="docutils literal notranslate"><span class="pre">.xlsx</span></code> 文件路径或可写二进制流（如 <cite>io.BytesIO</cite> ）。</p>
+</dd>
+<dt><strong>monitoring</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.monitoring.monitoring_table</cite> 的分期评分监控报告。</p>
+</dd>
+<dt><strong>stability</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.monitoring.stability_table</cite> 的分变量 PSI 矩阵，显式套用 <code class="docutils literal notranslate"><span class="pre">semantic='stability'</span></code> （0.10 / 0.25 阈值告警）。</p>
+</dd>
+<dt><strong>information</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.monitoring.information_table</cite> 的分变量 IV 矩阵，显式套用 <code class="docutils literal notranslate"><span class="pre">semantic='information'</span></code> 。</p>
+</dd>
+<dt><strong>psi_details</strong><span class="classifier">str 到 DataFrame 的映射，可选</span></dt><dd><p>按变量组织的 <cite>kivi.stability.psi_table</cite> 或 <cite>kivi.stability.comparison_table</cite> 钻取明细表。</p>
+</dd>
+<dt><strong>csi_details</strong><span class="classifier">str 到 DataFrame 的映射，可选</span></dt><dd><p>按变量组织的 <cite>kivi.stability.csi_table</cite> 钻取明细表。</p>
+</dd>
+<dt><strong>vintage</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.vintage.vintage_table</cite> 的账龄表。</p>
+</dd>
+<dt><strong>transition</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.vintage.transition_matrix</cite> 的状态迁徙矩阵。</p>
+</dd>
+<dt><strong>roll_rates</strong><span class="classifier">pandas.Series，可选</span></dt><dd><p>来自 <cite>kivi.vintage.roll_rates</cite> 的滚动率序列。</p>
+</dd>
+<dt><strong>default_rates</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.vintage.default_rate_table</cite> 的违约率表。</p>
+</dd>
+<dt><strong>backtest</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.calibration.backtest_table</cite> 的回测表。</p>
+</dd>
+<dt><strong>stage</strong><span class="classifier">pandas.DataFrame，可选</span></dt><dd><p>来自 <cite>kivi.lifetime.stage_table</cite> 的 IFRS 9 三阶段汇总表。</p>
+</dd>
+<dt><strong>metadata</strong><span class="classifier">str 到 object 的映射，可选</span></dt><dd><p>展示在 <code class="docutils literal notranslate"><span class="pre">Overview</span></code> 上的报告元数据键值对。</p>
+</dd>
+<dt><strong>sheet_names</strong><span class="classifier">str 到 str 的映射，可选</span></dt><dd><p>按板块标识键自定义的各工作表名称（ <code class="docutils literal notranslate"><span class="pre">'overview'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'monitoring'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'feature_psi'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'feature_iv'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'vintage'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'migration'</span></code> 、 <code class="docutils literal notranslate"><span class="pre">'calibration_ecl'</span></code> ）。</p>
+</dd>
+<dt><strong>charts</strong><span class="classifier">bool，默认 False</span></dt><dd><p>是否渲染并嵌入对应的 <cite>kivi.plotting</cite> 图表。需要 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> （ <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;kivi[excel,plot]&quot;</span></code> ）。</p>
+</dd>
+<dt><strong>theme</strong><span class="classifier">Theme，可选</span></dt><dd><p>工作簿的视觉主题。</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">异常<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ImportError</dt><dd><p>如果未安装 <code class="docutils literal notranslate"><span class="pre">xlsxwriter</span></code> ，或在 <code class="docutils literal notranslate"><span class="pre">charts=True</span></code> 时未安装 <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> 。</p>
+</dd>
+<dt>ValueError</dt><dd><p>如果未提供任何监控表，或任意参数无效。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#kivi.excel.scorecard_report" title="kivi.excel.scorecard_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scorecard_report</span></code></a></dt><dd><p>多工作表评分卡开发与验证报告。</p>
+</dd>
+<dt><a class="reference internal" href="#kivi.excel.ExcelReport" title="kivi.excel.ExcelReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExcelReport</span></code></a></dt><dd><p>直接构建自定义多工作表布局。</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">示例</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.excel</span><span class="w"> </span><span class="kn">import</span> <span class="n">monitoring_report</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kivi.monitoring</span><span class="w"> </span><span class="kn">import</span> <span class="n">monitoring_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">score</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">period</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"2025-02"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mon</span> <span class="o">=</span> <span class="n">monitoring_table</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">period</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">reference_period</span><span class="o">=</span><span class="s2">"2025-01"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">monitoring_report</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">monitoring</span><span class="o">=</span><span class="n">mon</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">buf</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">b'PK'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="plotting.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">图表</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="datasets.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">示例数据</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.CellRange"><code class="docutils literal notranslate"><span class="pre">CellRange</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.CellRange.data_first_row"><code class="docutils literal notranslate"><span class="pre">CellRange.data_first_row</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.CellRange.data_last_row"><code class="docutils literal notranslate"><span class="pre">CellRange.data_last_row</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ColorScale"><code class="docutils literal notranslate"><span class="pre">ColorScale</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ColumnRule"><code class="docutils literal notranslate"><span class="pre">ColumnRule</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.DataBar"><code class="docutils literal notranslate"><span class="pre">DataBar</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.Theme"><code class="docutils literal notranslate"><span class="pre">Theme</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ThresholdRule"><code class="docutils literal notranslate"><span class="pre">ThresholdRule</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ExcelReport"><code class="docutils literal notranslate"><span class="pre">ExcelReport</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ExcelReport.sheet"><code class="docutils literal notranslate"><span class="pre">ExcelReport.sheet()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.ExcelReport.close"><code class="docutils literal notranslate"><span class="pre">ExcelReport.close()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter"><code class="docutils literal notranslate"><span class="pre">SheetWriter</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.name"><code class="docutils literal notranslate"><span class="pre">SheetWriter.name</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.next_row"><code class="docutils literal notranslate"><span class="pre">SheetWriter.next_row</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.advance"><code class="docutils literal notranslate"><span class="pre">SheetWriter.advance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_heading"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_heading()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_note"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_note()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_kv_block"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_kv_block()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_table"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_table()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_grouped_tables"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_grouped_tables()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_figure"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_figure()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_image"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_image()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.SheetWriter.add_link"><code class="docutils literal notranslate"><span class="pre">SheetWriter.add_link()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.write_table"><code class="docutils literal notranslate"><span class="pre">write_table()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.write_workbook"><code class="docutils literal notranslate"><span class="pre">write_workbook()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.scorecard_report"><code class="docutils literal notranslate"><span class="pre">scorecard_report()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kivi.excel.monitoring_report"><code class="docutils literal notranslate"><span class="pre">monitoring_report()</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024, Chensy.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1创建。
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
