@@ -2,12 +2,36 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from kivi.binning import bin_edges, cut
 from kivi.datasets import load_bank
+from kivi.metrics import gains_table
 from kivi.scorecard import points_table, woe_to_points
-from kivi.stability import csi_table, psi_table
+from kivi.stability import comparison_table, csi_table, psi_table
 from kivi.woe import woe_table, woe_transform
 
 COLUMNS = ["reference", "current", "reference_share", "current_share", "points", "csi"]
+COMPARISON_BASE_COLUMNS = [
+    "reference_count",
+    "current_count",
+    "reference_share",
+    "current_share",
+    "share_diff",
+    "psi",
+]
+COMPARISON_TARGET_COLUMNS = COMPARISON_BASE_COLUMNS + [
+    "reference_event",
+    "current_event",
+    "reference_event_rate",
+    "current_event_rate",
+    "event_rate_diff",
+    "reference_woe",
+    "current_woe",
+    "woe_diff",
+    "reference_iv",
+    "current_iv",
+    "reference_lift",
+    "current_lift",
+]
 SCALE = {"pdo": 20, "base_score": 600, "base_odds": 50}
 
 
@@ -414,3 +438,335 @@ def test_integer_interval_groups_with_missing_values_on_other_edges():
         assert (pd.isna(label) and pd.isna(expected)) or label == expected
     np.testing.assert_equal(table["reference"].to_numpy(), [1, 1, 1, 0, 0])
     np.testing.assert_equal(table["current"].to_numpy(), [0, 0, 0, 1, 1])
+
+
+# comparison_table ------------------------------------------------------------
+
+
+def test_comparison_table_without_targets_matches_psi_table():
+    reference = pd.Series(["A", "A", None])
+    current = pd.Series(["B", None, None])
+    table = comparison_table(reference, current)
+    expected = psi_table(reference, current)
+    assert table.columns.tolist() == COMPARISON_BASE_COLUMNS
+    assert table.index.name == "bin"
+    assert len(table) == len(expected)
+    for label, expected_label in zip(table.index, expected.index, strict=True):
+        assert (pd.isna(label) and pd.isna(expected_label)) or label == expected_label
+    np.testing.assert_equal(table["reference_count"].to_numpy(), expected["reference"].to_numpy())
+    np.testing.assert_equal(table["current_count"].to_numpy(), expected["current"].to_numpy())
+    np.testing.assert_allclose(
+        table["reference_share"], expected["reference_share"], rtol=0, atol=0
+    )
+    np.testing.assert_allclose(table["current_share"], expected["current_share"], rtol=0, atol=0)
+    np.testing.assert_allclose(
+        table["share_diff"], expected["current_share"] - expected["reference_share"], rtol=0, atol=0
+    )
+    np.testing.assert_allclose(table["psi"], expected["psi"], rtol=0, atol=0)
+    # Custom smoothing matches psi_table too.
+    smooth = comparison_table(reference, current, smoothing=1.0)
+    expected_smooth = psi_table(reference, current, smoothing=1.0)
+    np.testing.assert_allclose(smooth["psi"], expected_smooth["psi"], rtol=0, atol=0)
+
+
+def test_comparison_table_with_targets_matches_psi_woe_and_gains_tables():
+    data = load_bank()
+    dev, val = data.iloc[:3000], data.iloc[3000:]
+    edges = bin_edges(dev["age"], bins=5)
+    ref_bins = cut(dev["age"], edges)
+    cur_bins = cut(val["age"], edges)
+    table = comparison_table(ref_bins, cur_bins, dev["target"], val["target"])
+    assert table.columns.tolist() == COMPARISON_TARGET_COLUMNS
+    assert table.index.name == "bin"
+
+    psi = psi_table(ref_bins, cur_bins)
+    ref_woe = woe_table(ref_bins, dev["target"])
+    cur_woe = woe_table(cur_bins, val["target"])
+    ref_gains = gains_table(dev["age"], dev["target"], bins=edges).iloc[::-1]
+    cur_gains = gains_table(val["age"], val["target"], bins=edges).iloc[::-1]
+
+    np.testing.assert_equal(table["reference_count"].to_numpy(), psi["reference"].to_numpy())
+    np.testing.assert_equal(table["current_count"].to_numpy(), psi["current"].to_numpy())
+    np.testing.assert_allclose(table["reference_share"], psi["reference_share"], rtol=0, atol=0)
+    np.testing.assert_allclose(table["current_share"], psi["current_share"], rtol=0, atol=0)
+    np.testing.assert_allclose(
+        table["share_diff"], psi["current_share"] - psi["reference_share"], rtol=0, atol=0
+    )
+    np.testing.assert_allclose(table["psi"], psi["psi"], rtol=0, atol=0)
+
+    np.testing.assert_equal(table["reference_event"].to_numpy(), ref_woe["event"].to_numpy())
+    np.testing.assert_equal(table["current_event"].to_numpy(), cur_woe["event"].to_numpy())
+    np.testing.assert_allclose(table["reference_event_rate"], ref_woe["event_rate"], rtol=0, atol=0)
+    np.testing.assert_allclose(table["current_event_rate"], cur_woe["event_rate"], rtol=0, atol=0)
+    np.testing.assert_allclose(
+        table["event_rate_diff"],
+        cur_woe["event_rate"].to_numpy() - ref_woe["event_rate"].to_numpy(),
+        rtol=0,
+        atol=0,
+    )
+    np.testing.assert_allclose(table["reference_woe"], ref_woe["woe"], rtol=0, atol=0)
+    np.testing.assert_allclose(table["current_woe"], cur_woe["woe"], rtol=0, atol=0)
+    np.testing.assert_allclose(
+        table["woe_diff"], cur_woe["woe"].to_numpy() - ref_woe["woe"].to_numpy(), rtol=0, atol=0
+    )
+    np.testing.assert_allclose(table["reference_iv"], ref_woe["iv"], rtol=0, atol=0)
+    np.testing.assert_allclose(table["current_iv"], cur_woe["iv"], rtol=0, atol=0)
+    assert table["reference_iv"].sum() == pytest.approx(ref_woe["iv"].sum(), rel=1e-15, abs=0)
+    assert table["current_iv"].sum() == pytest.approx(cur_woe["iv"].sum(), rel=1e-15, abs=0)
+    np.testing.assert_allclose(table["reference_lift"], ref_gains["lift"], rtol=0, atol=0)
+    np.testing.assert_allclose(table["current_lift"], cur_gains["lift"], rtol=0, atol=0)
+
+    # Works with special codes too (pdays = -1).
+    pdays_edges = bin_edges(dev["pdays"], bins=4, special=[-1])
+    ref_pdays = cut(dev["pdays"], pdays_edges, special=[-1])
+    cur_pdays = cut(val["pdays"], pdays_edges, special=[-1])
+    pdays_table = comparison_table(ref_pdays, cur_pdays, dev["target"], val["target"])
+    assert pdays_table.index[0] == -1
+    np.testing.assert_allclose(
+        pdays_table["reference_woe"], woe_table(ref_pdays, dev["target"])["woe"], rtol=0, atol=0
+    )
+
+
+def test_comparison_table_absent_bins_leave_target_metrics_nan_and_preserve_woe_iv():
+    reference = pd.Series(["a", "a", "b", "b", "c", "c"])
+    ref_target = pd.Series([1, 0, 1, 1, 0, 0])
+    current = pd.Series(["a", "a", "b", "b", "d", None])
+    cur_target = pd.Series([0, 0, 1, 0, 1, 1])
+
+    table = comparison_table(reference, current, ref_target, cur_target)
+    assert table.index[:4].tolist() == ["a", "b", "c", "d"] and pd.isna(table.index[4])
+    assert table["reference_count"].tolist() == [2, 2, 2, 0, 0]
+    assert table["current_count"].tolist() == [2, 2, 0, 1, 1]
+    assert table["reference_event"].tolist() == [1, 2, 0, 0, 0]
+    assert table["current_event"].tolist() == [0, 1, 0, 1, 1]
+
+    # Absent bins have NaN target metrics and diffs, and do not contaminate observed WOE/IV.
+    for column in (
+        "current_event_rate",
+        "event_rate_diff",
+        "current_woe",
+        "woe_diff",
+        "current_iv",
+        "current_lift",
+    ):
+        assert np.isnan(table.loc["c", column])
+    for column in (
+        "reference_event_rate",
+        "event_rate_diff",
+        "reference_woe",
+        "woe_diff",
+        "reference_iv",
+        "reference_lift",
+    ):
+        assert np.isnan(table.loc["d", column])
+        assert np.isnan(table.iloc[4][column])
+
+    ref_woe = woe_table(reference, ref_target)
+    cur_woe = woe_table(current, cur_target)
+    np.testing.assert_allclose(table.loc[["a", "b", "c"], "reference_woe"], ref_woe["woe"])
+    np.testing.assert_allclose(table.loc[["a", "b", "c"], "reference_iv"], ref_woe["iv"])
+    np.testing.assert_allclose(table["current_woe"].iloc[[0, 1, 3, 4]], cur_woe["woe"])
+    np.testing.assert_allclose(table["current_iv"].iloc[[0, 1, 3, 4]], cur_woe["iv"])
+    assert table["reference_iv"].sum() == pytest.approx(ref_woe["iv"].sum(), rel=1e-15, abs=0)
+    assert table["current_iv"].sum() == pytest.approx(cur_woe["iv"].sum(), rel=1e-15, abs=0)
+    # PSI still matches psi_table with smoothing on absent bins.
+    np.testing.assert_allclose(table["psi"], psi_table(reference, current)["psi"], rtol=0, atol=0)
+
+
+def test_comparison_table_weights_equal_repeated_rows():
+    ref = pd.Series(["a", "a", "b", "b", "c"], index=[10, 11, 12, 13, 14])
+    ref_y = pd.Series([1, 0, 1, 0, 0], index=[10, 11, 12, 13, 14])
+    ref_w = pd.Series([2, 1, 3, 1, 0], index=[10, 11, 12, 13, 14])
+    cur = pd.Series(["a", "b", "b", "c"], index=list("wxyz"))
+    cur_y = pd.Series([1, 1, 0, 0], index=list("wxyz"))
+    cur_w = pd.Series([1, 2, 2, 0], index=list("wxyz"))
+
+    # Group "c" has zero weight in both samples and is dropped.
+    weighted = comparison_table(
+        ref, cur, ref_y, cur_y, reference_weights=ref_w, current_weights=cur_w
+    )
+    repeated = comparison_table(
+        np.repeat(ref.to_numpy(), ref_w.to_numpy()),
+        np.repeat(cur.to_numpy(), cur_w.to_numpy()),
+        np.repeat(ref_y.to_numpy(), ref_w.to_numpy()),
+        np.repeat(cur_y.to_numpy(), cur_w.to_numpy()),
+    )
+    assert weighted.index.tolist() == ["a", "b"]
+    pd.testing.assert_frame_equal(weighted, repeated, check_dtype=False)
+    assert weighted["reference_count"].dtype == float and weighted["current_event"].dtype == float
+
+    # Group "c" with zero weight in reference only stays in the table with NaN reference metrics.
+    cur_w_c = pd.Series([1, 2, 2, 1], index=list("wxyz"))
+    partial = comparison_table(
+        ref, cur, ref_y, cur_y, reference_weights=ref_w, current_weights=cur_w_c
+    )
+    repeated_partial = comparison_table(
+        np.repeat(ref.to_numpy(), ref_w.to_numpy()),
+        np.repeat(cur.to_numpy(), cur_w_c.to_numpy()),
+        np.repeat(ref_y.to_numpy(), ref_w.to_numpy()),
+        np.repeat(cur_y.to_numpy(), cur_w_c.to_numpy()),
+    )
+    pd.testing.assert_frame_equal(partial, repeated_partial, check_dtype=False)
+
+    # Weighting only one side works identically to repeating that side.
+    ref_only = comparison_table(ref, cur, ref_y, cur_y, reference_weights=ref_w)
+    ref_only_rep = comparison_table(
+        np.repeat(ref.to_numpy(), ref_w.to_numpy()),
+        cur,
+        np.repeat(ref_y.to_numpy(), ref_w.to_numpy()),
+        cur_y,
+    )
+    pd.testing.assert_frame_equal(ref_only, ref_only_rep, check_dtype=False)
+
+    cur_only = comparison_table(ref, cur, current_weights=cur_w_c)
+    cur_only_rep = comparison_table(ref, np.repeat(cur.to_numpy(), cur_w_c.to_numpy()))
+    pd.testing.assert_frame_equal(cur_only, cur_only_rep, check_dtype=False)
+
+
+def test_comparison_table_interval_groups_do_not_hash_categorical_dtype(monkeypatch):
+    def unhashable(self):
+        raise AssertionError("CategoricalDtype was hashed")
+
+    edges = [-np.inf, 2.0, 4.0, np.inf]
+    ref = pd.cut(pd.Series([1.0, 1.5, 3.0, 5.0, np.nan]), edges)
+    cur = pd.cut(pd.Series([1.0, 5.0, 6.0, 7.0]), edges)
+    ref_y = pd.Series([1, 0, 1, 0, 1])
+    cur_y = pd.Series([0, 1, 1, 0])
+
+    monkeypatch.setattr(pd.CategoricalDtype, "__hash__", unhashable)
+    table = comparison_table(ref, cur, ref_y, cur_y)
+    weighted = comparison_table(
+        ref, cur, ref_y, cur_y, reference_weights=[1, 1, 0, 1, 1], current_weights=[1, 1, 1, 1]
+    )
+    monkeypatch.undo()
+
+    # Category order with missing last; middle bin absent from current and dropped when zero weight.
+    np.testing.assert_array_equal(table.index.codes, [0, 1, 2, -1])
+    assert table["current_count"].tolist() == [1, 0, 3, 0]
+    assert np.isnan(table["current_woe"].iloc[1]) and np.isnan(table["current_woe"].iloc[3])
+    np.testing.assert_array_equal(weighted.index.codes, [0, 2, -1])
+
+
+def test_comparison_table_nullable_dtypes_and_inputs_not_modified():
+    ref = pd.Series([1, 1, 2, 2, None], index=[5, 4, 3, 2, 1], dtype="Int64")
+    cur = pd.Series([1, 2, 2, 2], index=list("abcd"), dtype="Int64")
+    ref_y = pd.Series([True, False, True, False, False], index=[5, 4, 3, 2, 1], dtype="boolean")
+    cur_y = pd.Series([1, 1, 0, 0], index=list("abcd"), dtype="Int64")
+    copies = ref.copy(), cur.copy(), ref_y.copy(), cur_y.copy()
+    table = comparison_table(ref, cur, ref_y, cur_y)
+    for original, copy in zip((ref, cur, ref_y, cur_y), copies, strict=True):
+        pd.testing.assert_series_equal(original, copy)
+    assert table["reference_event"].tolist() == [1, 1, 0]
+    assert table["current_event"].tolist() == [1, 1, 0]
+
+
+@pytest.mark.parametrize(
+    "kwargs,message",
+    [
+        (
+            {"reference": ["a", "b"], "current": ["a", "b"], "reference_target": [0, 1]},
+            "pass both reference_target and current_target, or neither",
+        ),
+        (
+            {"reference": ["a", "b"], "current": ["a", "b"], "current_target": [0, 1]},
+            "pass both reference_target and current_target, or neither",
+        ),
+        (
+            {"reference": [], "current": ["a"]},
+            "reference and current must both contain observations",
+        ),
+        (
+            {"reference": ["a"], "current": []},
+            "reference and current must both contain observations",
+        ),
+        (
+            {"reference": np.array([["a"]]), "current": ["a"]},
+            "reference must be one-dimensional, got 2 dimensions",
+        ),
+        (
+            {"reference": ["a"], "current": np.array([["a"]])},
+            "current must be one-dimensional, got 2 dimensions",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1, 0],
+                "current_target": [0, 1],
+            },
+            "reference and reference_target must have the same length, got 2 and 3",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1],
+                "current_target": [0],
+            },
+            "current and current_target must have the same length, got 2 and 1",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 2],
+                "current_target": [0, 1],
+            },
+            "reference_target must contain only 0 and 1, got 2",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1],
+                "current_target": [0, np.nan],
+            },
+            "current_target must contain only 0 and 1, got nan",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 0],
+                "current_target": [0, 1],
+            },
+            "reference_target must contain both 0 and 1, got only 0",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1],
+                "current_target": [1, 1],
+            },
+            "current_target must contain both 0 and 1, got only 1",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1],
+                "current_target": [0, 1],
+                "reference_weights": [1.0, 0.0],
+            },
+            "reference_weights must give both reference_target classes a positive total",
+        ),
+        (
+            {
+                "reference": ["a", "b"],
+                "current": ["a", "b"],
+                "reference_target": [0, 1],
+                "current_target": [0, 1],
+                "current_weights": [0.0, 1.0],
+            },
+            "current_weights must give both current_target classes a positive total",
+        ),
+        (
+            {"reference": ["a", "b"], "current": ["a", "b"], "smoothing": 0},
+            "smoothing must be finite and positive, got 0",
+        ),
+    ],
+)
+def test_comparison_table_validation_errors(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        comparison_table(**kwargs)
