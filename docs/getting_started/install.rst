@@ -37,11 +37,18 @@ Check the installed version:
 
    python -c "import kivi; print(kivi.__version__)"
 
-The charts of :mod:`kivi.plotting` need matplotlib 3.7 or newer. Install it together with kivi through the ``plot`` extra; the other modules never import matplotlib.
+The charts of :mod:`kivi.plotting` need matplotlib 3.7 or newer. Install it together with kivi through the ``plot`` extra; the other modules never import matplotlib unless you embed figures with :mod:`kivi.excel`.
 
 .. code-block:: bash
 
    python -m pip install "kivi[plot]"
+
+Excel report export in :mod:`kivi.excel` needs xlsxwriter 3.1 or newer through the ``excel`` extra. Combine both extras to embed :mod:`kivi.plotting` charts inside Excel reports:
+
+.. code-block:: bash
+
+   python -m pip install "kivi[excel]"
+   python -m pip install "kivi[excel,plot]"
 
 To work on kivi itself, use an editable install with the test and documentation dependencies. See :doc:`/development/index`.
 
