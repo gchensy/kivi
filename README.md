@@ -80,11 +80,12 @@ Every step is defined or fitted on the development sample and applied unchanged 
 | Calibrate | `kivi.calibration` | `master_scale`, `assign_grades`, `jeffreys_test`, `central_tendency_shift`, `long_run_interval` |
 | Estimate LGD and EAD | `kivi.lgd`, `kivi.binning` | `workout_lgd`, `conversion_factor`, `variance_edges`, `lgd_table`, `fractional_regression` |
 | Decide | `kivi.strategy`, `kivi.rules` | `cutoff_table`, `confusion_table`, `swap_set`, `expected_loss_table`, `rule_candidates`, `apply_rules`, `rule_table`, `rule_set_table` |
-| Deploy and monitor | `kivi.spec`, `kivi.scorecard`, `kivi.monitoring`, `kivi.stability` | `fit_spec`, `ScorecardSpec`, `monitoring_table`, `stability_table`, `information_table`, `csi_table` |
+| Deploy and monitor | `kivi.spec`, `kivi.scorecard`, `kivi.monitoring`, `kivi.stability` | `fit_spec`, `ScorecardSpec`, `monitoring_table`, `stability_table`, `information_table`, `csi_table`, `comparison_table` |
 | Validate | `kivi.calibration`, `kivi.metrics`, `kivi.vintage` | `default_rate_table`, `backtest_table`, `generalized_auc`, `migration_test`, `concentration_test` |
 | Hold capital | `kivi.capital` | `capital_requirement`, `conditional_pd`, `vasicek_fit`, `most_prudent_pd` |
 | Follow the loans | `kivi.vintage`, `kivi.lifetime` | `delinquency_panel`, `vintage_table`, `survival_table`, `transition_pd`, `conditional_matrix`, `expected_credit_loss`, `assign_stages` |
-| Draw the results | `kivi.plotting` | `woe_chart`, `roc_chart`, `precision_recall_chart`, `gains_chart`, `profit_chart`, `monitoring_chart`, `vintage_chart`, `survival_chart` |
+| Draw the results | `kivi.plotting` | `woe_chart`, `roc_chart`, `precision_recall_chart`, `gains_chart`, `profit_chart`, `monitoring_chart`, `comparison_chart`, `vintage_chart`, `survival_chart` |
+| Export reports | `kivi.excel` | `write_table`, `write_workbook`, `ExcelReport`, `scorecard_report`, `monitoring_report` |
 
 The first steps show the pattern: define the features once and compute them for every sample, fit the bin edges once and cut every sample with them, then measure.
 
@@ -100,7 +101,7 @@ pip install kivi
 
 Requires Python 3.11+, NumPy 1.24+ and pandas 2.0+. For the latest development version, use `pip install "git+https://github.com/gchensy/kivi"`.
 
-The charts of `kivi.plotting` also need matplotlib 3.7+: install them with `pip install "kivi[plot]"`.
+The charts of `kivi.plotting` also need matplotlib 3.7+ (`pip install "kivi[plot]"`), and styled `.xlsx` export in `kivi.excel` needs xlsxwriter 3.1+ (`pip install "kivi[excel]"`, or `pip install "kivi[excel,plot]"` to embed charts).
 
 > **Upgrading from 0.2.x?** The API changed in 0.3. Read the [migration guide](https://gchensy.github.io/kivi/en/release/migration.html) before upgrading existing code.
 
