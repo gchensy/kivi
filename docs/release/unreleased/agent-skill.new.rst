@@ -1,0 +1,1 @@
+* Added an Agent Skill plugin under ``plugins/kivi/`` (``SKILL.md``, six tested workflow references covering scorecards, validation, strategy, portfolio/IFRS 9, point-in-time features and Excel reporting, plus ``check_skill.py`` run in CI) to help coding agents use kivi accurately.
