@@ -4,13 +4,14 @@ The references compute every window of every observation with plain pandas
 and Python loops, one observation at a time, from the definitions in the
 docstrings of `window_features` and `panel_features`. The golden files in
 ``tests/data`` were written by this module run as a script,
-``PYTHONPATH=src python tests/test_features.py``, with the code that
-completed version 1 of the format of `FeatureSpec` with its panel groups
-(kivi 1.3.0): ``feature_spec_1.3.0.json`` with ``to_json(indent=2)`` and
-``feature_spec_1.3.0.features.json`` with the features that the loaded
-specification computes on `golden_tables`. The format is final from 1.3.0
-on, so the files must not change: later releases read the file and compute
-the same features from it, and a change that breaks that needs a new
+``PYTHONPATH=src python tests/test_features.py <release>``:
+``feature_spec_1.3.0.json`` (format version 1, kivi 1.3.0) and
+``feature_spec_1.13.0.json`` (format version 2 with ``"all"`` and
+``"days_since_first"``, kivi 1.13.0) with ``to_json(indent=2)``, and
+``feature_spec_<release>.features.json`` with the features that the loaded
+specification computes on `golden_tables`. The formats are final from their
+releases on, so the files must not change: later releases read each file and
+compute the same features from it, and a change that breaks that needs a new
 format version.
 """
 
@@ -33,6 +34,8 @@ from kivi.features import FeatureSpec, window_features
 DATA = pathlib.Path(__file__).parent / "data"
 GOLDEN = DATA / "feature_spec_1.3.0.json"
 GOLDEN_FEATURES = DATA / "feature_spec_1.3.0.features.json"
+GOLDEN_V2 = DATA / "feature_spec_1.13.0.json"
+GOLDEN_V2_FEATURES = DATA / "feature_spec_1.13.0.features.json"
 ALL = [
     "count",
     "sum",
@@ -2234,6 +2237,75 @@ def golden_spec():
     )
 
 
+def golden_spec_v2():
+    """The specification of the format-version-2 golden file (kivi 1.13.0)."""
+    return FeatureSpec(
+        id="customer",
+        observation_time="date",
+        events=[
+            {
+                "time": "time",
+                "windows": ["1M", "3M", ("6M", "3M"), "90D", "all"],
+                "aggregations": {
+                    "amount": [
+                        "count",
+                        "sum",
+                        "mean",
+                        "min",
+                        "max",
+                        "std",
+                        "first",
+                        "last",
+                        "days_since_first",
+                        "days_since_last",
+                    ],
+                    "merchant": ["count", "nunique", "days_since_first"],
+                },
+            },
+            {
+                "table": "cash",
+                "time": "time",
+                "windows": ["3M", "all"],
+                "aggregations": {"amount": ["sum"]},
+                "prefix": "cash_",
+            },
+            {
+                "table": "balances",
+                "time": "day",
+                "windows": ["30D", ("60D", "30D"), "all"],
+                "aggregations": {"balance": ["mean", "last", "days_since_first"]},
+                "closed": "right",
+                "prefix": "daily_",
+            },
+        ],
+        ratios=[
+            ("amount_sum_3m", "amount_sum_6m_3m"),
+            ("amount_sum_3m", "amount_sum_all"),
+            ("cash_amount_sum_3m", "amount_sum_3m"),
+            ("daily_balance_mean_30d", "daily_balance_mean_60d_30d"),
+            ("daily_balance_mean_30d", "daily_balance_mean_all"),
+            ("bad_months_6m", "months_6m"),
+        ],
+        panel=[
+            {
+                "table": "loans",
+                "month": "month",
+                "status": "status",
+                "windows": ["6M", "12M", ("12M", "6M")],
+            },
+            {
+                "table": "loans",
+                "month": "month",
+                "status": "status",
+                "windows": ["12M"],
+                "bad": "90+",
+                "prefix": "severe_",
+            },
+        ],
+        kivi_version="1.13.0",
+    )
+
+
 def golden_tables():
     """The tables on which the golden features were computed."""
     rng = np.random.default_rng(13)
@@ -2287,15 +2359,24 @@ def golden_tables():
     return tables, loans, observations
 
 
-def test_the_golden_file_loads_and_computes_the_golden_features():
-    text = GOLDEN.read_text(encoding="utf-8")
+@pytest.mark.parametrize(
+    ("spec_path", "features_path", "expected_spec", "expected_version"),
+    [
+        pytest.param(GOLDEN, GOLDEN_FEATURES, golden_spec, 1, id="1.3.0-v1"),
+        pytest.param(GOLDEN_V2, GOLDEN_V2_FEATURES, golden_spec_v2, 2, id="1.13.0-v2"),
+    ],
+)
+def test_the_golden_file_loads_and_computes_the_golden_features(
+    spec_path, features_path, expected_spec, expected_version
+):
+    text = spec_path.read_text(encoding="utf-8")
     loaded = FeatureSpec.from_json(text)
-    assert loaded == golden_spec()
-    assert loaded.format_version == 1
+    assert loaded == expected_spec()
+    assert loaded.format_version == expected_version
     assert loaded.to_json(indent=2) + "\n" == text
     tables, loans, observations = golden_tables()
     result = loaded.compute(observations, events=tables, panel=loans)
-    saved = json.loads(GOLDEN_FEATURES.read_text(encoding="utf-8"))
+    saved = json.loads(features_path.read_text(encoding="utf-8"))
     assert list(result.columns) == saved["columns"]
     assert result.index.tolist() == saved["index"]
     for name in saved["columns"]:
@@ -2312,12 +2393,17 @@ def test_the_golden_file_loads_and_computes_the_golden_features():
             np.testing.assert_allclose(result[name], expected, rtol=1e-12, atol=0, err_msg=name)
 
 
-def write_golden_files():
-    """Write the golden files from `golden_spec` and `golden_tables`."""
-    spec = golden_spec()
-    GOLDEN.write_text(spec.to_json(indent=2) + "\n", encoding="utf-8")
+def write_golden_files(release="1.3.0"):
+    """Write the golden files of ``release`` from its spec and `golden_tables`."""
+    targets = {
+        "1.3.0": (GOLDEN, GOLDEN_FEATURES, golden_spec),
+        "1.13.0": (GOLDEN_V2, GOLDEN_V2_FEATURES, golden_spec_v2),
+    }
+    spec_path, features_path, build_spec = targets[release]
+    spec = build_spec()
+    spec_path.write_text(spec.to_json(indent=2) + "\n", encoding="utf-8")
     tables, loans, observations = golden_tables()
-    result = FeatureSpec.from_json(GOLDEN.read_text(encoding="utf-8")).compute(
+    result = FeatureSpec.from_json(spec_path.read_text(encoding="utf-8")).compute(
         observations, events=tables, panel=loans
     )
     data = {
@@ -2325,9 +2411,9 @@ def write_golden_files():
         for name in result.columns
     }
     saved = {"columns": list(result.columns), "index": result.index.tolist(), "data": data}
-    GOLDEN_FEATURES.write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
+    features_path.write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    write_golden_files()
+    write_golden_files(sys.argv[1] if len(sys.argv) > 1 else "1.3.0")
     sys.exit(0)

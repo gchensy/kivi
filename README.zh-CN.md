@@ -80,11 +80,12 @@
 | 校准 | `kivi.calibration` | `master_scale`、`assign_grades`、`jeffreys_test`、`central_tendency_shift`、`long_run_interval` |
 | 估计 LGD 与 EAD | `kivi.lgd`、`kivi.binning` | `workout_lgd`、`conversion_factor`、`variance_edges`、`lgd_table`、`fractional_regression` |
 | 决策 | `kivi.strategy`、`kivi.rules` | `cutoff_table`、`confusion_table`、`swap_set`、`expected_loss_table`、`rule_candidates`、`apply_rules`、`rule_table`、`rule_set_table` |
-| 部署与监控 | `kivi.spec`、`kivi.scorecard`、`kivi.monitoring`、`kivi.stability` | `fit_spec`、`ScorecardSpec`、`monitoring_table`、`stability_table`、`information_table`、`csi_table` |
+| 部署与监控 | `kivi.spec`、`kivi.scorecard`、`kivi.monitoring`、`kivi.stability` | `fit_spec`、`ScorecardSpec`、`monitoring_table`、`stability_table`、`information_table`、`csi_table`、`comparison_table` |
 | 验证 | `kivi.calibration`、`kivi.metrics`、`kivi.vintage` | `default_rate_table`、`backtest_table`、`generalized_auc`、`migration_test`、`concentration_test` |
 | 计算资本 | `kivi.capital` | `capital_requirement`、`conditional_pd`、`vasicek_fit`、`most_prudent_pd` |
 | 跟踪贷款 | `kivi.vintage`、`kivi.lifetime` | `delinquency_panel`、`vintage_table`、`survival_table`、`transition_pd`、`conditional_matrix`、`expected_credit_loss`、`assign_stages` |
-| 绘制结果 | `kivi.plotting` | `woe_chart`、`roc_chart`、`precision_recall_chart`、`gains_chart`、`profit_chart`、`monitoring_chart`、`vintage_chart`、`survival_chart` |
+| 绘制结果 | `kivi.plotting` | `woe_chart`、`roc_chart`、`precision_recall_chart`、`gains_chart`、`profit_chart`、`monitoring_chart`、`comparison_chart`、`vintage_chart`、`survival_chart` |
+| 导出报表 | `kivi.excel` | `write_table`、`write_workbook`、`ExcelReport`、`scorecard_report`、`monitoring_report` |
 
 前几步体现了这一模式：一次定义特征并为每个样本计算，拟合一次分箱边界并用它对每个样本分箱，再计算指标。
 
@@ -100,7 +101,7 @@ pip install kivi
 
 需要 Python 3.11+、NumPy 1.24+ 和 pandas 2.0+。如需最新开发版，可使用 `pip install "git+https://github.com/gchensy/kivi"`。
 
-`kivi.plotting` 的图表还需要 matplotlib 3.7+，可用 `pip install "kivi[plot]"` 安装。
+`kivi.plotting` 的图表还需要 matplotlib 3.7+（`pip install "kivi[plot]"`），`kivi.excel` 的格式化 `.xlsx` 报表导出需要 xlsxwriter 3.1+（`pip install "kivi[excel]"`，嵌入图表请使用 `pip install "kivi[excel,plot]"`）。
 
 > **从 0.2.x 升级？** 0.3 的 API 有较大变化，升级已有代码前请先阅读[迁移指南](https://gchensy.github.io/kivi/zh/release/migration.html)。
 

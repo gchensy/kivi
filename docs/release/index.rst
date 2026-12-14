@@ -8,6 +8,31 @@ Changes merged since the last release.
 
 .. release-fragments::
 
+1.13.0 (2026-12-13)
+-------------------
+
+New
+^^^
+
+* Added an Agent Skill plugin under ``plugins/kivi/`` (``SKILL.md``, six tested workflow references covering scorecards, validation, strategy, portfolio/IFRS 9, point-in-time features and Excel reporting, plus ``check_skill.py`` run in CI) to help coding agents use kivi accurately.
+
+* Added :mod:`kivi.excel` (optional ``excel`` extra, ``xlsxwriter>=3.1``) for deterministic ``.xlsx`` report export with automatic kivi semantic number formats, conditional formatting, CJK-aware column widths and optional :mod:`kivi.plotting` PNG embedding: :func:`~kivi.excel.write_table`, :func:`~kivi.excel.write_workbook`, :class:`~kivi.excel.ExcelReport`, :class:`~kivi.excel.SheetWriter`, :func:`~kivi.excel.scorecard_report`, :func:`~kivi.excel.monitoring_report` and the immutable style/rule dataclasses :class:`~kivi.excel.Theme`, :class:`~kivi.excel.ColumnRule`, :class:`~kivi.excel.DataBar`, :class:`~kivi.excel.ColorScale`, :class:`~kivi.excel.ThresholdRule` and :class:`~kivi.excel.CellRange`.
+
+* ``kivi.features.window_features`` and ``kivi.features.FeatureSpec`` add the ``"days_since_first"`` aggregation (the days from the earliest event of a window to the observation time, accepting columns of any dtype like ``"days_since_last"``) and the unbounded ``"all"`` window (every event before the observation time, or at or before it with ``closed="right"``, usable in cross-window ``ratios`` such as ``("amount_sum_3m", "amount_sum_all")``).
+* A ``FeatureSpec`` that uses ``"all"`` or ``"days_since_first"`` is saved in JSON format version 2, ``FeatureSpec.FORMAT_VERSION`` is 2 and ``FeatureSpec.format_version`` reports the version written. Every other specification is still saved in format version 1, which earlier versions of kivi read.
+
+* Added :func:`~kivi.stability.comparison_table` to compare a reference sample and a current sample side by side across the same discrete groups or score bands, reporting counts, smoothed shares, share differences and PSI, and when both targets are provided also event counts, event rates, WOE, IV contributions, lift and their changes.
+* Added :func:`~kivi.plotting.comparison_chart` to draw reference and current bin shares as side-by-side bars alongside ``event_rate``, ``woe`` or ``lift`` curves on a second y-axis.
+
+Changed
+^^^^^^^
+
+* The index of the API reference lists the functions and classes of every module, each with the first line of its documentation, under the title of the module's page and a link to it.
+* The glossary defines the general estimation error, and the section of the calibration guide on the margin of conservatism draws the one-year default rates of each pool with their long-run average and its interval.
+
+* The home page of the documentation is easier to scan: a short introduction, the example next to its chart, six steps that each link to their guides in place of a card for every guide and a list of the functions of every step, and shorter design principles.
+* The home page, the READMEs and the package description present kivi as an open-source package for credit risk analytics, and the READMEs highlight reproducible results in place of the runtime dependencies.
+
 1.12.0 (2026-11-30)
 -------------------
 

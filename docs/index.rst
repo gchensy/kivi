@@ -69,7 +69,7 @@ Fit the bin edges of ``age`` on a reference sample, cut both samples with the sa
 What kivi covers
 ----------------
 
-Six steps take a project from the first applications to the loss allowance of the approved loans, and each step links to its guides. :doc:`user_guide/plotting` draws the results of every step, and :doc:`user_guide/risk_workflow` runs the main steps on the bundled bank data.
+Six steps take a project from the first applications to the loss allowance of the approved loans, and each step links to its guides. :doc:`user_guide/plotting` draws the results of every step, :doc:`user_guide/excel` exports formatted workbooks and multi-sheet reports, and :doc:`user_guide/risk_workflow` runs the main steps on the bundled bank data.
 
 .. grid:: 1 1 2 3
    :gutter: 3
