@@ -35,6 +35,7 @@ jobs:
         run: |
           python -m pytest --cov
           python -m sphinx -W -b doctest docs docs/_build/doctest
+          python plugins/kivi/check_skill.py
 
       - name: Build English and Chinese editions
         run: python docs/build.py

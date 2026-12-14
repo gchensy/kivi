@@ -63,20 +63,31 @@ statistic, p_value = hosmer_lemeshow(table["event"], table["total"], table["mean
   - `prior_correction(probability, sample_rate=..., population_rate=...)` for a sample with another event rate;
   - `central_tendency_shift(probability, central_tendency=...)` to shift the PDs to a target mean.
 
-## Stability: PSI and CSI
+## Stability: PSI, CSI and Train-vs-OOT comparison
 
 ```python
 from kivi.binning import bin_edges, cut
-from kivi.stability import psi_table
+import matplotlib.pyplot as plt
+from kivi.plotting import comparison_chart
+from kivi.stability import comparison_table, psi_table
 
 later = make_applications(n_applicants=8000, rng=1)
 later = later[later["approved"]]
 edges = bin_edges(probability, bins=10)              # bands from the reference sample only
-psi = psi_table(cut(probability, edges), cut(later["incumbent_pd"], edges))
+ref_groups = cut(probability, edges)
+cur_groups = cut(later["incumbent_pd"], edges)
+psi = psi_table(ref_groups, cur_groups)
 print(psi, psi["psi"].sum())                          # reference, current, reference_share, current_share, psi
+
+# Side-by-side population shift and risk performance when both samples have targets.
+comp = comparison_table(ref_groups, cur_groups, target, later["target"])
+print(comp[["reference_share", "current_share", "psi", "reference_event_rate", "current_event_rate", "woe_diff"]])
+bars, line = comparison_chart(comp, metric="woe")     # returns (bars_ax, line_ax)
+plt.close(bars.figure)
 ```
 
-- The PSI of a variable compares its development groups: `BinningSpec.cut(frame)[col]` of both samples.
+- The PSI or comparison of a variable uses its development groups: `BinningSpec.cut(frame)[col]` of both samples.
+- Without targets, `comparison_table` returns counts, smoothed shares, `share_diff` and `psi`; with both targets it adds event counts, event rates, WOE, IV contributions, lift and their differences.
 - `csi_table(reference_groups, current_groups, points)` weights each group's shift by its points, so the sum is the change of the mean score.
 
 ## Monitoring by period

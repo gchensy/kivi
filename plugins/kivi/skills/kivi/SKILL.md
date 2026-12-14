@@ -1,6 +1,6 @@
 ---
 name: kivi
-description: Credit risk modeling in Python with the kivi package (pandas/NumPy). Covers binning, WOE/IV, application scorecards (variable selection, logistic regression, score scaling, saved specs), model validation (AUC/Gini/KS, DeLong intervals, calibration tests, master scales, ECB/IRB validation tests), PSI/CSI and monitoring reports, cut-offs, profit and policy rules, reject inference, point-in-time window features, vintage and roll-rate analysis, IFRS 9 lifetime PD, staging and ECL, IRB capital, and LGD/CCF. Use when the user asks to build, validate, monitor or apply a credit scorecard or PD model, or for any of these analyses, whenever kivi is installed or named.
+description: Credit risk modeling in Python with the kivi package (pandas/NumPy). Covers binning, WOE/IV, application scorecards (variable selection, logistic regression, score scaling, saved specs), model validation (AUC/Gini/KS, DeLong intervals, calibration tests, master scales, ECB/IRB validation tests), PSI/CSI, Train-vs-OOT comparison and monitoring reports, cut-offs, profit and policy rules, reject inference, point-in-time window features, vintage and roll-rate analysis, IFRS 9 lifetime PD, staging and ECL, IRB capital, LGD/CCF, and styled Excel reporting. Use when the user asks to build, validate, monitor, report or apply a credit scorecard or PD model, or for any of these analyses, whenever kivi is installed or named.
 ---
 
 # kivi: credit risk modeling with pandas
@@ -9,7 +9,7 @@ kivi is a library of functions rather than a framework. Each function takes arra
 
 ## Before writing code
 
-1. Check the installed version: `python -c "import kivi; print(kivi.__version__)"`. This skill describes kivi 1.12. kivi follows semantic versioning, so everything here works in later 1.x releases. With an older release, a function named here may not exist yet: check `help()`.
+1. Check the installed version: `python -c "import kivi; print(kivi.__version__)"`. This skill describes kivi 1.13. kivi follows semantic versioning, so everything here works in later 1.x releases. With an older release, a function named here may not exist yet: check `help()`.
 2. Import from the submodules; `import kivi` alone gives you nothing: `from kivi.woe import woe_table`.
 3. Read docstrings with `help()` or `pydoc`, not `inspect.signature`. Array arguments print as a very long Union type in signatures, and the Parameters section of a docstring is clearer and authoritative. For example: `python -c "from kivi.spec import fit_spec; help(fit_spec)" | sed -n '/Parameters/,/Returns/p'`.
 4. Documentation: https://gchensy.github.io/kivi/en/. It has one user-guide page per topic, an API page per module and an eleven-chapter tutorial.
@@ -57,17 +57,18 @@ kivi is a library of functions rather than a framework. Each function takes arra
 | Discrimination | `metrics.roc_auc`, `gini`, `ks`, `roc_table`, `gains_table`, `roc_auc_interval` (DeLong CI), `delong_test` (two scores), `generalized_auc` (ordered grades) |
 | Calibration and grades | `calibration.calibration_table`, `binomial_test`, `jeffreys_test`, `hosmer_lemeshow`, `spiegelhalter_test`, `brier_decomposition`, `master_scale`, `assign_grades`, `fit_grade_pd`, `platt_*`, `isotonic_*`, `prior_correction`, `central_tendency_shift`, `long_run_interval` |
 | ECB/IRB validation report | `concentration_test`, `herfindahl_index`, `backtest_table` (LGD/CCF), `vintage.migration_test`, `migration_bandwidth`, `capital.most_prudent_pd` (low-default grades) |
-| Stability and monitoring by period | `stability.psi_table`, `csi_table`, `monitoring.monitoring_table` (count, event rate, AUC, Gini, KS, PSI per period), `stability_table`, `information_table` |
+| Stability, OOT comparison and monitoring | `stability.psi_table`, `csi_table`, `comparison_table` (Train vs OOT), `monitoring.monitoring_table` (count, event rate, AUC, Gini, KS, PSI per period), `stability_table`, `information_table` |
 | Cut-offs, profit, decisions | `strategy.cutoff_table` (with `loss`/`revenue`), `confusion_table`, `swap_set`, `expected_loss`, `metrics.expected_maximum_profit` |
 | Policy rules | `rules.rule_candidates` → `apply_rules` → `rule_table`, `rule_set_table` (waterfall) |
 | Reject inference | `reject_inference.fuzzy_augmentation`, `parceling`, `reweighting` |
-| Point-in-time features | `features.window_features` (events), `panel_features` (monthly status), `FeatureSpec` |
+| Point-in-time features | `features.window_features` (events, including `"all"` window and `"days_since_first"`), `panel_features` (monthly status), `FeatureSpec` |
 | Delinquency and vintages | `vintage.delinquency_panel`, `vintage_table`, `transition_matrix`, `roll_rates`, `default_rate_table` |
 | IFRS 9 | `lifetime.transition_pd`, `convert_pd`, `survival_table`, `expected_credit_loss`, `significant_increase`, `assign_stages`, `stage_table`, `conditional_matrix` (scenarios) |
 | Capital and the one-factor model | `capital.capital_requirement`, `asset_correlation`, `conditional_pd`, `vasicek_fit`, `systematic_factor` |
 | LGD and CCF | `lgd.workout_lgd`, `conversion_factor`, `lgd_table`, `fractional_regression` |
 | Expert weights | `expert.ahp_weights`, `ahp_consistency`, `combine_weights` |
-| Charts (`pip install "kivi[plot]"`) | `plotting.*_chart(table, ax=...)`, one per result table |
+| Charts (`pip install "kivi[plot]"`) | `plotting.*_chart(table, ax=...)` (`woe_chart` and `comparison_chart` return `(bars_ax, line_ax)`) |
+| Excel reports (`pip install "kivi[excel]"`) | `excel.write_table`, `write_workbook`, `ExcelReport`, `scorecard_report`, `monitoring_report` |
 | Example data | `datasets.load_bank`, `make_applications`, `make_transactions`, `make_loan_panel`, `make_defaults`, `make_recoveries` |
 
 ## Recipes
@@ -75,10 +76,11 @@ kivi is a library of functions rather than a framework. Each function takes arra
 Read the reference file for the task before coding. Each one holds a tested end-to-end recipe and the judgment calls of its area:
 
 - [references/scorecard.md](references/scorecard.md): screening, binning, WOE, selection, scaling, saving and scoring a scorecard, reject inference.
-- [references/validation.md](references/validation.md): discrimination with intervals, master scale, calibration tests, PSI/CSI, monitoring by period.
+- [references/validation.md](references/validation.md): discrimination with intervals, master scale, calibration tests, PSI/CSI, Train-vs-OOT comparison, monitoring by period.
 - [references/strategy.md](references/strategy.md): cut-offs with loss and revenue, EMP, swap sets, policy rules.
 - [references/portfolio.md](references/portfolio.md): transition matrices, vintages, lifetime PD, IFRS 9 staging and ECL, IRB capital, LGD.
 - [references/features.md](references/features.md): point-in-time window and panel features, `FeatureSpec`.
+- [references/reporting.md](references/reporting.md): styled Excel workbooks, multi-block sheets, scorecard and monitoring reports, chart embedding.
 
 ## Judgment calls that kivi cannot make for you
 
