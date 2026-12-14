@@ -23,8 +23,8 @@ def leaked(module, api=()):
 
 
 def test_every_public_module_is_checked():
-    assert len(PUBLIC) == 21
-    assert "binning" in PUBLIC and "datasets" in PUBLIC
+    assert len(PUBLIC) == 22
+    assert "binning" in PUBLIC and "datasets" in PUBLIC and "excel" in PUBLIC
 
 
 @pytest.mark.parametrize("name", PUBLIC)

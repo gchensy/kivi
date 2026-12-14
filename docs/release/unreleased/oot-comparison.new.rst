@@ -1,0 +1,2 @@
+* Added :func:`~kivi.stability.comparison_table` to compare a reference sample and a current sample side by side across the same discrete groups or score bands, reporting counts, smoothed shares, share differences and PSI, and when both targets are provided also event counts, event rates, WOE, IV contributions, lift and their changes.
+* Added :func:`~kivi.plotting.comparison_chart` to draw reference and current bin shares as side-by-side bars alongside ``event_rate``, ``woe`` or ``lift`` curves on a second y-axis.

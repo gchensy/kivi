@@ -30,8 +30,11 @@ from . import _validation
 __all__ = ["FeatureSpec", "panel_features", "window_features"]
 
 _FORMAT = "kivi.FeatureSpec"
-# The newest version of the JSON format that from_dict reads and to_dict writes.
-_FORMAT_VERSION = 1
+# The newest version that from_dict reads. to_dict writes the lowest version that holds a
+# specification: 2 when an event group uses the "all" window or the "days_since_first"
+# aggregation, and 1 otherwise, so that every specification that needs no newer feature stays
+# readable by earlier versions of kivi.
+_FORMAT_VERSION = 2
 _AGGREGATIONS = (
     "count",
     "sum",
@@ -42,6 +45,7 @@ _AGGREGATIONS = (
     "nunique",
     "first",
     "last",
+    "days_since_first",
     "days_since_last",
 )
 # Aggregations of the values themselves, which must therefore be numbers.
@@ -49,6 +53,7 @@ _NUMERIC = ("sum", "mean", "min", "max", "std", "first", "last")
 # Aggregations that reduce every value of a window rather than two cumulative sums.
 _REDUCED = ("min", "max", "std", "nunique")
 _DEFAULT_WINDOWS = ("3M", "6M", "12M")
+_ALL_WINDOW = "all"
 _BOUND = re.compile(r"([1-9][0-9]*)([MD])")
 _GROUP_KEYS = ("table", "time", "windows", "aggregations", "closed", "prefix")
 _DEFAULT_TABLE = "events"
@@ -62,13 +67,14 @@ _NANOSECONDS_PER_DAY = 86_400 * 10**9
 class _Window(typing.NamedTuple):
     """A window: its definition, its label in column names and its two bounds.
 
-    A bound is a number of months or days before the observation time, and
-    an ``end`` of None is the observation time itself.
+    A bound is a number of months or days before the observation time; a
+    ``start`` of None is the beginning of the entity's history and an
+    ``end`` of None is the observation time itself.
     """
 
     definition: str | tuple[str, str]
     label: str
-    start: tuple[int, str]
+    start: tuple[int, str] | None
     end: tuple[int, str] | None
 
 
@@ -140,7 +146,7 @@ def window_features(
     closed: typing.Literal["left", "right"] = "left",
     prefix: str = "",
 ) -> pd.DataFrame:
-    """Aggregate the events of each entity over windows before an observation time.
+    r"""Aggregate the events of each entity over windows before an observation time.
 
     For each row of `observations`, an entity and a time :math:`t`, every
     window collects the events of that entity in an interval that ends at
@@ -171,8 +177,9 @@ def window_features(
         datetime dtype, tz-naive or in the time zone of `time`.
     windows : sequence, default ("3M", "6M", "12M")
         Windows before the observation time. ``"3M"`` is the last three
-        calendar months and ``"90D"`` the last 90 days. A pair such as
-        ``("6M", "3M")`` is the earlier period from six to three months
+        calendar months, ``"90D"`` the last 90 days and ``"all"`` every
+        event before the observation time with no lower bound. A pair such
+        as ``("6M", "3M")`` is the earlier period from six to three months
         before the observation time; its two bounds must have the same unit
         and the first must be further back. A pair is one window only as an
         item of the list, as in ``windows=[("6M", "3M")]``:
@@ -181,9 +188,9 @@ def window_features(
         The aggregations of each column of `events`, such as
         ``{"amount": ["count", "sum", "max"]}``, among ``"count"``,
         ``"sum"``, ``"mean"``, ``"min"``, ``"max"``, ``"std"``,
-        ``"nunique"``, ``"first"``, ``"last"`` and ``"days_since_last"``;
-        see the Notes. By default, only the number of events of each window
-        is computed.
+        ``"nunique"``, ``"first"``, ``"last"``, ``"days_since_first"`` and
+        ``"days_since_last"``; see the Notes. By default, only the number of
+        events of each window is computed.
     ratios : sequence of pairs of str, optional
         Ratios of two features, each a pair of column names of the result
         such as ``("amount_sum_3m", "amount_sum_12m")``. A ratio of a recent
@@ -191,12 +198,12 @@ def window_features(
         "amount_sum_6m_3m")``, measures the change from one period to the
         next.
     closed : {"left", "right"}, default "left"
-        ``"left"`` takes the windows as :math:`[t - k, t)`, without the
-        events at the observation time. ``"right"`` takes them as
-        :math:`(t - k, t]`, for events that are known at their own time,
-        such as balances at the end of a day; whether they are known at the
-        observation time is the caller's judgment. A pair of windows is
-        closed on the same side.
+        ``"left"`` takes the windows as :math:`[t - k, t)` and ``"all"`` as
+        :math:`(-\infty, t)`, without the events at the observation time.
+        ``"right"`` takes them as :math:`(t - k, t]` and :math:`(-\infty, t]`,
+        for events that are known at their own time, such as balances at the
+        end of a day; whether they are known at the observation time is the
+        caller's judgment. A pair of windows is closed on the same side.
     prefix : str, default ""
         Text put in front of every column name, as given, such as
         ``"cash_"`` for the features of cash withdrawals. Ratios name columns
@@ -229,9 +236,9 @@ def window_features(
         one time zone. Also if a window, an aggregation, a ratio, `closed`
         or `prefix` is invalid or repeated, if `aggregations` names a column
         that `events` lacks, if a column with an aggregation other than
-        ``count``, ``nunique`` and ``days_since_last`` holds values that are
-        not numbers or are infinite, or if two columns of the result would
-        have one name.
+        ``count``, ``nunique``, ``days_since_first`` and ``days_since_last``
+        holds values that are not numbers or are infinite, or if two columns
+        of the result would have one name.
 
     See Also
     --------
@@ -245,6 +252,8 @@ def window_features(
     the observation time, as ``pandas.DateOffset(months=k)`` counts them:
     one month before 31 March is 29 February in a leap year, and the time
     of day is kept. A window of :math:`k` days starts :math:`k` days before.
+    The window ``"all"`` has no lower bound and takes every event before the
+    observation time, or at or before it with ``closed="right"``.
     With time zones, the bounds are computed on the local calendar and the
     events compared as instants. A bound that falls into the hour skipped
     when clocks go forward moves to the end of that hour, and one in the
@@ -263,17 +272,17 @@ def window_features(
     * ``nunique``: the number of distinct values;
     * ``first`` and ``last``: the value of the earliest and of the latest
       event;
-    * ``days_since_last``: the days from the latest event to the
-      observation time.
+    * ``days_since_first`` and ``days_since_last``: the days from the
+      earliest and from the latest event to the observation time.
 
     ``std`` is NaN for fewer than two values. ``first`` and ``last`` take
     events of one time in the order of the rows of `events`.
-    ``days_since_last`` counts fractions of a day, so an event twelve hours
-    before the observation is 0.5 days old; for a pair of windows it is
-    still measured from the observation time. It is the time that has
-    passed, so with a time zone it can differ by the hour that clocks change
-    from the local calendar days that windows such as ``"90D"`` count.
-    ``count``, ``nunique`` and
+    ``days_since_first`` and ``days_since_last`` count fractions of a day,
+    so an event twelve hours before the observation is 0.5 days old; for a
+    pair of windows both are still measured from the observation time. They
+    are the time that has passed, so with a time zone they can differ by the
+    hour that clocks change from the local calendar days that windows such as
+    ``"90D"`` count. ``count``, ``nunique``, ``days_since_first`` and
     ``days_since_last`` take columns of any dtype, such as the type of a
     merchant; the other aggregations need numbers, and booleans count as 0
     and 1. A ratio is NaN where its denominator is 0 or NaN.
@@ -281,10 +290,11 @@ def window_features(
     Entities of `observations` without events get the values of empty
     windows, and events of entities that `observations` lacks are ignored.
     The events are sorted once, and the bounds of every window are found by
-    binary search. Counts, sums, means, first and last values and
-    ``days_since_last`` then take a time that grows with the number of rows
-    of the two tables, and a sum adds only values inside its window, so a
-    large earlier value does not round away the small ones in it.
+    binary search. Counts, sums, means, first and last values,
+    ``days_since_first`` and ``days_since_last`` then take a time that grows
+    with the number of rows of the two tables, and a sum adds only values
+    inside its window, so a large earlier value does not round away the small
+    ones in it.
     ``min``, ``max``, ``std`` and ``nunique`` visit each event once for every
     window that contains it, so their time grows with the events of all
     windows together; they are expanded a bounded number at a time, so
@@ -333,6 +343,18 @@ def window_features(
     ... )
     >>> list(two.columns)
     ['events_3m', 'events_1m']
+
+    ``"all"`` covers the full history before the observation date, and
+    ``"days_since_first"`` measures the days from the earliest event:
+
+    >>> window_features(
+    ...     events, observations, id="customer", time="time", observation_time="date",
+    ...     windows=["all"], aggregations={"amount": ["days_since_first", "days_since_last"]},
+    ... )
+       events_all  amount_days_since_first_all  amount_days_since_last_all
+    0           2                         76.0                        29.0
+    1           1                         50.0                        50.0
+    2           0                          NaN                         NaN
     """
     group = _checked_group(
         table=_DEFAULT_TABLE,
@@ -572,8 +594,9 @@ class FeatureSpec:
     Attributes
     ----------
     FORMAT_VERSION : int
-        Version of the JSON format that `to_json` writes and the newest
-        that `from_json` reads.
+        Newest version of the JSON format, which `from_json` reads and
+        `to_json` writes for a specification that uses the ``"all"`` window
+        or the ``"days_since_first"`` aggregation.
 
     Raises
     ------
@@ -685,6 +708,44 @@ class FeatureSpec:
         object.__setattr__(self, "_panel_groups", panel_groups)
         object.__setattr__(self, "_ratios", ratios)
         object.__setattr__(self, "_features", features)
+
+    @property
+    def format_version(self) -> int:
+        """Version of the JSON format that `to_json` writes.
+
+        Version 2 adds the ``"all"`` window and the ``"days_since_first"``
+        aggregation to version 1. `to_json` writes the lowest version that
+        holds the specification, which earlier versions of kivi read as
+        well: version 2 when an event group uses ``"all"`` or
+        ``"days_since_first"``, and version 1 otherwise. `FORMAT_VERSION` is
+        the newest version.
+
+        See Also
+        --------
+        to_json : Write the specification.
+
+        Examples
+        --------
+        >>> from kivi.features import FeatureSpec
+        >>> FeatureSpec(
+        ...     id="customer", observation_time="date", events=[{"time": "time"}]
+        ... ).format_version
+        1
+        >>> FeatureSpec(
+        ...     id="customer",
+        ...     observation_time="date",
+        ...     events=[{"time": "time", "windows": ["all"]}],
+        ... ).format_version
+        2
+        """
+        groups: tuple[_Group, ...] = self.__dict__["_groups"]
+        if any(
+            any(window.start is None for window in group.windows)
+            or any("days_since_first" in names for names in group.aggregations.values())
+            for group in groups
+        ):
+            return 2
+        return 1
 
     def __repr__(self) -> str:
         """Name the columns that `compute` returns."""
@@ -898,7 +959,7 @@ class FeatureSpec:
             )
         return {
             "format": _FORMAT,
-            "format_version": _FORMAT_VERSION,
+            "format_version": self.format_version,
             "kivi_version": self.kivi_version,
             "id": self.id,
             "observation_time": self.observation_time,
@@ -941,8 +1002,9 @@ class FeatureSpec:
         ------
         ValueError
             If `data` is not a kivi feature specification, has a
-            ``format_version`` newer than this version of kivi reads, lacks a
-            key or has an unknown one, or holds an invalid value.
+            ``format_version`` newer than this version of kivi reads or too
+            old for its contents, lacks a key or has an unknown one, or
+            holds an invalid value.
 
         See Also
         --------
@@ -997,7 +1059,7 @@ class FeatureSpec:
             if not isinstance(entry, abc.Mapping):
                 raise ValueError(f"{where} must be a mapping, got {type(entry).__name__}")
             _check_keys(entry, set(_PANEL_KEYS), where)
-        return cls(
+        spec = cls(
             id=data["id"],
             observation_time=data["observation_time"],
             events=groups,
@@ -1005,6 +1067,12 @@ class FeatureSpec:
             panel=panels,
             kivi_version=data["kivi_version"],
         )
+        if spec.format_version > version:
+            raise ValueError(
+                f"format_version {version} cannot hold 'all' windows or 'days_since_first' "
+                f"aggregations; use format_version {spec.format_version}"
+            )
+        return spec
 
     def to_json(self, *, indent: int | None = None) -> str:
         """Return the feature specification as JSON text.
@@ -1227,7 +1295,9 @@ def _checked_windows(
 
 def _checked_window(window: object, argument: str, months_only: bool) -> _Window:
     if isinstance(window, str):
-        start = _bound(window, argument, months_only)
+        if not months_only and window == _ALL_WINDOW:
+            return _Window(_ALL_WINDOW, _ALL_WINDOW, None, None)
+        start = _bound(window, argument, months_only, allow_all=not months_only)
         return _Window(str(window), _bound_label(start), start, None)
     if (
         isinstance(window, (list, tuple))
@@ -1250,7 +1320,9 @@ def _checked_window(window: object, argument: str, months_only: bool) -> _Window
     )
 
 
-def _bound(text: str, argument: str, months_only: bool) -> tuple[int, str]:
+def _bound(
+    text: str, argument: str, months_only: bool, *, allow_all: bool = False
+) -> tuple[int, str]:
     match = _BOUND.fullmatch(text)
     if months_only and (match is None or match[2] != "M"):
         raise ValueError(
@@ -1258,8 +1330,9 @@ def _bound(text: str, argument: str, months_only: bool) -> tuple[int, str]:
             f"{_validation.shown(text)}"
         )
     if match is None:
+        extra = " or be 'all'" if allow_all else ""
         raise ValueError(
-            f"{argument} must count months or days such as '3M' or '90D', got "
+            f"{argument} must count months or days such as '3M' or '90D'{extra}, got "
             f"{_validation.shown(text)}"
         )
     return int(match[1]), match[2]
@@ -1561,7 +1634,11 @@ def _group_values(
     }
     result: dict[str, npt.NDArray[typing.Any]] = {}
     for window in group.windows:
-        start, end = position(window.start), position(window.end)
+        if window.start is None:
+            start = np.where(targets >= 0, np.searchsorted(keys, targets * width), 0)
+        else:
+            start = position(window.start)
+        end = position(window.end)
         label = window.label
         result[f"{group.prefix}events_{label}"] = (end - start).astype(np.int64)
         reduced = []
@@ -1678,15 +1755,14 @@ class _ColumnValues:
             return np.divide(sums, count, out=np.full(len(sums), np.nan), where=count > 0)
         result = np.full(len(start), np.nan)
         has = count > 0
-        if name == "first":
+        if name in ("first", "days_since_first"):
             rows = self.kept[before[has]]
-            result[has] = self.numbers[rows]
         else:
             rows = self.kept[until[has] - 1]
-            if name == "last":
-                result[has] = self.numbers[rows]
-            else:
-                result[has] = (instants[has] - times[rows]) / _NANOSECONDS_PER_DAY
+        if name in ("first", "last"):
+            result[has] = self.numbers[rows]
+        else:
+            result[has] = (instants[has] - times[rows]) / _NANOSECONDS_PER_DAY
         return result
 
     def reduce(
@@ -1777,7 +1853,8 @@ def _numbers(values: pd.Series, column: str, where: str) -> npt.NDArray[np.float
         )
     except ValueError as error:
         raise ValueError(
-            f"{error}; only count, nunique and days_since_last take values other than numbers"
+            f"{error}; only count, nunique, days_since_first and days_since_last take values "
+            "other than numbers"
         ) from None
     infinite = np.isinf(numbers)
     if infinite.any():
@@ -2020,7 +2097,7 @@ def _panel_values(
     result: dict[str, typing.Any] = {}
     prefix = group.prefix
     for window in group.windows:
-        start = position(window.start[0])
+        start = position(typing.cast(tuple[int, str], window.start)[0])
         end = position(0 if window.end is None else window.end[0])
         label = window.label
         result[f"{prefix}months_{label}"] = (end - start).astype(np.int64)

@@ -18,6 +18,7 @@ See :doc:`/user_guide/plotting` for examples on the bundled data.
    calibration_chart
    cutoff_chart
    psi_chart
+   comparison_chart
    monitoring_chart
    vintage_chart
    survival_chart
@@ -43,6 +44,8 @@ See :doc:`/user_guide/plotting` for examples on the bundled data.
 .. autofunction:: cutoff_chart
 
 .. autofunction:: psi_chart
+
+.. autofunction:: comparison_chart
 
 .. autofunction:: monitoring_chart
 

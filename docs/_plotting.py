@@ -56,12 +56,13 @@ from kivi.lgd import lgd_table, workout_lgd
 from kivi.lifetime import convert_pd, survival_table, transition_pd
 from kivi.metrics import delong_test, gains_table, gini, roc_table
 from kivi.monitoring import monitoring_table, stability_table
+from kivi.plotting import comparison_chart
 from kivi.reject_inference import fuzzy_augmentation
 from kivi.rules import rule_set_table
 from kivi.scorecard import ScorecardSpec
 from kivi.selection import correlation_filter, logistic_regression, selection_path
 from kivi.spec import fit_spec
-from kivi.stability import psi_table
+from kivi.stability import comparison_table, psi_table
 from kivi.strategy import cutoff_table, expected_loss
 from kivi.univariate import profile_table
 from kivi.vintage import default_rate_table, transition_matrix, vintage_table
@@ -1598,6 +1599,21 @@ def monthly_psi(data: pd.DataFrame, reference: pd.DataFrame, column: str = "age"
 def figure_psi_monitor():
     data, reference, _ = _samples()
     return psi_monitor(*monthly_psi(data, reference))
+
+
+def figure_comparison():
+    _, development, monitoring = _samples()
+    age_edges = np.array([-np.inf, 25, 35, 45, 55, 65, np.inf])
+    table = comparison_table(
+        pd.cut(development["age"], age_edges),
+        pd.cut(monitoring["age"], age_edges),
+        development["target"],
+        monitoring["target"],
+    )
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.0), layout="constrained")
+    comparison_chart(table, ax=left)
+    comparison_chart(table, metric="woe", ax=right)
+    return fig
 
 
 def _woe_score_samples():

@@ -18,5 +18,5 @@ See :doc:`/user_guide/features` for examples and the rules of the windows.
 .. autofunction:: panel_features
 
 .. autoclass:: FeatureSpec
-   :members: columns, compute, to_dict, from_dict, to_json, from_json
+   :members: columns, format_version, compute, to_dict, from_dict, to_json, from_json
    :member-order: bysource

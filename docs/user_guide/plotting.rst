@@ -1,7 +1,7 @@
 Charts
 ======
 
-A risk report shows its tables as charts: the event rate of each bin, the ROC curve of a score, the shares that moved since development. :mod:`kivi.plotting` draws the result tables of the other modules with matplotlib, one function per table: :func:`~kivi.plotting.woe_chart` for a WOE table, :func:`~kivi.plotting.correlation_chart` for a correlation matrix, :func:`~kivi.plotting.roc_chart` and :func:`~kivi.plotting.precision_recall_chart` for a ROC table, :func:`~kivi.plotting.gains_chart` for a gains table, :func:`~kivi.plotting.distribution_chart` for the events and non-events of a gains or WOE table, :func:`~kivi.plotting.calibration_chart` for a calibration table, :func:`~kivi.plotting.cutoff_chart` for a cut-off table, :func:`~kivi.plotting.psi_chart` for a PSI table, :func:`~kivi.plotting.monitoring_chart` for a monitoring report, :func:`~kivi.plotting.vintage_chart` for a vintage table, :func:`~kivi.plotting.survival_chart` for a survival table, :func:`~kivi.plotting.transition_chart` for a transition matrix, :func:`~kivi.plotting.rule_set_chart` for a rule set table, :func:`~kivi.plotting.profit_chart` for a cut-off table with revenue and loss, and :func:`~kivi.plotting.lgd_chart` for an LGD table.
+A risk report shows its tables as charts: the event rate of each bin, the ROC curve of a score, the shares that moved since development. :mod:`kivi.plotting` draws the result tables of the other modules with matplotlib, one function per table: :func:`~kivi.plotting.woe_chart` for a WOE table, :func:`~kivi.plotting.correlation_chart` for a correlation matrix, :func:`~kivi.plotting.roc_chart` and :func:`~kivi.plotting.precision_recall_chart` for a ROC table, :func:`~kivi.plotting.gains_chart` for a gains table, :func:`~kivi.plotting.distribution_chart` for the events and non-events of a gains or WOE table, :func:`~kivi.plotting.calibration_chart` for a calibration table, :func:`~kivi.plotting.cutoff_chart` for a cut-off table, :func:`~kivi.plotting.psi_chart` for a PSI table, :func:`~kivi.plotting.comparison_chart` for a sample comparison table, :func:`~kivi.plotting.monitoring_chart` for a monitoring report, :func:`~kivi.plotting.vintage_chart` for a vintage table, :func:`~kivi.plotting.survival_chart` for a survival table, :func:`~kivi.plotting.transition_chart` for a transition matrix, :func:`~kivi.plotting.rule_set_chart` for a rule set table, :func:`~kivi.plotting.profit_chart` for a cut-off table with revenue and loss, and :func:`~kivi.plotting.lgd_chart` for an LGD table.
 
 The charts draw the tables of the earlier guides, from :doc:`woe_iv` to :doc:`lifetime`, so this page comes last in the user guide.
 
@@ -38,7 +38,7 @@ b            0.4    0.250000
 c            0.3    0.666667
 NaN          0.1    0.000000
 
-:func:`~kivi.plotting.woe_chart` is the one chart with two y-axes, and so the one that returns two Axes: one for the bars, with the left y-axis, and one for the line, which shares the x-axis of the bars and has a y-axis of its own on the right. The bars are the ``total_share`` column, the line is the ``event_rate`` column, the tick labels are the groups of the index, and the legend gives the sum of the ``iv`` column:
+:func:`~kivi.plotting.woe_chart` has two y-axes, and like :func:`~kivi.plotting.comparison_chart` it returns two Axes: one for the bars, with the left y-axis, and one for the line, which shares the x-axis of the bars and has a y-axis of its own on the right. The bars are the ``total_share`` column, the line is the ``event_rate`` column, the tick labels are the groups of the index, and the legend gives the sum of the ``iv`` column:
 
 >>> bars, line = woe_chart(table)
 >>> [bar.get_height() for bar in bars.patches] == table["total_share"].tolist()
@@ -76,13 +76,13 @@ True
 >>> len(figure.axes)
 4
 
-Each function returns the Axes it drew on, ``ax`` when it is given, so that titles, limits and labels can be changed afterwards with matplotlib, as in ``right.set_title("woe")``. :func:`~kivi.plotting.woe_chart` returns the Axes of the bars and that of the line, which is why the figure above has four Axes.
+Each function returns the Axes it drew on, ``ax`` when it is given, so that titles, limits and labels can be changed afterwards with matplotlib, as in ``right.set_title("woe")``. :func:`~kivi.plotting.woe_chart` and :func:`~kivi.plotting.comparison_chart` return the Axes of the bars and that of the lines, which is why the figure above has four Axes.
 
 The functions never call ``matplotlib.pyplot.show``, never change ``matplotlib.rcParams`` and never modify the table. Save a figure with ``figure.savefig("woe.png")``, or show it with ``plt.show()`` outside a notebook. The curves that can be compared on one ``ax``, those of :func:`~kivi.plotting.roc_chart`, :func:`~kivi.plotting.precision_recall_chart`, :func:`~kivi.plotting.gains_chart`, :func:`~kivi.plotting.calibration_chart`, :func:`~kivi.plotting.cutoff_chart`, :func:`~kivi.plotting.profit_chart`, :func:`~kivi.plotting.survival_chart` and :func:`~kivi.plotting.monitoring_chart`, take the next color of the Axes' color cycle. The other charts use fixed colors. Fonts, grids and spines follow the active matplotlib style, so a style set with ``plt.style.context`` applies to the charts drawn inside it.
 
 Text inside a chart is limited to column names, such as ``total_share`` and ``event_rate``, and data values, such as the group labels and the IV. Each axis is labeled with the columns it shows, or with the name of the index for the groups and periods. The same chart therefore suits a report in any language; add titles in the language of the report.
 
-Legends are placed so that they cover no data: :func:`~kivi.plotting.woe_chart`, :func:`~kivi.plotting.distribution_chart` and :func:`~kivi.plotting.psi_chart` leave room for theirs at the top of the Axes, and :func:`~kivi.plotting.vintage_chart` and :func:`~kivi.plotting.monitoring_chart` put theirs to the right of the Axes.
+Legends are placed so that they cover no data: :func:`~kivi.plotting.woe_chart`, :func:`~kivi.plotting.distribution_chart`, :func:`~kivi.plotting.psi_chart` and :func:`~kivi.plotting.comparison_chart` leave room for theirs at the top of the Axes, and :func:`~kivi.plotting.vintage_chart` and :func:`~kivi.plotting.monitoring_chart` put theirs to the right of the Axes.
 
 WOE and event rate
 ------------------
@@ -360,6 +360,42 @@ Population stability
    psi_chart(psi_table(reference["age"], single["age"]))
 
 The groups whose bars differ most contribute most of the PSI, which the legend gives for the whole table.
+
+Sample comparison
+-----------------
+
+:func:`~kivi.plotting.comparison_chart` draws a :func:`~kivi.stability.comparison_table` computed with both targets: pairs of bars on the left axis for ``reference_share`` and ``current_share``, and two lines on the right axis comparing ``event_rate``, ``woe`` or ``lift`` across the same groups. Like :func:`~kivi.plotting.woe_chart`, it returns the pair of Axes of the bars and the lines:
+
+>>> from kivi.plotting import comparison_chart
+>>> from kivi.stability import comparison_table
+>>> validation_groups = spec.cut(validation[columns])
+>>> compared = comparison_table(
+...     reference["age"], validation_groups["age"], development["target"], validation["target"]
+... )
+>>> bars, line = comparison_chart(compared)
+>>> line.get_legend().get_title().get_text()
+'psi = 0.002'
+>>> bars, line = comparison_chart(compared, metric="woe")
+>>> line.get_ylabel()
+'reference_woe, current_woe'
+
+.. plot::
+   :context: close-figs
+   :alt: Reference and current shares of five age bins as bars, with their event rates on the left and WOE on the right
+   :caption: Left: development and validation shares and event rates of the five age bins. Right: the same shares with ``metric="woe"`` and the dotted zero line.
+
+   import matplotlib.pyplot as plt
+   from kivi.plotting import comparison_chart
+   from kivi.stability import comparison_table
+   validation_groups = spec.cut(validation[columns])
+   compared = comparison_table(
+       reference["age"], validation_groups["age"], development["target"], validation["target"]
+   )
+   figure, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.0), layout="constrained")
+   comparison_chart(compared, ax=left)
+   comparison_chart(compared, metric="woe", ax=right)
+
+Pass ``metric="lift"`` to plot the lift curves with a dotted baseline at 1. For a comparison table computed without targets, pass it to :func:`~kivi.plotting.psi_chart`.
 
 Monitoring
 ----------

@@ -95,6 +95,28 @@ CASES = {
     "woe": (woe.woe, {"event_counts": WEIGHTS, "non_event_counts": VALUES}, {}),
     "iv": (woe.iv, {"event_counts": WEIGHTS, "non_event_counts": VALUES}, {}),
     "psi": (stability.psi, {"reference_counts": WEIGHTS, "current_counts": VALUES}, {}),
+    "comparison_table-reference": (
+        lambda reference, reference_target, reference_weights: stability.comparison_table(
+            reference,
+            GROUPS,
+            reference_target,
+            TARGET,
+            reference_weights=reference_weights,
+        ),
+        {"reference": GROUPS, "reference_target": TARGET, "reference_weights": WEIGHTS},
+        {},
+    ),
+    "comparison_table-current": (
+        lambda current, current_target, current_weights: stability.comparison_table(
+            GROUPS,
+            current,
+            TARGET,
+            current_target,
+            current_weights=current_weights,
+        ),
+        {"current": GROUPS, "current_target": TARGET, "current_weights": WEIGHTS},
+        {},
+    ),
     "roc_auc": (metrics.roc_auc, {"score": SCORE, "target": TARGET, "weights": WEIGHTS}, {}),
     "gini": (metrics.gini, {"score": SCORE, "target": TARGET, "weights": WEIGHTS}, {}),
     "ks": (metrics.ks, {"score": SCORE, "target": TARGET, "weights": WEIGHTS}, {}),
@@ -576,6 +598,9 @@ SMOOTHED = {
     "iv": lambda smoothing: woe.iv([0, 2, 3], [3, 1, 0], smoothing=smoothing),
     "psi_table": lambda smoothing: stability.psi_table(GROUPS[:4], GROUPS[4:], smoothing=smoothing),
     "psi": lambda smoothing: stability.psi([0, 2, 3], [3, 1, 0], smoothing=smoothing),
+    "comparison_table": lambda smoothing: stability.comparison_table(
+        GROUPS[:4], GROUPS[4:], TARGET[:4], TARGET[4:], smoothing=smoothing
+    ),
     "chimerge_groups": lambda smoothing: binning.chimerge_groups(
         GROUPS, TARGET, smoothing=smoothing
     ),
@@ -868,6 +893,9 @@ def _option_cases():
         "woe_transform-unseen": lambda o: woe.woe_transform(["c"], table, unseen=o),
         "psi-smoothing": lambda o: stability.psi([1, 2], [2, 1], smoothing=o),
         "psi_table-smoothing": lambda o: stability.psi_table(GROUPS, GROUPS, smoothing=o),
+        "comparison_table-smoothing": lambda o: stability.comparison_table(
+            GROUPS, GROUPS, smoothing=o
+        ),
         "csi_table-unseen_points": lambda o: stability.csi_table(
             GROUPS, GROUPS, pd.Series({"a": 1.0, "b": 2.0}), unseen_points=o
         ),

@@ -1,7 +1,7 @@
 User guide
 ==========
 
-The user guide follows the steps of a credit risk model in the order of a project: compute features of the applicants from their transactions and repayment histories, profile and bin the candidate variables, encode them with WOE, select the variables and fit the model, infer the outcomes of rejected applicants, scale the model to a scorecard, or weigh the factors of an expert scorecard where there are too few defaults to fit one, evaluate and calibrate it, estimate the loss given default and the exposure at default of its loans, set the cut-offs and the policy rules, save the binning and the scorecard for production, monitor the model period by period, validate it as supervisors ask of internal rating models, compute the regulatory capital that its PDs require, follow the loans that it approves from their repayment schedules, and estimate their lifetime PDs and expected credit loss under IFRS 9. :doc:`plotting` draws the tables of every step. :doc:`risk_workflow` runs the steps from the profile to the stability report on the bundled data, leaving out the features of event data and reject inference, and the :doc:`/tutorial/index` follows a whole project from the first applications to the loss allowance.
+The user guide follows the steps of a credit risk model in the order of a project: compute features of the applicants from their transactions and repayment histories, profile and bin the candidate variables, encode them with WOE, select the variables and fit the model, infer the outcomes of rejected applicants, scale the model to a scorecard, or weigh the factors of an expert scorecard where there are too few defaults to fit one, evaluate and calibrate it, estimate the loss given default and the exposure at default of its loans, set the cut-offs and the policy rules, save the binning and the scorecard for production, monitor the model period by period, validate it as supervisors ask of internal rating models, compute the regulatory capital that its PDs require, follow the loans that it approves from their repayment schedules, and estimate their lifetime PDs and expected credit loss under IFRS 9. :doc:`plotting` draws the tables of every step, and :doc:`excel` exports formatted ``.xlsx`` workbooks and multi-sheet scorecard and monitoring reports. :doc:`risk_workflow` runs the steps from the profile to the stability report on the bundled data, leaving out the features of event data and reject inference, and the :doc:`/tutorial/index` follows a whole project from the first applications to the loss allowance.
 
 kivi keeps fitting and applying apart. Bin edges, category groupings, WOE tables, master scales and cut-offs are fitted on the development sample and then applied unchanged to every later sample, so that counts and rates stay comparable. The tables take the groups as they are, so category labels can be passed directly.
 
@@ -142,6 +142,12 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
 
       Draw WOE tables, ROC, precision-recall and gains curves, the distributions of events and non-events, calibration, cut-offs and their profit, PSI, monitoring reports, vintage and survival curves, transition matrices, the decision waterfall of a rule set and LGDs by group with matplotlib.
 
+   .. grid-item-card:: Excel export
+      :link: excel
+      :link-type: doc
+
+      Export kivi tables, binning and scorecard specifications, and matplotlib charts to deterministic formatted ``.xlsx`` workbooks with automatic semantic formats, conditional formatting, CJK-aware column widths and multi-sheet scorecard and monitoring templates.
+
    .. grid-item-card:: Example data
       :link: datasets
       :link-type: doc
@@ -174,4 +180,5 @@ Every function follows the rules of :doc:`/api/conventions`, such as the order o
    vintage
    lifetime
    plotting
+   excel
    *

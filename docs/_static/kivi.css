@@ -100,8 +100,8 @@ div.highlight,
   margin-bottom: 0;
 }
 
-/* Home page. */
-.bd-article-container:has(.kivi-home) {
+/* Home page; the theme limits .bd-main .bd-content .bd-article-container to 60em. */
+.bd-main .bd-content .bd-article-container:has(.kivi-home) {
   max-width: 70rem;
 }
 
@@ -111,14 +111,20 @@ div.highlight,
   line-height: 1.12;
   letter-spacing: -0.02em;
   max-width: 22ch;
+  text-wrap: balance;
+}
+
+/* A CJK character is about two ch wide, so 22ch would break a Chinese title early. */
+html[lang^="zh"] .kivi-home > h1 {
+  max-width: none;
 }
 
 .kivi-home > h1 .headerlink {
   display: none;
 }
 
-.kivi-home > h2 {
-  margin-top: 3rem;
+.kivi-home > section > h2 {
+  margin-top: 3.5rem;
   font-size: 1.6rem;
 }
 
@@ -153,6 +159,41 @@ div.highlight,
 .kivi-showcase div.highlight {
   background: radial-gradient(circle at top right, var(--kivi-hero-glow), transparent 60%),
     var(--pst-color-surface);
+}
+
+.kivi-showcase div[class*="highlight-"],
+.kivi-showcase figure {
+  margin: 0;
+}
+
+/* Links from a step on the home page to its guides, drawn as pills. */
+.bd-content ul.kivi-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-content ul.kivi-guides > li,
+.bd-content ul.kivi-guides > li > p {
+  margin: 0;
+}
+
+.bd-content ul.kivi-guides a {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.bd-content ul.kivi-guides a:hover {
+  border-color: var(--pst-color-primary);
+  background: var(--pst-color-primary-bg);
 }
 
 /* Numbered workflow steps. */

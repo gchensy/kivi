@@ -62,7 +62,7 @@ The result has one row per application, on the index of ``applications``, so it 
 Windows
 -------
 
-``windows`` lists the windows as strings: ``"3M"`` for three calendar months and ``"90D"`` for 90 days. The default is ``("3M", "6M", "12M")``. A pair such as ``("3M", "1M")`` is the period from three months to one month before the observation; its bounds must have the same unit, and the first must reach further back. In the column names the windows are written in lower case, such as ``3m``, ``90d`` and ``3m_1m``:
+``windows`` lists the windows as strings: ``"3M"`` for three calendar months, ``"90D"`` for 90 days and ``"all"`` for every event before the observation time with no lower bound. The default is ``("3M", "6M", "12M")``. A pair such as ``("3M", "1M")`` is the period from three months to one month before the observation; its bounds must have the same unit, and the first must reach further back (``"all"`` cannot be part of a pair). In the column names the windows are written in lower case, such as ``3m``, ``90d``, ``3m_1m`` and ``all``:
 
 >>> window_features(
 ...     events, applications, **keys,
@@ -73,7 +73,16 @@ Windows
 1           2            65.0             1              50.0
 2           0             0.0             0               0.0
 
-Thirty days before 31 March is 1 March, so the withdrawal of 29 February is outside the window ``30d`` but inside ``1m``. The window ``3m_1m`` ends where ``1m`` begins, so the two together are the window ``3m``.
+Thirty days before 31 March is 1 March, so the withdrawal of 29 February is outside the window ``30d`` but inside ``1m``. The window ``3m_1m`` ends where ``1m`` begins, so the two together are the window ``3m``. The window ``"all"`` keeps every earlier event, including customer ``a``'s payment of 300 in November, while still leaving out the payment on the application date:
+
+>>> window_features(
+...     events, applications, **keys,
+...     windows=["3M", "all"], aggregations={"amount": ["sum"]},
+... )
+   events_3m  amount_sum_3m  events_all  amount_sum_all
+0          3          250.0           4           550.0
+1          3          115.0           3           115.0
+2          0            0.0           0             0.0
 
 .. note::
 
@@ -82,7 +91,7 @@ Thirty days before 31 March is 1 March, so the withdrawal of 29 February is outs
    >>> list(window_features(events, applications, **keys, windows=("3M", "1M")).columns)
    ['events_3m', 'events_1m']
 
-By default every window is closed on the left, :math:`[t - k, t)`. With ``closed="right"`` the windows are :math:`(t - k, t]` instead, and events at the observation time count, for events that are known at their own time, such as balances at the end of a day. Whether such an event is known at the observation time is the caller's judgment, because kivi cannot tell. Here the payment of 31 March counts, and the withdrawal on the lower bound of the window, 29 February, does not:
+By default every window is closed on the left, :math:`[t - k, t)` and :math:`(-\infty, t)` for ``"all"``. With ``closed="right"`` the windows are :math:`(t - k, t]` and :math:`(-\infty, t]` instead, and events at the observation time count, for events that are known at their own time, such as balances at the end of a day. Whether such an event is known at the observation time is the caller's judgment, because kivi cannot tell. Here the payment of 31 March counts, and the withdrawal on the lower bound of the window, 29 February, does not:
 
 >>> window_features(events, applications, **keys, windows=["1M"], closed="right")
    events_1m
@@ -125,32 +134,35 @@ Aggregations
    * - ``first``, ``last``
      - Value of the earliest and of the latest event; events of one time are taken in the order of the rows
      - NaN
-   * - ``days_since_last``
-     - Days from the latest event to the observation time, with fractions of a day
+   * - ``days_since_first``, ``days_since_last``
+     - Days from the earliest and from the latest event to the observation time, with fractions of a day
      - NaN
 
-``count``, ``nunique`` and ``days_since_last`` take columns of any dtype, such as the kind of each event; the other aggregations need numbers, and booleans count as 0 and 1, so the ``sum`` of a flag counts the events that have it. Counts are integers and all other columns floats. The table is transposed to fit the page:
+``count``, ``nunique``, ``days_since_first`` and ``days_since_last`` take columns of any dtype, such as the kind of each event; the other aggregations need numbers, and booleans count as 0 and 1, so the ``sum`` of a flag counts the events that have it. Counts are integers and all other columns floats. The table is transposed to fit the page:
 
 >>> features = window_features(
 ...     events, applications, **keys,
 ...     windows=["3M"],
 ...     aggregations={
-...         "amount": ["mean", "min", "std", "first", "last", "days_since_last"],
+...         "amount": [
+...             "mean", "min", "std", "first", "last", "days_since_first", "days_since_last"
+...         ],
 ...         "kind": ["nunique"],
 ...     },
 ... )
 >>> features.T.round(2)
-                               0      1    2
-events_3m                    3.00   3.00  0.0
-amount_mean_3m              83.33  38.33  NaN
-amount_min_3m               50.00  25.00  NaN
-amount_std_3m               35.12  12.58  NaN
-amount_first_3m            120.00  50.00  NaN
-amount_last_3m              50.00  25.00  NaN
-amount_days_since_last_3m   16.00  11.00  NaN
-kind_nunique_3m              2.00   2.00  0.0
+                                 0      1    2
+events_3m                     3.00   3.00  0.0
+amount_mean_3m               83.33  38.33  NaN
+amount_min_3m                50.00  25.00  NaN
+amount_std_3m                35.12  12.58  NaN
+amount_first_3m             120.00  50.00  NaN
+amount_last_3m               50.00  25.00  NaN
+amount_days_since_first_3m   81.00  86.00  NaN
+amount_days_since_last_3m    16.00  11.00  NaN
+kind_nunique_3m               2.00   2.00  0.0
 
-Customer ``b`` made two transactions on 20 March, a withdrawal of 40 and a payment of 25; ``last`` takes the payment, which comes later in the rows. Both are eleven days before the application. For a pair of windows ``days_since_last`` is still measured from the observation time. It is the time that has passed, so with a time zone it can differ by the hour that clocks change from the local calendar days that windows such as ``"90D"`` count.
+Customer ``b`` made two transactions on 20 March, a withdrawal of 40 and a payment of 25; ``last`` takes the payment, which comes later in the rows. Both are eleven days before the application, and customer ``b``'s earliest transaction in the window was 86 days before it. For a pair of windows both ``days_since_first`` and ``days_since_last`` are still measured from the observation time. They are the time that has passed, so with a time zone they can differ by the hour that clocks change from the local calendar days that windows such as ``"90D"`` count. Over the ``"all"`` window, ``days_since_first`` gives the customer's tenure up to the observation time.
 
 Ratios and changes
 ------------------
@@ -168,7 +180,20 @@ Ratios and changes
 1                 0.5652                    1.3000
 2                    NaN                       NaN
 
-The change from the same quarter a year earlier is the ratio of the window ``3M`` to the pair ``("15M", "12M")``, such as ``("amount_sum_3m", "amount_sum_15m_12m")``. A difference needs no option of its own: subtract the two columns with pandas.
+The change from the same quarter a year earlier is the ratio of the window ``3M`` to the pair ``("15M", "12M")``, such as ``("amount_sum_3m", "amount_sum_15m_12m")``, and the share of the last three months in the full history is ``("amount_sum_3m", "amount_sum_all")``, named ``amount_sum_3m_over_all``:
+
+>>> window_features(
+...     events, applications, **keys,
+...     windows=["3M", "all"],
+...     aggregations={"amount": ["sum"]},
+...     ratios=[("amount_sum_3m", "amount_sum_all")],
+... ).iloc[:, -1:].round(4)
+   amount_sum_3m_over_all
+0                  0.4545
+1                  1.0000
+2                     NaN
+
+A difference needs no option of its own: subtract the two columns with pandas.
 
 Filtered events
 ---------------
@@ -204,7 +229,7 @@ An entity may appear in several rows of the observations, such as one row per mo
 1          1          120.0
 2          3          250.0
 
-Three months before 29 February is 29 November, after the payment of 20 November, which therefore counts only at the end of January. One call computes the features of every date, which is how past samples are rebuilt. The events are sorted once and the bounds of every window are found by binary search, so counts, sums, means, first and last values and ``days_since_last`` take a time that grows with the number of rows of the two tables. ``min``, ``max``, ``std`` and ``nunique`` look at every event of every window instead, so their time grows with the number of observation dates of an entity times its events per window.
+Three months before 29 February is 29 November, after the payment of 20 November, which therefore counts only at the end of January. One call computes the features of every date, which is how past samples are rebuilt. The events are sorted once and the bounds of every window are found by binary search, so counts, sums, means, first and last values, ``days_since_first`` and ``days_since_last`` take a time that grows with the number of rows of the two tables. ``min``, ``max``, ``std`` and ``nunique`` look at every event of every window instead, so their time grows with the number of observation dates of an entity times its events per window.
 
 Reading the result
 ------------------
@@ -409,7 +434,7 @@ The file has the keys below. After ``kivi_version`` they are the arguments of :c
    * - ``format``
      - Always ``"kivi.FeatureSpec"``.
    * - ``format_version``
-     - Version of the format, 1. ``FeatureSpec.FORMAT_VERSION`` is the newest version that kivi reads. A file with a newer version raises an error that asks for a newer kivi, instead of being read in part.
+     - Version of the format, the lowest that holds the specification, so that earlier versions of kivi read it as well: 2 when an event group uses the ``"all"`` window or the ``"days_since_first"`` aggregation, and 1 otherwise. ``FeatureSpec.FORMAT_VERSION`` is the newest version that kivi reads. A file with a newer version raises an error that asks for a newer kivi, instead of being read in part.
    * - ``kivi_version``
      - Version of kivi that wrote the specification.
    * - ``id`` and ``observation_time``
@@ -548,7 +573,7 @@ A single window is still a list:
 ...     print(error)
 windows must be a list of windows such as '3M', '90D' or ('6M', '3M'), got '3M'; pass ['3M'] for one window
 
-A time column with a time zone and one without, or two time zones, raise an error that names both; convert them to one zone with ``Series.dt.tz_convert`` or remove the zones with ``Series.dt.tz_localize(None)``. For a panel, tz-aware months and tz-aware observation times in two time zones raise the same way. The aggregations other than ``count``, ``nunique`` and ``days_since_last`` raise an error for a column of text, and every aggregation of numbers raises one for infinite values.
+A time column with a time zone and one without, or two time zones, raise an error that names both; convert them to one zone with ``Series.dt.tz_convert`` or remove the zones with ``Series.dt.tz_localize(None)``. For a panel, tz-aware months and tz-aware observation times in two time zones raise the same way. The aggregations other than ``count``, ``nunique``, ``days_since_first`` and ``days_since_last`` raise an error for a column of text, and every aggregation of numbers raises one for infinite values.
 
 A status column of strings has no order, so :func:`~kivi.features.panel_features` asks for an ordered categorical, and ``bad`` must be one of its categories:
 

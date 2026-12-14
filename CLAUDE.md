@@ -27,7 +27,7 @@ python docs/build.py --release 0.4.0        # at release time: move docs/release
 - **Warnings are errors.** pytest runs with `filterwarnings = error`, so assert expected warnings with `pytest.warns`. `conf.py` turns warnings from doctest code and from `docs/_plotting.py`, `_diagrams.py` and `_tutorial.py` into errors, so an example that shows a warning catches it with `warnings.catch_warnings(record=True)`. `numpydoc_validation_checks = {"all"}` makes any missing docstring section, See Also included, fail the `-W` build.
 - **Worktrees:** an editable install resolves to the checkout it was installed from; in a git worktree, prefix commands with `PYTHONPATH=src` (or reinstall).
 - **Cached doctrees:** `docs/build.py` reuses the doctrees in `docs/_build`, so after changing a docs extension delete `docs/_build/doctrees` before `--update-po` or a build.
-- **Extras:** the runtime dependencies are NumPy and pandas. `test` adds scikit-learn, SciPy and statsmodels, the references of `tests/test_reference.py`; `plot` (matplotlib >= 3.7) is the extra of `kivi.plotting`.
+- **Extras:** the runtime dependencies are NumPy and pandas. `test` adds scikit-learn, SciPy and statsmodels, the references of `tests/test_reference.py`; `plot` (matplotlib >= 3.7) is the extra of `kivi.plotting`; `excel` (xlsxwriter >= 3.1) is the extra of `kivi.excel`.
 
 ## Architecture
 
@@ -52,7 +52,7 @@ The scope of each module and the rules that reach beyond it. The API page and th
 
 - **`binning`:** bin edges (unsupervised, supervised by a target, `variance_edges` by a continuous response), category groupings and `cut`. `optimal_edges`, `variance_edges` and `ordinal_groups` share one dynamic program; `tests/test_supervised_binning.py` and `tests/test_ordinal_groups.py` check it against exhaustive searches, the first also against hard-coded optbinning values.
 - **`woe`:** WOE and IV tables, encoding, the count functions and `woe_trend`.
-- **`stability`:** PSI and CSI tables.
+- **`stability`:** PSI, CSI and Train-vs-OOT comparison tables.
 - **`features`** (1.3): point-in-time window and panel features and `FeatureSpec`.
 - **`selection`:** correlation and VIF filters, logistic regression, stepwise selection and `SeparationError`. Separation is reported only with a certificate. Weights follow statsmodels `GLM(freq_weights=)`.
 - **`scorecard`:** score scaling, points, reason codes and the frozen `ScorecardSpec`.
@@ -67,12 +67,13 @@ The scope of each module and the rules that reach beyond it. The API page and th
 - **`vintage`:** delinquency panels, vintage tables, transition matrices and roll rates, migration measures and tests, and `default_rate_table`.
 - **`monitoring`:** monitoring, stability and information tables by period.
 - **`lgd`** (1.6), **`capital`** (1.5) and **`lifetime`:** LGD and conversion factors; the IRB risk weights and the one-factor model; PD term structures, ECL and staging. Their design documents are in `docs/design/`.
-- **`plotting`:** charts of kivi's tables. Each takes its table or matrix first and a keyword-only `ax` and returns the Axes (`woe_chart` returns the pair, as the user decided). It checks the columns before creating a figure, never calls `show`, changes `rcParams` or mutates its input, and writes only column names, argument names and values. matplotlib is imported inside the functions; `tests/test_plotting.py` checks that `import kivi.plotting` loads none.
+- **`plotting`:** charts of kivi's tables. Each takes its table or matrix first and a keyword-only `ax` and returns the Axes (`woe_chart` and `comparison_chart` return the pair, as the user decided). It checks the columns before creating a figure, never calls `show`, changes `rcParams` or mutates its input, and writes only column names, argument names and values. matplotlib is imported inside the functions; `tests/test_plotting.py` checks that `import kivi.plotting` loads none.
+- **`excel`:** styled `.xlsx` report export (`write_table`, `write_workbook`, `ExcelReport`, `SheetWriter`, `scorecard_report`, `monitoring_report` and immutable rule/theme dataclasses). Unidirectional dependency on `kivi.*`; `xlsxwriter` (`excel` extra) and optional `matplotlib` (`plot` extra for `charts=True` / `add_figure`) are imported lazily inside `src/kivi/excel/_writer.py`. Deterministic in-memory packaging; `tests/test_excel.py` verifies OOXML via stdlib `zipfile`/`xml.etree.ElementTree` and checks zero import-time dependency.
 - **`datasets`:** `load_bank()` (UCI Bank Marketing, CC BY 4.0, see `DATA-LICENSE.txt`) and simulators that use a local generator. New options must keep the default output of every generator: SHA-256 digests in `tests/test_datasets.py` pin that of `make_loan_panel`, while only the values that doctests and the tutorial print guard the others.
 
 ### Saved specifications
 
-- `BinningSpec` writes each spec in the lowest JSON format version that holds it; `BinningSpec.FORMAT_VERSION` is the newest version it reads, and a newer one is rejected. `FeatureSpec` and `ScorecardSpec` are at format version 1.
+- `BinningSpec` writes each spec in the lowest JSON format version that holds it; `BinningSpec.FORMAT_VERSION` is the newest version it reads, and a newer one is rejected. `FeatureSpec` is at format versions 1–2 (version 2 adds the `"all"` window and `"days_since_first"`), and `ScorecardSpec` is at format version 1.
 - The golden files in `tests/data/` must not change: they back the promise that later releases read old files, so a change that breaks loading them or encoding with them needs a new format version. The docstrings of `tests/test_spec_compat.py`, `tests/test_features.py` and `tests/test_scorecard.py` say how each was written. A fresh fit is compared with them only to a relative 1e-12, because CPUs round logarithms differently; a deliberate fix of fitted results may update that comparison without a new format version.
 
 ## Conventions

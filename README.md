@@ -4,7 +4,7 @@
 
 # kivi
 
-**Credit risk modeling with pandas**
+**Open-source credit risk analytics**
 
 A toolkit for the whole scorecard project:<br>
 derive point-in-time features, screen and bin the variables, fit and scale the model, calibrate it, price the cut-offs, monitor and validate the model and provision for the loans it approves.
@@ -36,7 +36,7 @@ derive point-in-time features, screen and bin the variables, fit and scale the m
 - 📐 **Fit once, apply everywhere.** Edges, groupings, WOE tables, master scales and cut-offs are fitted on the development sample and applied unchanged to every later sample. `FeatureSpec` saves the feature definitions, `BinningSpec` the edges, groupings and WOE tables, and `ScorecardSpec` the whole scorecard with its points, calibration and master scale, all as versioned JSON for production.
 - 🧩 **Nothing silently dropped.** Missing values, special codes such as `-1` and unseen categories get a group of their own or raise an error, and count tables keep the raw counts next to the smoothed shares.
 - ⚖️ **Sample weights throughout.** Integer weights count like repeated rows, in binning, the metrics, the model fits and the reports; only quantile edges differ, because weighted quantiles do not interpolate.
-- 🐼 **Just pandas and NumPy at runtime.** matplotlib is needed only for the optional charts (`pip install "kivi[plot]"`); no Spark, no database drivers and no global random state.
+- 🔁 **Reproducible results.** Scores are summed column by column, so identical applicants get identical scores on every computer, and every random step takes its own seed through `rng`, never a global random state.
 - 🧪 **Checked and documented.** CI compares the re-implemented algorithms with scikit-learn, SciPy and statsmodels, reproduces published tables such as the risk weights of Annex 5 of Basel II, and runs every example of the English and Chinese documentation as a test.
 
 ## 📊 Gallery

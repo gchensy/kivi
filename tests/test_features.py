@@ -33,12 +33,24 @@ from kivi.features import FeatureSpec, window_features
 DATA = pathlib.Path(__file__).parent / "data"
 GOLDEN = DATA / "feature_spec_1.3.0.json"
 GOLDEN_FEATURES = DATA / "feature_spec_1.3.0.features.json"
-ALL = ["count", "sum", "mean", "min", "max", "std", "nunique", "first", "last", "days_since_last"]
+ALL = [
+    "count",
+    "sum",
+    "mean",
+    "min",
+    "max",
+    "std",
+    "nunique",
+    "first",
+    "last",
+    "days_since_first",
+    "days_since_last",
+]
 INTEGERS = ("count", "nunique")
-WINDOWS = ["1M", "3M", "12M", "30D", ("3M", "1M"), ("60D", "30D")]
+WINDOWS = ["1M", "3M", "12M", "30D", ("3M", "1M"), ("60D", "30D"), "all"]
 AGGREGATIONS = {
     "amount": ALL,
-    "kind": ["count", "nunique", "days_since_last"],
+    "kind": ["count", "nunique", "days_since_first", "days_since_last"],
     "flag": ["sum", "mean", "first"],
 }
 KEYS = {"id": "customer", "time": "time", "observation_time": "date"}
@@ -64,6 +76,8 @@ def aggregate(name, present, times, t):
         return len(present)
     if name == "nunique":
         return present.nunique()
+    if name == "days_since_first":
+        return (t - times.iloc[0]) / pd.Timedelta(days=1) if len(present) else math.nan
     if name == "days_since_last":
         return (t - times.iloc[-1]) / pd.Timedelta(days=1) if len(present) else math.nan
     numbers = present.astype(float)
@@ -109,12 +123,15 @@ def brute_force(
         mine = mine.iloc[np.argsort(mine[time].to_numpy(), kind="stable")]
         row = {}
         for window in windows:
-            outer, inner = (window, None) if isinstance(window, str) else window
-            low, high = shift(t, outer), t if inner is None else shift(t, inner)
-            if closed == "left":
-                inside = mine[(mine[time] >= low) & (mine[time] < high)]
+            if window == "all":
+                inside = mine[mine[time] < t] if closed == "left" else mine[mine[time] <= t]
             else:
-                inside = mine[(mine[time] > low) & (mine[time] <= high)]
+                outer, inner = (window, None) if isinstance(window, str) else window
+                low, high = shift(t, outer), t if inner is None else shift(t, inner)
+                if closed == "left":
+                    inside = mine[(mine[time] >= low) & (mine[time] < high)]
+                else:
+                    inside = mine[(mine[time] > low) & (mine[time] <= high)]
             row[f"{prefix}events_{label(window)}"] = len(inside)
             for column, aggregation_names in aggregations.items():
                 kept = inside[inside[column].notna()]
@@ -232,7 +249,12 @@ def random_tables(seed, zone=None):
 def test_window_features_match_the_brute_force(seed, closed, zone):
     events, observations = random_tables(seed, zone)
     options = {"windows": WINDOWS, "aggregations": AGGREGATIONS, "closed": closed}
-    ratios = [("amount_sum_1m", "amount_sum_3m_1m"), ("events_1m", "amount_count_12m")]
+    ratios = [
+        ("amount_sum_1m", "amount_sum_3m_1m"),
+        ("events_1m", "amount_count_12m"),
+        ("amount_sum_3m", "amount_sum_all"),
+        ("amount_days_since_last_all", "amount_days_since_first_all"),
+    ]
     result = window_features(events, observations, **KEYS, **options, ratios=ratios)
     assert_same(result, brute_force(events, observations, **KEYS, **options, ratios=ratios))
 
@@ -361,10 +383,142 @@ def test_days_since_last_counts_fractions_of_a_day_from_the_observation_time():
         observations,
         **KEYS,
         windows=["3M", ("3M", "1M")],
-        aggregations={"x": ["days_since_last"]},
+        aggregations={"x": ["days_since_first", "days_since_last"]},
     )
+    assert result["x_days_since_first_3m"].tolist() == [89.75]
     assert result["x_days_since_last_3m"].tolist() == [0.5]
+    assert result["x_days_since_first_3m_1m"].tolist() == [89.75]
     assert result["x_days_since_last_3m_1m"].tolist() == [89.75]
+
+
+def test_days_since_first_ignores_missing_values_and_takes_any_dtype():
+    events = pd.DataFrame(
+        {
+            "customer": ["a", "a", "a", "a", "b", "c"],
+            "time": pd.to_datetime(
+                [
+                    "2024-01-01 06:00",
+                    "2024-01-10 12:00",
+                    "2024-01-10 12:00",
+                    "2024-03-31 00:00",
+                    "2024-03-20 00:00",
+                    "2024-02-01 00:00",
+                ]
+            ),
+            "amount": [np.nan, 10.0, 20.0, 30.0, 5.0, np.nan],
+            "kind": ["card", "cash", "shop", "card", "cash", None],
+        }
+    )
+    observations = pd.DataFrame(
+        {"customer": ["a", "b", "c", "d"], "date": pd.to_datetime(["2024-03-31"] * 4)}
+    )
+    result = window_features(
+        events,
+        observations,
+        **KEYS,
+        windows=["all"],
+        aggregations={
+            "amount": ["days_since_first", "days_since_last"],
+            "kind": ["days_since_first"],
+            "time": ["days_since_first"],
+        },
+    )
+    # For 'a', 2024-01-01 has missing amount, so amount_days_since_first uses 2024-01-10 12:00
+    # (80.5 days before 2024-03-31), while kind and time use 2024-01-01 06:00 (89.75 days).
+    # For 'b', the single event gives equal days_since_first and days_since_last (11.0 days).
+    # For 'c', amount and kind are missing, while time is present (59.0 days).
+    assert result["amount_days_since_first_all"].iloc[:2].tolist() == [80.5, 11.0]
+    assert result["amount_days_since_last_all"].iloc[:2].tolist() == [80.5, 11.0]
+    assert result["amount_days_since_first_all"].iloc[2:].isna().all()
+    assert result["kind_days_since_first_all"].iloc[:2].tolist() == [89.75, 11.0]
+    assert result["kind_days_since_first_all"].iloc[2:].isna().all()
+    assert result["time_days_since_first_all"].iloc[:3].tolist() == [89.75, 11.0, 59.0]
+    assert np.isnan(result["time_days_since_first_all"].iloc[3])
+    # With closed="right", the event at observation_time counts (0.0 days elapsed).
+    right = window_features(
+        events,
+        observations.iloc[[0]],
+        **KEYS,
+        windows=["1M", "all"],
+        aggregations={"amount": ["days_since_first", "days_since_last"]},
+        closed="right",
+    )
+    assert right["amount_days_since_first_1m"].tolist() == [0.0]
+    assert right["amount_days_since_last_1m"].tolist() == [0.0]
+    assert right["amount_days_since_first_all"].tolist() == [80.5]
+    assert right["amount_days_since_last_all"].tolist() == [0.0]
+
+
+def test_all_window_covers_full_history_and_ratios_point_in_time():
+    events = pd.DataFrame(
+        {
+            "customer": ["a", "a", "a", "a", "b", "c"],
+            "time": pd.to_datetime(
+                [
+                    "2018-06-15",
+                    "2023-01-01",
+                    "2024-02-01",
+                    "2024-03-31",
+                    "2024-04-10",
+                    "2024-03-31",
+                ]
+            ),
+            "amount": [500.0, 200.0, 100.0, 999.0, 50.0, 75.0],
+        }
+    )
+    observations = pd.DataFrame(
+        {"customer": ["a", "b", "c", "d"], "date": pd.to_datetime(["2024-03-31"] * 4)}
+    )
+    result = window_features(
+        events,
+        observations,
+        **KEYS,
+        windows=["3M", "all"],
+        aggregations={"amount": ["sum", "days_since_first", "days_since_last"]},
+        ratios=[
+            ("amount_sum_3m", "amount_sum_all"),
+            ("events_3m", "events_all"),
+            ("amount_days_since_last_all", "amount_days_since_first_all"),
+        ],
+    )
+    # Customer 'a' has 3 events before 2024-03-31 totaling 800 (100 in last 3M); 2024-03-31 is
+    # excluded. Customer 'b' only has a future event, 'c' only has an event at as_of, 'd' none.
+    assert result["events_all"].tolist() == [3, 0, 0, 0]
+    assert result["amount_sum_all"].tolist() == [800.0, 0.0, 0.0, 0.0]
+    assert result["amount_sum_3m_over_all"].iloc[0] == pytest.approx(100.0 / 800.0)
+    assert result["events_3m_over_all"].iloc[0] == pytest.approx(1.0 / 3.0)
+    assert result["amount_sum_3m_over_all"].iloc[1:].isna().all()
+    assert result["events_3m_over_all"].iloc[1:].isna().all()
+    tenure = (pd.Timestamp("2024-03-31") - pd.Timestamp("2018-06-15")) / pd.Timedelta(days=1)
+    recency = (pd.Timestamp("2024-03-31") - pd.Timestamp("2024-02-01")) / pd.Timedelta(days=1)
+    assert result["amount_days_since_first_all"].iloc[0] == tenure
+    assert result["amount_days_since_last_all"].iloc[0] == recency
+    assert result["amount_days_since_last_all_over_amount_days_since_first_all"].iloc[
+        0
+    ] == pytest.approx(recency / tenure)
+    # With closed="right", events at 2024-03-31 count, while future events (2024-04-10) do not.
+    right = window_features(
+        events,
+        observations,
+        **KEYS,
+        windows=("3M", "all"),
+        aggregations={"amount": ["sum", "days_since_first"]},
+        closed="right",
+        prefix="tx_",
+    )
+    assert list(right.columns) == [
+        "tx_events_3m",
+        "tx_amount_sum_3m",
+        "tx_amount_days_since_first_3m",
+        "tx_events_all",
+        "tx_amount_sum_all",
+        "tx_amount_days_since_first_all",
+    ]
+    assert right["tx_events_all"].tolist() == [4, 0, 1, 0]
+    assert right["tx_amount_sum_all"].tolist() == [1799.0, 0.0, 75.0, 0.0]
+    assert right["tx_amount_days_since_first_all"].iloc[0] == tenure
+    assert right["tx_amount_days_since_first_all"].iloc[2] == 0.0
+    assert right["tx_amount_days_since_first_all"].iloc[[1, 3]].isna().all()
 
 
 def test_bounds_in_the_hours_that_clocks_skip_or_repeat():
@@ -621,18 +775,19 @@ def test_the_result_follows_the_rows_of_the_observations():
 def test_empty_tables():
     events, observations = random_tables(7)
     options = {
-        "windows": ["1M"],
+        "windows": ["1M", "all"],
         "aggregations": AGGREGATIONS,
-        "ratios": [("events_1m", "amount_sum_1m")],
+        "ratios": [("events_1m", "amount_sum_1m"), ("amount_sum_1m", "amount_sum_all")],
     }
     empty = window_features(events, observations.iloc[:0], **KEYS, **options)
-    assert empty.shape == (0, 18) and empty.index.equals(observations.index[:0])
+    assert empty.shape == (0, 40) and empty.index.equals(observations.index[:0])
     full = window_features(events, observations, **KEYS, **options)
     pd.testing.assert_series_equal(empty.dtypes, full.dtypes)
     nothing = window_features(events.iloc[:0], observations, **KEYS, **options)
     assert_same(nothing, brute_force(events.iloc[:0], observations, **KEYS, **options))
     assert (nothing.select_dtypes("int64") == 0).all().all()
     assert nothing["amount_sum_1m"].eq(0).all() and nothing["amount_mean_1m"].isna().all()
+    assert nothing["events_all"].eq(0).all() and nothing["amount_days_since_first_all"].isna().all()
 
 
 def test_ids_of_other_dtypes_and_absent_entities():
@@ -707,16 +862,41 @@ def test_inputs_are_left_unchanged():
             r"pass \['3M'\] for one window$",
         ),
         (
+            {"windows": "all"},
+            r"^windows must be a list of windows such as '3M', '90D' or \('6M', '3M'\), got 'all'; "
+            r"pass \['all'\] for one window$",
+        ),
+        (
             {"windows": pd.Series([1.0, 2.0])},
             r"^windows must be a list of windows .*, got \[1.0, 2.0\]$",
         ),
         ({"windows": []}, "^windows must have at least one window$"),
         (
             {"windows": ["3m"]},
-            "^windows must count months or days such as '3M' or '90D', got '3m'$",
+            "^windows must count months or days such as '3M' or '90D' or be 'all', got '3m'$",
+        ),
+        (
+            {"windows": ["ALL"]},
+            "^windows must count months or days such as '3M' or '90D' or be 'all', got 'ALL'$",
+        ),
+        (
+            {"windows": ["All"]},
+            "^windows must count months or days such as '3M' or '90D' or be 'all', got 'All'$",
         ),
         ({"windows": ["0M"]}, "^windows must count months or days .*, got '0M'$"),
         ({"windows": ["1Y"]}, "^windows must count months or days .*, got '1Y'$"),
+        (
+            {"windows": [("all", "3M")]},
+            "^windows must count months or days such as '3M' or '90D', got 'all'$",
+        ),
+        (
+            {"windows": [("3M", "all")]},
+            "^windows must count months or days such as '3M' or '90D', got 'all'$",
+        ),
+        (
+            {"windows": [("all", "all")]},
+            "^windows must count months or days such as '3M' or '90D', got 'all'$",
+        ),
         (
             {"windows": [3]},
             r"^each window of windows must be a string such as '3M' or a pair such as \('6M', "
@@ -734,6 +914,7 @@ def test_inputs_are_left_unchanged():
         ({"windows": [["3M", "60D"]]}, r"^a pair of windows must .*, got \('3M', '60D'\)$"),
         ({"windows": [("3M", "3M")]}, r"^a pair of windows must .*, got \('3M', '3M'\)$"),
         ({"windows": ["3M", "6M", "3M"]}, "^windows must not repeat a window, got '3M'$"),
+        ({"windows": ["all", "3M", "all"]}, "^windows must not repeat a window, got 'all'$"),
         (
             {"aggregations": ["sum"]},
             r"^aggregations must be a dict from column names to lists of aggregations, got "
@@ -756,7 +937,7 @@ def test_inputs_are_left_unchanged():
         (
             {"aggregations": {"amount": ["median"]}},
             r"^aggregations must be among \['count', 'sum', 'mean', 'min', 'max', 'std', "
-            r"'nunique', 'first', 'last', 'days_since_last'\], got 'median'$",
+            r"'nunique', 'first', 'last', 'days_since_first', 'days_since_last'\], got 'median'$",
         ),
         ({"aggregations": {"amount": [None]}}, "^aggregations must be among .*, got None$"),
         (
@@ -767,12 +948,13 @@ def test_inputs_are_left_unchanged():
         (
             {"aggregations": {"time": ["max"]}},
             "^column 'time' of events must be real and numeric, got dtype datetime64.*; only "
-            "count, nunique and days_since_last take values other than numbers$",
+            "count, nunique, days_since_first and days_since_last take values other than numbers$",
         ),
         (
             {"aggregations": {"kind": ["sum"]}},
             "^column 'kind' of events must be real and numeric, got dtype object with the value "
-            "'a'; only count, nunique and days_since_last take values other than numbers$",
+            "'a'; only count, nunique, days_since_first and days_since_last take values other than "
+            "numbers$",
         ),
         (
             {"ratios": ("events_3m", "events_6m")},
@@ -961,19 +1143,26 @@ def test_a_specification_normalizes_its_fields_and_is_read_only():
         "prefix": "",
     }
     assert spec.ratios == () and spec.panel == () and spec.kivi_version == kivi.__version__
+    assert spec.format_version == 1
     with pytest.raises(TypeError):
         group["time"] = "other"  # type: ignore[index]
     with pytest.raises(dataclasses.FrozenInstanceError):
         spec.id = "other"  # type: ignore[misc]
     spec = two_groups()
+    assert spec.format_version == 2
     assert spec.events[1]["windows"] == ("3M", ("6M", "3M"))
-    assert spec.events[0]["aggregations"]["kind"] == ("count", "nunique", "days_since_last")
+    assert spec.events[0]["aggregations"]["kind"] == (
+        "count",
+        "nunique",
+        "days_since_first",
+        "days_since_last",
+    )
     assert spec.ratios == (
         ("cash_amount_sum_3m", "amount_sum_3m_1m"),
         ("events_1m", "events_3m"),
     )
     assert repr(spec).startswith("FeatureSpec(columns=['events_1m', 'amount_count_1m', ")
-    assert spec.columns[-1] == "events_1m_over_3m" and len(spec.columns) == 6 * 17 + 2 * 3 + 2
+    assert spec.columns[-1] == "events_1m_over_3m" and len(spec.columns) == 7 * 19 + 2 * 3 + 2
 
 
 def test_round_trips_equality_and_replace():
@@ -1068,7 +1257,8 @@ def test_compute_takes_one_table_or_a_dict_of_tables():
         ),
         (
             {"events": [{"time": "time"}, {"time": "time", "windows": ["1Y"]}]},
-            r"^windows of events\[1\] must count months or days such as '3M' or '90D', got '1Y'$",
+            r"^windows of events\[1\] must count months or days such as '3M' or '90D' or be "
+            r"'all', got '1Y'$",
         ),
         (
             {"events": [{"time": "time", "aggregations": {"x": ["median"]}}]},
@@ -1130,9 +1320,14 @@ def damaged(change):
             "^format_version must be a positive integer, got 0$",
         ),
         (
-            damaged(lambda d: d.update(format_version=2)),
-            "^format_version 2 is newer than 1, the newest that kivi .* reads; upgrade kivi to "
+            damaged(lambda d: d.update(format_version=3)),
+            "^format_version 3 is newer than 2, the newest that kivi .* reads; upgrade kivi to "
             "load this specification$",
+        ),
+        (
+            damaged(lambda d: d.update(format_version=1)),
+            "^format_version 1 cannot hold 'all' windows or 'days_since_first' aggregations; use "
+            "format_version 2$",
         ),
         (damaged(lambda d: d.pop("panel")), r"^the specification lacks \['panel'\]$"),
         (
@@ -1245,6 +1440,89 @@ def test_a_missing_kivi_version_is_rejected_even_though_the_constructor_fills_it
     data["kivi_version"] = None
     with pytest.raises(ValueError, match="^kivi_version must be a string, got None$"):
         FeatureSpec.from_dict(data)
+
+
+def test_format_version_is_the_lowest_that_holds_the_specification():
+    assert FeatureSpec.FORMAT_VERSION == 2
+    v1_events = FeatureSpec(
+        id="customer",
+        observation_time="date",
+        events=[{"time": "time", "windows": ["3M"], "aggregations": {"amount": ["sum"]}}],
+    )
+    assert v1_events.format_version == 1
+    assert v1_events.to_dict()["format_version"] == 1
+    assert FeatureSpec.from_json(v1_events.to_json()) == v1_events
+
+    v1_panel = FeatureSpec(
+        id="customer",
+        observation_time="date",
+        panel=[{"month": "month", "status": "status"}],
+    )
+    assert v1_panel.format_version == 1
+    assert v1_panel.to_dict()["format_version"] == 1
+
+    # Either "all" or "days_since_first" in any event group selects format version 2.
+    with_all = FeatureSpec(
+        id="customer",
+        observation_time="date",
+        events=[
+            {"time": "time", "windows": ["3M"]},
+            {"table": "cash", "time": "time", "windows": ["all"], "prefix": "cash_"},
+        ],
+        ratios=[("events_3m", "cash_events_all")],
+    )
+    assert with_all.format_version == 2
+    assert with_all.to_dict()["format_version"] == 2
+    assert FeatureSpec.from_json(with_all.to_json()) == with_all
+    assert pickle.loads(pickle.dumps(with_all)) == with_all
+
+    with_tenure = FeatureSpec(
+        id="customer",
+        observation_time="date",
+        events=[
+            {"time": "time", "windows": ["3M"], "aggregations": {"amount": ["days_since_first"]}}
+        ],
+    )
+    assert with_tenure.format_version == 2
+    assert with_tenure.to_dict()["format_version"] == 2
+    assert FeatureSpec.from_json(with_tenure.to_json()) == with_tenure
+
+    # dataclasses.replace updates format_version when v2 features are added or removed.
+    upgraded = dataclasses.replace(
+        v1_events,
+        events=[
+            {
+                "time": "time",
+                "windows": ["3M", "all"],
+                "aggregations": {"amount": ["sum", "days_since_first"]},
+            }
+        ],
+        ratios=[("amount_sum_3m", "amount_sum_all")],
+    )
+    assert upgraded.format_version == 2
+    downgraded = dataclasses.replace(
+        upgraded,
+        events=[{"time": "time", "windows": ["3M"], "aggregations": {"amount": ["sum"]}}],
+        ratios=(),
+    )
+    assert downgraded == v1_events and downgraded.format_version == 1
+
+    # Format version 1 rejects both "all" and "days_since_first" on load.
+    for spec in (with_all, with_tenure):
+        data = spec.to_dict()
+        data["format_version"] = 1
+        with pytest.raises(
+            ValueError,
+            match="^format_version 1 cannot hold 'all' windows or 'days_since_first' aggregations; "
+            "use format_version 2$",
+        ):
+            FeatureSpec.from_dict(data)
+
+    # A format 2 file using only format 1 features still loads and writes back as format 1.
+    v1_in_v2 = v1_events.to_dict()
+    v1_in_v2["format_version"] = 2
+    loaded = FeatureSpec.from_dict(v1_in_v2)
+    assert loaded == v1_events and loaded.format_version == 1
 
 
 # Panel features
@@ -1612,6 +1890,14 @@ def test_months_of_tz_aware_datetimes_are_local():
             r"^windows must count months for a panel .*, got '60D'$",
         ),
         (
+            {"windows": ["all"]},
+            "^windows must count months for a panel of monthly statuses, such as '6M', got 'all'$",
+        ),
+        (
+            {"windows": [("all", "6M")]},
+            "^windows must count months for a panel .*, got 'all'$",
+        ),
+        (
             {"windows": ["6m"]},
             "^windows must count months for a panel of monthly statuses, such as '6M', got '6m'$",
         ),
@@ -1842,6 +2128,11 @@ def test_compute_requires_exactly_the_tables_of_its_groups():
             r"^panel\[0\] lacks 'status', the column with the status of each row$",
         ),
         (
+            {"panel": [{"month": "month", "status": "status", "windows": ["all"]}]},
+            r"^windows of panel\[0\] must count months for a panel of monthly statuses, such as "
+            r"'6M', got 'all'$",
+        ),
+        (
             {"panel": [{"month": "month", "status": "status", "windows": ["30D"]}]},
             r"^windows of panel\[0\] must count months for a panel of monthly statuses, such as "
             r"'6M', got '30D'$",
@@ -1886,7 +2177,20 @@ def golden_spec():
             {
                 "time": "time",
                 "windows": ["1M", "3M", ("6M", "3M"), "90D"],
-                "aggregations": {"amount": ALL[:6] + ALL[7:], "merchant": ["count", "nunique"]},
+                "aggregations": {
+                    "amount": [
+                        "count",
+                        "sum",
+                        "mean",
+                        "min",
+                        "max",
+                        "std",
+                        "first",
+                        "last",
+                        "days_since_last",
+                    ],
+                    "merchant": ["count", "nunique"],
+                },
             },
             {
                 "table": "cash",
@@ -1987,6 +2291,7 @@ def test_the_golden_file_loads_and_computes_the_golden_features():
     text = GOLDEN.read_text(encoding="utf-8")
     loaded = FeatureSpec.from_json(text)
     assert loaded == golden_spec()
+    assert loaded.format_version == 1
     assert loaded.to_json(indent=2) + "\n" == text
     tables, loans, observations = golden_tables()
     result = loaded.compute(observations, events=tables, panel=loans)
